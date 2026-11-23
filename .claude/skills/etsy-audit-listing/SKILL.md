@@ -1,7 +1,11 @@
 ---
 name: etsy-audit-listing
-description: Deep-dive audit of ONE specific listing against Etsy SEO and conversion best practices, scoring each field and returning concrete, per-field optimization suggestions (not just critique) — plus the top 5 highest-leverage fixes. Optionally accepts extra reference listings named by the user (the shop's own other listings, or a competitor's) to ground suggestions in a real comparison instead of generic best-practice. Trigger this whenever the user asks to "audit this listing", "review listing <id or url>", "what's wrong with listing X", "why isn't this listing selling", "check this one listing", "audit this listing and also check listings Y and Z", or points at a single item by id/URL and wants a thorough critique. Use this — not etsy-audit-listings (plural) — when exactly one listing is named as the target. It diagnoses and suggests; it does not edit.
+description: "Deep-dive audit of ONE specific listing against Etsy SEO and conversion best practices, scoring each field and returning concrete, per-field optimization suggestions (not just critique). Triggers: audit this listing | review listing <id or url> | what's wrong with listing X | why isn't this listing selling."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Deep-dive audit of ONE specific listing against Etsy SEO and conversion best practices, scoring each field and returning concrete, per-field optimization suggestions (not just critique) — plus the top 5 highest-leverage fixes. Optionally accepts extra reference listings named by the user (the shop's own other listings, or a competitor's) to ground suggestions in a real comparison instead of generic best-practice. Trigger this whenever the user asks to "audit this listing", "review listing <id or url>", "what's wrong with listing X", "why isn't this listing selling", "check this one listing", "audit this listing and also check listings Y and Z", or points at a single item by id/URL and wants a thorough critique. Use this — not etsy-audit-listings (plural) — when exactly one listing is named as the target. It diagnoses and suggests; it does not edit.
 
 # Etsy Single-Listing Deep Audit
 

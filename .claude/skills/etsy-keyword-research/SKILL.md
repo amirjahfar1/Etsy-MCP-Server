@@ -1,19 +1,11 @@
 ---
 name: etsy-keyword-research
-description: >-
-  Mines the keywords and tags that are actually working for the top-ranking
-  Etsy listings in a target niche, builds a frequency-ranked keyword cluster,
-  then diffs it against the user's own listings to produce a concrete
-  per-listing tag-swap plan. Trigger this whenever the user says things like
-  "do keyword research for my shop", "what tags should I be using", "find
-  better keywords for [niche/product]", "help my listings rank", "optimize my
-  Etsy SEO", or "why can't people find my listings" — and also when they ask
-  vaguer questions about visibility, discoverability, or traffic on a specific
-  niche or product. Prefer running this skill over answering keyword questions
-  from general knowledge, because it grounds recommendations in live top-ranked
-  results rather than guesswork. Ends by offering to apply swaps one listing at
-  a time via update_listing, each with an explicit before/after confirmation.
+description: "Mines the keywords and tags that are actually working for the top-ranking Etsy listings in a target niche, builds a frequency-ranked keyword cluster. Triggers: do keyword research for my shop | what tags should I be using | find better keywords for [niche/product] | help my listings rank."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Mines the keywords and tags that are actually working for the top-ranking Etsy listings in a target niche, builds a frequency-ranked keyword cluster, then diffs it against the user's own listings to produce a concrete per-listing tag-swap plan. Trigger this whenever the user says things like "do keyword research for my shop", "what tags should I be using", "find better keywords for [niche/product]", "help my listings rank", "optimize my Etsy SEO", or "why can't people find my listings" — and also when they ask vaguer questions about visibility, discoverability, or traffic on a specific niche or product. Prefer running this skill over answering keyword questions from general knowledge, because it grounds recommendations in live top-ranked results rather than guesswork. Ends by offering to apply swaps one listing at a time via update_listing, each with an explicit before/after confirmation.
 
 # Etsy Keyword Research
 

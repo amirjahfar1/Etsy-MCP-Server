@@ -1,14 +1,11 @@
 ---
 name: etsy-image-studio
-description: >-
-  Generates images for an Etsy shop through the Codex project and the owner's ChatGPT login (no API key): shop logo, banner,
-  About-section photos, and listing images, and saves them in the right place per shop and per listing. Also saves the shop's
-  text assets (About, announcement, FAQ, policies, tagline) per account. For listings it plans the whole gallery per product type
-  (jewelry, clothing, home decor, personalized, POD, accessories, digital), generates/regenerates from the raw photos, tracks every
-  version in images-manifest.json and makes the owner approve before upload. Trigger on: "logo bana do", "banner bana do",
-  "about ki image", "listing ki images generate karo", "chatgpt se image banwao", "is shop ka logo/banner", "generate image for
-  listing X", "shop graphics", "save the About text for this shop".
+description: "Generates images for an Etsy shop through the Codex project and the owner's ChatGPT login (no API key): shop logo, banner, About-section photos, and listing images. Triggers: logo bana do | banner bana do | about ki image | listing ki images generate karo."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Generates images for an Etsy shop through the Codex project and the owner's ChatGPT login (no API key): shop logo, banner, About-section photos, and listing images, and saves them in the right place per shop and per listing. Also saves the shop's text assets (About, announcement, FAQ, policies, tagline) per account. For listings it plans the whole gallery per product type (jewelry, clothing, home decor, personalized, POD, accessories, digital), generates/regenerates from the raw photos, tracks every version in images-manifest.json and makes the owner approve before upload. Trigger on: "logo bana do", "banner bana do", "about ki image", "listing ki images generate karo", "chatgpt se image banwao", "is shop ka logo/banner", "generate image for listing X", "shop graphics", "save the About text for this shop".
 
 # Etsy Image Studio
 

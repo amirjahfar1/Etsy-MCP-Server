@@ -1,7 +1,11 @@
 ---
 name: etsy-supplier-sourcing
-description: Manages the shop's "Etsy Ecommerce" Google Sheet's sourcing data — the Suppliers tab (every AliExpress/Merchize/other sourcing option with cost and quality stats), the Shops tab (competitor/inspiration Etsy shop URLs), and the Product Research List tab (candidate product/listing URLs worth considering). Recommends the best supplier for a product type by ranking real stats (rating, total sold, cost), and adds new suppliers using the sheet's validated dropdowns — pulling AliExpress stats from the live listing when possible. Trigger this whenever the user says things like "best supplier for [product]", "supplier do mjhe [product] k liye", "which supplier should I use for [hoodie/tshirt/sweatshirt]", "add this supplier", "ye supplier add kr do", "save this shop", "ye shop save kr do", "add this to product research", "is listing ko research list me daal do", or any request to look up, recommend, or record sourcing/supplier/competitor-shop/product-research data in this specific spreadsheet.
+description: "Manages the shop's \"Etsy Ecommerce\" Google Sheet's sourcing data — the Suppliers tab (every AliExpress/Merchize/other sourcing option with cost and quality stats), the Shops tab. Triggers: Etsy Ecommerce | best supplier for [product] | supplier do mjhe [product] k liye | add this supplier."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Manages the shop's "Etsy Ecommerce" Google Sheet's sourcing data — the Suppliers tab (every AliExpress/Merchize/other sourcing option with cost and quality stats), the Shops tab (competitor/inspiration Etsy shop URLs), and the Product Research List tab (candidate product/listing URLs worth considering). Recommends the best supplier for a product type by ranking real stats (rating, total sold, cost), and adds new suppliers using the sheet's validated dropdowns — pulling AliExpress stats from the live listing when possible. Trigger this whenever the user says things like "best supplier for [product]", "supplier do mjhe [product] k liye", "which supplier should I use for [hoodie/tshirt/sweatshirt]", "add this supplier", "ye supplier add kr do", "save this shop", "ye shop save kr do", "add this to product research", "is listing ko research list me daal do", or any request to look up, recommend, or record sourcing/supplier/competitor-shop/product-research data in this specific spreadsheet.
 
 # Etsy Supplier Sourcing
 

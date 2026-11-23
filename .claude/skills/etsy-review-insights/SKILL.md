@@ -1,7 +1,11 @@
 ---
 name: etsy-review-insights
-description: Mines the entire body of shop reviews to surface recurring themes — what buyers repeatedly complain about, what they praise — and maps each negative theme back to the specific listings it clusters around, so the user knows exactly what to fix and where. Trigger this whenever the user asks "what are people complaining about", "analyze my reviews", "find patterns in my customer feedback", "what do my reviews say I should improve", "any recurring issues in my reviews", "what are buyers unhappy about", "read through my reviews and tell me what's wrong", or any request to summarize, cluster, diagnose, or extract actionable signal from Etsy review text. Also trigger when the user names a single listing and wants that product's reviews understood. Do NOT wait for the user to say the skill name — reach for this on any review-analysis intent, even a casual "what's the vibe of my reviews lately".
+description: "Mines the entire body of shop reviews to surface recurring themes — what buyers repeatedly complain about, what they praise — and maps each negative theme back to the specific listings it clusters around. Triggers: what are people complaining about | analyze my reviews | find patterns in my customer feedback | what do my reviews say I should improve."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Mines the entire body of shop reviews to surface recurring themes — what buyers repeatedly complain about, what they praise — and maps each negative theme back to the specific listings it clusters around, so the user knows exactly what to fix and where. Trigger this whenever the user asks "what are people complaining about", "analyze my reviews", "find patterns in my customer feedback", "what do my reviews say I should improve", "any recurring issues in my reviews", "what are buyers unhappy about", "read through my reviews and tell me what's wrong", or any request to summarize, cluster, diagnose, or extract actionable signal from Etsy review text. Also trigger when the user names a single listing and wants that product's reviews understood. Do NOT wait for the user to say the skill name — reach for this on any review-analysis intent, even a casual "what's the vibe of my reviews lately".
 
 # Etsy Review Insights
 

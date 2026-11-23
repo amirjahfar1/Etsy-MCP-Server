@@ -1,7 +1,11 @@
 ---
 name: etsy-audit-listings
-description: Bulk-audits every active listing in the shop at once and returns a severity-sorted table of problems plus a shop-wide priority fix list. Trigger this whenever the user asks to "audit all my listings", "check every listing for problems", wants a "bulk listing review", asks "which listings need work", "scan my catalog", "find my worst listings", or any request that spans the whole catalog rather than one specific item. Use this — not etsy-audit-listing (singular) — when no single listing id or URL is named and the user wants a sweep across many or all listings.
+description: "Bulk-audits every active listing in the shop at once and returns a severity-sorted table of problems plus a shop-wide priority fix list. Trigger this whenever the user asks to \"audit all my listings\". Triggers: audit all my listings | check every listing for problems | bulk listing review | which listings need work."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Bulk-audits every active listing in the shop at once and returns a severity-sorted table of problems plus a shop-wide priority fix list. Trigger this whenever the user asks to "audit all my listings", "check every listing for problems", wants a "bulk listing review", asks "which listings need work", "scan my catalog", "find my worst listings", or any request that spans the whole catalog rather than one specific item. Use this — not etsy-audit-listing (singular) — when no single listing id or URL is named and the user wants a sweep across many or all listings.
 
 # Etsy Listings Bulk Audit
 

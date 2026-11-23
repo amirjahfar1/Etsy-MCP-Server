@@ -1,19 +1,11 @@
 ---
 name: etsy-seasonal-keywords
-description: >-
-  Proactively rotates seasonal/holiday keywords into the titles and tags of
-  relevant listings ahead of a shopping window, then rotates them back out
-  after the window closes. Trigger this whenever the user says things like "get
-  my shop ready for [holiday]", "rotate in seasonal keywords", "prep my
-  listings for Christmas / Valentine's / Mother's Day / Halloween", "add
-  holiday tags", or asks for a standing seasonal SEO plan or calendar. Also
-  trigger when a major gift holiday is approaching and the user asks generally
-  how to capture that traffic. Prefer running this skill over ad-hoc tag edits,
-  because it reasons about timing (pre-holiday runway) and, critically, builds
-  in an explicit revert plan so seasonal terms don't sit stale year-round. Every
-  actual update_listing call — both the seasonal insertion and the later
-  revert — requires its own per-listing confirmation.
+description: "Proactively rotates seasonal/holiday keywords into the titles and tags of relevant listings ahead of a shopping window, then rotates them back out after the window closes. Triggers: get my shop ready for [holiday] | rotate in seasonal keywords | add holiday tags."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Proactively rotates seasonal/holiday keywords into the titles and tags of relevant listings ahead of a shopping window, then rotates them back out after the window closes. Trigger this whenever the user says things like "get my shop ready for [holiday]", "rotate in seasonal keywords", "prep my listings for Christmas / Valentine's / Mother's Day / Halloween", "add holiday tags", or asks for a standing seasonal SEO plan or calendar. Also trigger when a major gift holiday is approaching and the user asks generally how to capture that traffic. Prefer running this skill over ad-hoc tag edits, because it reasons about timing (pre-holiday runway) and, critically, builds in an explicit revert plan so seasonal terms don't sit stale year-round. Every actual update_listing call — both the seasonal insertion and the later revert — requires its own per-listing confirmation.
 
 # Etsy Seasonal Keywords
 

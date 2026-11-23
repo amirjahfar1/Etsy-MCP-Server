@@ -4,6 +4,11 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.18] - 2026-11-24
+- Lower fixed context: the 32 etsy-* skill descriptions shortened (~32K -> ~10K characters, one purpose sentence + sample triggers); the full trigger text moved into each skill body under "When to use", loaded only when the skill runs.
+- CLAUDE.md 53 KB -> ~34 KB: listing-creation rules (sources, DELIVERY TIME FRAME, photo verification, tags bank, listings-record, product_id, product-folder-path) moved verbatim to `_shared/listing-rules.md`, the 10-point system-change checklist to `_shared/system-change-checklist.md`; one-paragraph stubs with the essence stay inline.
+- Migration: none.
+
 ## [2.8.17] - 2026-11-24
 - Upgrade path hardened for the token-optimisation system and Codex: `scripts/upgrade.mjs` never touches or prunes `.codex/`, `.claude/settings*.json`, `.claude/token-optimisation/`, `.agents/token-optimisation.conf` and the token skills; `.agents/skills` is now a managed mirror; the doctor runs for the tools the machine really uses. The token system (symlinks, hooks, settings) is no longer committed: it is installed per machine from its own repo.
 - `setup.mjs --tool` accepts a comma list (`claude,codex`).

@@ -1,7 +1,11 @@
 ---
 name: etsy-listing-qa-check
-description: Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — title length & front-loading, exactly 13 tags each ≤20 chars with no duplicates/near-duplicates/uppercase, description hook length, materials/styles format, plus the Copy QA Gate (no em dashes, no AI-tell phrasing, no placeholders). This is a rules-compliance checker, not a competitive benchmark — it answers "does this listing follow OUR standards", not "how does it compare to competitors" (that's etsy-optimize-listing) or "is this good strategy" (that's etsy-audit-listing/etsy-audit-listings). Works on ONE listing (give an id/URL) or the WHOLE catalog (omit one — checks every active listing). Trigger this whenever the user asks to "QA check this listing", "does this follow our rules", "validate against our standards", "check my listing/listings for rule violations", "run a compliance check", "benchmark my tags/title against our rules", or wants a fast rules pass/fail rather than a strategic critique or competitive rewrite.
+description: "Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — title length & front-loading. Triggers: does this listing follow OUR standards | how does it compare to competitors | is this good strategy | QA check this listing."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — title length & front-loading, exactly 13 tags each ≤20 chars with no duplicates/near-duplicates/uppercase, description hook length, materials/styles format, plus the Copy QA Gate (no em dashes, no AI-tell phrasing, no placeholders). This is a rules-compliance checker, not a competitive benchmark — it answers "does this listing follow OUR standards", not "how does it compare to competitors" (that's etsy-optimize-listing) or "is this good strategy" (that's etsy-audit-listing/etsy-audit-listings). Works on ONE listing (give an id/URL) or the WHOLE catalog (omit one — checks every active listing). Trigger this whenever the user asks to "QA check this listing", "does this follow our rules", "validate against our standards", "check my listing/listings for rule violations", "run a compliance check", "benchmark my tags/title against our rules", or wants a fast rules pass/fail rather than a strategic critique or competitive rewrite.
 
 # Etsy Listing QA / Compliance Check
 

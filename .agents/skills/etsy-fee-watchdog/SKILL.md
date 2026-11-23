@@ -1,16 +1,11 @@
 ---
 name: etsy-fee-watchdog
-description: >-
-  Scans the payment ledger for anomalies — unexpected or duplicate fees, refund
-  spikes, currency-conversion losses, and one-off regulatory/tax charges that hide
-  in a long ledger. This is a READ-ONLY diagnostic; it flags and explains, it never
-  edits anything. Trigger whenever the user is worried something is off with their
-  fees or payout, even without naming the skill: "check my Etsy fees for anything
-  weird", "did I get double-charged", "watch my ledger for anomalies", "why did my
-  payout seem low this time", "am I being overcharged", "scan my ledger", "these
-  fees look wrong", "did Etsy charge me something strange". Default lookback is
-  ~90 days unless the user specifies.
+description: "Scans the payment ledger for anomalies — unexpected or duplicate fees, refund spikes, currency-conversion losses, and one-off regulatory/tax charges that hide in a long ledger. Triggers: check my Etsy fees for anything weird | did I get double-charged | watch my ledger for anomalies | why did my payout seem low this time."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Scans the payment ledger for anomalies — unexpected or duplicate fees, refund spikes, currency-conversion losses, and one-off regulatory/tax charges that hide in a long ledger. This is a READ-ONLY diagnostic; it flags and explains, it never edits anything. Trigger whenever the user is worried something is off with their fees or payout, even without naming the skill: "check my Etsy fees for anything weird", "did I get double-charged", "watch my ledger for anomalies", "why did my payout seem low this time", "am I being overcharged", "scan my ledger", "these fees look wrong", "did Etsy charge me something strange". Default lookback is ~90 days unless the user specifies.
 
 # Etsy Fee Watchdog
 

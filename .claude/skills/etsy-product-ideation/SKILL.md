@@ -1,18 +1,11 @@
 ---
 name: etsy-product-ideation
-description: >-
-  Generates concrete new product concepts for the user's Etsy shop by crossing
-  current market trends, competitor bestsellers, and — crucially — the user's OWN
-  proven sellers, then hands the chosen concept off to etsy-new-listing-copywriter
-  for the actual research-first, QA-gated title/tags/description draft (this skill
-  never drafts final copy or calls create_draft_listing itself). Trigger
-  whenever the user says anything like "what new products should I add", "give me new
-  listing ideas", "help me brainstorm new products for my shop", "what should I make
-  next", "I need fresh listings", "what would sell for me", or asks for product
-  ideas, line extensions, or what to launch. Also trigger when the user is clearly
-  looking for what to create next even without these exact words. Prefer this skill
-  over generic brainstorming whenever the intent is new Etsy products for their shop.
+description: "Generates concrete new product concepts for the user's Etsy shop by crossing current market trends, competitor bestsellers, and — crucially — the user's OWN proven sellers. Triggers: what new products should I add | give me new listing ideas | help me brainstorm new products for my shop | what should I make next."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Generates concrete new product concepts for the user's Etsy shop by crossing current market trends, competitor bestsellers, and — crucially — the user's OWN proven sellers, then hands the chosen concept off to etsy-new-listing-copywriter for the actual research-first, QA-gated title/tags/description draft (this skill never drafts final copy or calls create_draft_listing itself). Trigger whenever the user says anything like "what new products should I add", "give me new listing ideas", "help me brainstorm new products for my shop", "what should I make next", "I need fresh listings", "what would sell for me", or asks for product ideas, line extensions, or what to launch. Also trigger when the user is clearly looking for what to create next even without these exact words. Prefer this skill over generic brainstorming whenever the intent is new Etsy products for their shop.
 
 # Etsy Product Ideation
 

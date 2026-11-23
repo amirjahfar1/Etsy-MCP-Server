@@ -1,7 +1,11 @@
 ---
 name: etsy-repeat-buyer-radar
-description: Detects repeat purchasers from order history and surfaces cross-sell and bundle opportunities based on what buyers actually buy together. Trigger this whenever the user asks "find my repeat customers", "who are my best/most loyal customers", "what should I bundle together", "find cross-sell opportunities from my order history", "which products get bought together", "who's ordered from me more than once", "what bundles should I create", or any request to analyze buyer loyalty, purchase patterns, co-occurrence, or bundle/cross-sell potential from sales data. Reach for this on any "repeat buyer" or "what to bundle" intent even without the skill name.
+description: "Detects repeat purchasers from order history and surfaces cross-sell and bundle opportunities based on what buyers actually buy together. Trigger this whenever the user asks \"find my repeat customers\". Triggers: find my repeat customers | who are my best/most loyal customers | what should I bundle together | which products get bought together."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Detects repeat purchasers from order history and surfaces cross-sell and bundle opportunities based on what buyers actually buy together. Trigger this whenever the user asks "find my repeat customers", "who are my best/most loyal customers", "what should I bundle together", "find cross-sell opportunities from my order history", "which products get bought together", "who's ordered from me more than once", "what bundles should I create", or any request to analyze buyer loyalty, purchase patterns, co-occurrence, or bundle/cross-sell potential from sales data. Reach for this on any "repeat buyer" or "what to bundle" intent even without the skill name.
 
 # Etsy Repeat Buyer Radar
 

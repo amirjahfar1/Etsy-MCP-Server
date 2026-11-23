@@ -4,7 +4,7 @@ Read ONLY the row that matches the request. Auto-generated file list: `.claude/t
 
 | Task | Skill | Read (in `.claude/skills/_shared/`) | Tool gotchas | Scripts / data |
 |---|---|---|---|---|
-| New listing (any type) | `etsy-create-listing` (copy only: `etsy-new-listing-copywriter`) | `listing-gates.md`, `new-listing-requirements.md`, `etsy-seo-standards.md`, `rank-first-title-guide.md`, `tag-templates.md` | `api-gotchas-listings.md`, `api-gotchas-inventory.md`, `api-gotchas-media.md` | `product-folder.mjs`, `check-product-details.mjs`, `keyword-stats.mjs`; `data/tags-database.json`, `data/product-registry.json` |
+| New listing (any type) | `etsy-create-listing` (copy only: `etsy-new-listing-copywriter`) | `listing-gates.md`, `listing-rules.md` (sources, DELIVERY block, record, tags bank, product_id), `new-listing-requirements.md`, `etsy-seo-standards.md`, `rank-first-title-guide.md`, `tag-templates.md` | `api-gotchas-listings.md`, `api-gotchas-inventory.md`, `api-gotchas-media.md` | `product-folder.mjs`, `check-product-details.mjs`, `keyword-stats.mjs`; `data/tags-database.json`, `data/product-registry.json` |
 | Jewelry listing | same as above | + `jewelry-rules.md`, `etsy-aesthetic-styles-guide.md`, `jewelry-keywords-sheet-guide.md` | same | `Add Product/Jewelry Products/` |
 | Clone as is to another account | `etsy-clone-exact` | `listing-gates.md` (warnings only) | `api-gotchas-listings.md` | `clone-plan.mjs`, `clone-verify.mjs`, `get_listing_snapshot` |
 | Copy + rewrite another listing | `etsy-copy-listing` | `listing-gates.md`, `etsy-seo-standards.md` | `api-gotchas-listings.md` | `data/research/` |
@@ -21,6 +21,7 @@ Read ONLY the row that matches the request. Auto-generated file list: `.claude/t
 | Risk / policy / brand terms | `etsy-risk-scan` | `account-risk-guide.md`, `etsy-production-partners-guide.md`, `etsy-ai-disclosure-guide.md` | none | `risk-prefilter.mjs`, `risk-terms.txt` |
 | Records vs live Etsy | `etsy-sync-check` | `listings-record-guide.md`, `product-registry-guide.md` | none | `local-integrity.mjs`, `sync-diff.mjs`, `ingest-snapshot.mjs` |
 | Sourcing a product | `etsy-supplier-sourcing` | `supplier-sourcing-sheet-guide.md` | none | none |
+| Changing the system itself | none | `system-change-checklist.md` | none | `setup.mjs --check`, `--sync-skills` |
 | Setup / upgrade / Antigravity | `etsy-setup`, `etsy-system-upgrade` | `reference-misc.md`, `project-layout.md` | none | `setup.mjs`, `upgrade.mjs`, `UPGRADE.md`, `SETUP.md` |
 | Where is X stored / connect account | none | `project-layout.md` | none | `etsy-mcp-server/accounts.json` |
 | Token cost / long chat | `token-audit`, `tips`, `handoff` | `.agents/skills/token-optimisation/` | none | `/token-meter`, `/savings` |

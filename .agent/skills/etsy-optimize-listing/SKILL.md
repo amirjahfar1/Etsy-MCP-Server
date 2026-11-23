@@ -1,7 +1,11 @@
 ---
 name: etsy-optimize-listing
-description: The flagship "make it sell like a top seller" skill — rewrites and improves ONE listing by benchmarking it against BOTH the shop's own best-selling listings AND top-ranking competitor listings in the same keyword space, then presents a concrete OLD→NEW rewrite (title, full 13 tags, description, price) as a diff and waits for confirmation before writing. Trigger this whenever the user asks to "optimize this listing", "make this listing sell better", "rewrite my listing to compete with top sellers", "why is a competitor outselling me on this", "improve my listing so it ranks", or wants a specific listing actually rewritten/leveled-up (not just diagnosed). When the user wants the fix drafted and applied, this is the skill.
+description: "The flagship \"make it sell like a top seller\" skill — rewrites and improves ONE listing by benchmarking it against BOTH the shop's own best-selling listings AND top-ranking competitor listings in the same. Triggers: make it sell like a top seller | optimize this listing | make this listing sell better | why is a competitor outselling me on this."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+The flagship "make it sell like a top seller" skill — rewrites and improves ONE listing by benchmarking it against BOTH the shop's own best-selling listings AND top-ranking competitor listings in the same keyword space, then presents a concrete OLD→NEW rewrite (title, full 13 tags, description, price) as a diff and waits for confirmation before writing. Trigger this whenever the user asks to "optimize this listing", "make this listing sell better", "rewrite my listing to compete with top sellers", "why is a competitor outselling me on this", "improve my listing so it ranks", or wants a specific listing actually rewritten/leveled-up (not just diagnosed). When the user wants the fix drafted and applied, this is the skill.
 
 # Etsy Listing Optimizer — Benchmark & Rewrite
 

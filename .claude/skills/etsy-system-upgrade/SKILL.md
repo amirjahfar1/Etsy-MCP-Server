@@ -1,14 +1,11 @@
 ---
 name: etsy-system-upgrade
-description: >-
-  Upgrades an EXISTING installation of this Etsy Management System from its GitHub repository, safely, on macOS or
-  Windows, for Claude or Antigravity. Replaces only system files (skills, guides, scripts, server code, rules, docs) and
-  never touches local state (.env, accounts.json, sheets tokens, .mcp.json, data/, Add Product/). Always dry-runs
-  first, backs up everything it replaces, shows the changelog and migration notes, rebuilds the MCP server if needed
-  and runs the doctor. Trigger when the user gives the GitHub repo link (github.com/amirjahfar1/Etsy-MCP-Server) and
-  says upgrade / update / sync / latest version, or says: "system upgrade karo", "github se update karo",
-  "naya version lagao", "purane system ko upgrade karo", "latest system le lo", "is repo se system update kar do".
+description: "Upgrades an EXISTING installation of this Etsy Management System from its GitHub repository, safely, on macOS or Windows, for Claude or Antigravity. Triggers: system upgrade karo | github se update karo | naya version lagao | purane system ko upgrade karo."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Upgrades an EXISTING installation of this Etsy Management System from its GitHub repository, safely, on macOS or Windows, for Claude or Antigravity. Replaces only system files (skills, guides, scripts, server code, rules, docs) and never touches local state (.env, accounts.json, sheets tokens, .mcp.json, data/, Add Product/). Always dry-runs first, backs up everything it replaces, shows the changelog and migration notes, rebuilds the MCP server if needed and runs the doctor. Trigger when the user gives the GitHub repo link (github.com/amirjahfar1/Etsy-MCP-Server) and says upgrade / update / sync / latest version, or says: "system upgrade karo", "github se update karo", "naya version lagao", "purane system ko upgrade karo", "latest system le lo", "is repo se system update kar do".
 
 # Etsy System Upgrade
 

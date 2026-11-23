@@ -1,16 +1,11 @@
 ---
 name: etsy-setup
-description: >-
-  Sets this Etsy Management System up (or repairs it) on any machine — macOS, Windows or Linux — for Claude Code,
-  Google Antigravity, or both. ALWAYS asks first which operating system and which AI tool, then runs the cross-platform
-  installer (scripts/setup.mjs): rebuilds dependencies for that OS, builds the MCP server, writes the MCP config for
-  this machine, smoke-tests it, and guides connecting the first Etsy shop and starting shop onboarding. Also the doctor
-  when something is broken. Trigger on: "setup karo", "system chalana hai", "naye computer/laptop pe chalana hai",
-  "project windows/mac se copy kiya hai", "MCP connect nahi ho raha", "etsy tools nahi dikh rahe", "install",
-  "setup guide", "first run", "doctor", "check my setup", "antigravity me chalana hai", "claude me chalana hai",
-  and whenever the etsy MCP tools are unavailable or the project looks unconfigured (no .mcp.json, no
-  etsy-mcp-server/build, no node_modules). Run this BEFORE any Etsy work in such a state.
+description: "Sets this Etsy Management System up (or repairs it) on any machine — macOS, Windows or Linux — for Claude Code, Google Antigravity, or both. Triggers: setup karo | system chalana hai | naye computer/laptop pe chalana hai | project windows/mac se copy kiya hai."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Sets this Etsy Management System up (or repairs it) on any machine — macOS, Windows or Linux — for Claude Code, Google Antigravity, or both. ALWAYS asks first which operating system and which AI tool, then runs the cross-platform installer (scripts/setup.mjs): rebuilds dependencies for that OS, builds the MCP server, writes the MCP config for this machine, smoke-tests it, and guides connecting the first Etsy shop and starting shop onboarding. Also the doctor when something is broken. Trigger on: "setup karo", "system chalana hai", "naye computer/laptop pe chalana hai", "project windows/mac se copy kiya hai", "MCP connect nahi ho raha", "etsy tools nahi dikh rahe", "install", "setup guide", "first run", "doctor", "check my setup", "antigravity me chalana hai", "claude me chalana hai", and whenever the etsy MCP tools are unavailable or the project looks unconfigured (no .mcp.json, no etsy-mcp-server/build, no node_modules). Run this BEFORE any Etsy work in such a state.
 
 # Etsy Setup — any OS, Claude or Antigravity
 

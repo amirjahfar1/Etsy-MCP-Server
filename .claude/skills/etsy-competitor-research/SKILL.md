@@ -1,17 +1,11 @@
 ---
 name: etsy-competitor-research
-description: >-
-  Builds a structured competitive dossier on rival Etsy shops in your niche (3-5 by
-  default, or however many the user asks for — 10, 15, whatever), then benchmarks
-  them side-by-side against your own shop. Trigger this whenever the user says
-  anything like "research my competitors", "who are my top competitors on Etsy",
-  "build a competitor profile for shop X", "how does my shop compare to
-  [competitor]", "size up [shop name] for me", "what are other shops in [niche]
-  doing", or asks to compare catalog size, pricing, or review counts against another
-  shop. Also trigger if the user names a specific rival shop and wants to understand
-  it, even if they don't use the word "competitor". Prefer running this skill over
-  ad-hoc lookups whenever the intent is competitive intelligence.
+description: "Builds a structured competitive dossier on rival Etsy shops in your niche (3-5 by default, or however many the user asks for — 10, 15, whatever), then benchmarks them side-by-side against your own shop. Triggers: research my competitors | who are my top competitors on Etsy | build a competitor profile for shop X | how does my shop compare to [competitor]."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Builds a structured competitive dossier on rival Etsy shops in your niche (3-5 by default, or however many the user asks for — 10, 15, whatever), then benchmarks them side-by-side against your own shop. Trigger this whenever the user says anything like "research my competitors", "who are my top competitors on Etsy", "build a competitor profile for shop X", "how does my shop compare to [competitor]", "size up [shop name] for me", "what are other shops in [niche] doing", or asks to compare catalog size, pricing, or review counts against another shop. Also trigger if the user names a specific rival shop and wants to understand it, even if they don't use the word "competitor". Prefer running this skill over ad-hoc lookups whenever the intent is competitive intelligence.
 
 # Etsy Competitor Research
 

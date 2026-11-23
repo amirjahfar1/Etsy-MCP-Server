@@ -1,33 +1,11 @@
 ---
 name: etsy-create-listing
-description: >-
-  The full guided, end-to-end creation of a BRAND-NEW Etsy listing — from
-  "physical or digital?" through research-backed copy, the confirmed
-  create_draft_listing call, variations (sizes/colors with per-variant
-  price/quantity/sku via update_listing_inventory), image and video uploads,
-  and attaching the actual digital deliverable file for download listings.
-  Trigger this whenever the user says things like "I want to create a listing",
-  "create a new listing", "list a new product", "help me add a physical
-  product", "help me add a digital product", "list a new item on Etsy",
-  "create a draft listing", "set up a listing with sizes/colors", "make a
-  listing and upload the images", "create a digital download listing", "here's
-  a product URL, publish it on my Etsy account", "publish this product to
-  [account]", "list this on [account] too", or any request to actually build a
-  complete new listing on Etsy rather than just write its text — including a
-  bare URL plus a publish instruction with no further detail, since a saved
-  product template (see product-templates-guide.md) may already cover it. Use
-  this — not etsy-new-listing-copywriter alone — when the creation flow needs
-  type handling (physical vs digital), variants, image attachment, or a
-  digital-file upload; use etsy-new-listing-copywriter alone when the user
-  just wants the research-backed copy text, or a simple draft with no
-  variants/images/files needed. This skill reuses etsy-new-listing-copywriter's
-  Phase 1 (research) and Phase 2 (generation, through its mandatory Copy QA
-  Gate) for the copy itself — it never reimplements that research — and then
-  owns everything operational that comes after the copy exists. Before
-  starting fresh research, it also checks for a previously saved product
-  template (by source URL) so republishing the same product to a different
-  account skips straight to the account-specific steps.
+description: "The full guided, end-to-end creation of a BRAND-NEW Etsy listing — from \"physical or digital?\" through research-backed copy, the confirmed create_draft_listing call, variations. Triggers: physical or digital? | I want to create a listing | create a new listing | list a new product."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+The full guided, end-to-end creation of a BRAND-NEW Etsy listing — from "physical or digital?" through research-backed copy, the confirmed create_draft_listing call, variations (sizes/colors with per-variant price/quantity/sku via update_listing_inventory), image and video uploads, and attaching the actual digital deliverable file for download listings. Trigger this whenever the user says things like "I want to create a listing", "create a new listing", "list a new product", "help me add a physical product", "help me add a digital product", "list a new item on Etsy", "create a draft listing", "set up a listing with sizes/colors", "make a listing and upload the images", "create a digital download listing", "here's a product URL, publish it on my Etsy account", "publish this product to [account]", "list this on [account] too", or any request to actually build a complete new listing on Etsy rather than just write its text — including a bare URL plus a publish instruction with no further detail, since a saved product template (see product-templates-guide.md) may already cover it. Use this — not etsy-new-listing-copywriter alone — when the creation flow needs type handling (physical vs digital), variants, image attachment, or a digital-file upload; use etsy-new-listing-copywriter alone when the user just wants the research-backed copy text, or a simple draft with no variants/images/files needed. This skill reuses etsy-new-listing-copywriter's Phase 1 (research) and Phase 2 (generation, through its mandatory Copy QA Gate) for the copy itself — it never reimplements that research — and then owns everything operational that comes after the copy exists. Before starting fresh research, it also checks for a previously saved product template (by source URL) so republishing the same product to a different account skips straight to the account-specific steps.
 
 # Etsy Create Listing — Full Guided Creation, End to End
 

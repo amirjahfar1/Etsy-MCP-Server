@@ -1,39 +1,11 @@
 ---
 name: etsy-copy-listing
-description: >-
-  Clones an existing Etsy listing (yours or any other shop's — a "winning
-  listing") into a brand-new draft on a connected account: variation
-  structure and every image are copied 100% as-is (images are a deliberate
-  placeholder — the user swaps in their own photos later, before/while
-  making it public; a clothing/apparel clone additionally requires a
-  size-chart image in the gallery). Price is never inherited — the user is
-  always asked what to charge. Shipping/processing is always standardized
-  to this shop's 3-5 day default, confirmed with the user, not copied from
-  the source. Category (`taxonomy_id`) is always confirmed too — the
-  source's existing category is shown and the user picks reuse-it or a
-  different one, never silently carried over. Whether the listing is
-  personalized at all is always explicitly confirmed based on what the
-  product actually looks like, independent of whatever personalization
-  state the source listing happens to have. Title, tags, and description
-  are NOT cloned verbatim — research runs first, seeded from the source
-  listing's own tags, with the best-performing researched keywords woven
-  into a well-optimized meta title and description, and the draft is
-  created once with that research-backed, QA-gated copy from the start
-  rather than a placeholder that gets rewritten after the fact. Trigger
-  this whenever the user gives a listing ID or URL and says things like
-  "copy this listing", "clone this listing", "copy [url] to my shop", "copy
-  is listing ko [account] pe copy karo", "duplicate this Etsy listing",
-  "yeh winning listing copy karo", or names a specific listing and asks to
-  replicate it as a starting point for a new draft. Use this — not
-  etsy-create-listing directly — whenever the source of truth is an
-  EXISTING Etsy listing rather than a supplier/dropship URL or a
-  from-scratch product brief; this skill reuses etsy-create-listing's
-  operational steps (shipping/processing profile, update_listing_inventory,
-  personalization, image upload, listings-record sync) but sources
-  variations/images from the cloned listing and
-  title/tags/description/price/shipping/category/personalization from
-  fresh research or explicit user confirmation instead.
+description: "Clones an existing Etsy listing (yours or any other shop's — a \"winning listing\") into a brand-new draft on a connected account: variation structure and every image are copied 100% as-is. Triggers: winning listing | copy this listing | clone this listing | copy [url] to my shop."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Clones an existing Etsy listing (yours or any other shop's — a "winning listing") into a brand-new draft on a connected account: variation structure and every image are copied 100% as-is (images are a deliberate placeholder — the user swaps in their own photos later, before/while making it public; a clothing/apparel clone additionally requires a size-chart image in the gallery). Price is never inherited — the user is always asked what to charge. Shipping/processing is always standardized to this shop's 3-5 day default, confirmed with the user, not copied from the source. Category (`taxonomy_id`) is always confirmed too — the source's existing category is shown and the user picks reuse-it or a different one, never silently carried over. Whether the listing is personalized at all is always explicitly confirmed based on what the product actually looks like, independent of whatever personalization state the source listing happens to have. Title, tags, and description are NOT cloned verbatim — research runs first, seeded from the source listing's own tags, with the best-performing researched keywords woven into a well-optimized meta title and description, and the draft is created once with that research-backed, QA-gated copy from the start rather than a placeholder that gets rewritten after the fact. Trigger this whenever the user gives a listing ID or URL and says things like "copy this listing", "clone this listing", "copy [url] to my shop", "copy is listing ko [account] pe copy karo", "duplicate this Etsy listing", "yeh winning listing copy karo", or names a specific listing and asks to replicate it as a starting point for a new draft. Use this — not etsy-create-listing directly — whenever the source of truth is an EXISTING Etsy listing rather than a supplier/dropship URL or a from-scratch product brief; this skill reuses etsy-create-listing's operational steps (shipping/processing profile, update_listing_inventory, personalization, image upload, listings-record sync) but sources variations/images from the cloned listing and title/tags/description/price/shipping/category/personalization from fresh research or explicit user confirmation instead.
 
 > **Want the listing copied exactly as it is, with no rewriting and no questions?** Use `etsy-clone-exact` instead. This skill (copy-listing) researches and rewrites the copy and re-asks price, shipping and personalization.
 

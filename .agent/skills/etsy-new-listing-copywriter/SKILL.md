@@ -1,31 +1,11 @@
 ---
 name: etsy-new-listing-copywriter
-description: >-
-  Writes launch-ready title, 13 tags, and description for a BRAND-NEW Etsy
-  product that doesn't have a listing yet — copy-paste-ready text, produced
-  through a mandatory research-first flow (read what's actually ranking for
-  the target keyword, and the shop's own best-sellers if this extends an
-  existing line) before any copy is generated. Trigger this whenever the user
-  says things like "I'm about to list a new product, write the title/tags/description",
-  "help me create a new Etsy listing", "give me a meta title and description for
-  my new [product]", "write tags for this new item", "I'm launching a new
-  product, what should the listing copy be", or describes a new product and
-  wants the SEO copy for it. Use this — not etsy-optimize-listing — when the
-  product does NOT already have a listing on Etsy; use etsy-optimize-listing
-  instead when a listing already exists and needs rewriting; and when the
-  creation flow also needs variants (sizes/colors), image uploads, or a
-  digital deliverable file attached, use etsy-create-listing — the fuller
-  end-to-end creation skill that reuses this skill's research and copy
-  phases — while this skill alone remains right for just the copy text or a
-  simple no-variant draft. Never skip
-  straight to generating copy on a bare one-line request — this skill's whole
-  value is doing the keyword/competitor research first. Every draft is
-  checked against the same field/style rules etsy-listing-qa-check enforces
-  before it's shown, and any created draft should get an independent
-  etsy-listing-qa-check pass afterward; for deeper keyword coverage than this
-  skill's own quick research pass, etsy-keyword-research is the heavier
-  dedicated pre-step to run first.
+description: "Writes launch-ready title, 13 tags, and description for a BRAND-NEW Etsy product that doesn't have a listing yet — copy-paste-ready text, produced through a mandatory research-first flow. Triggers: help me create a new Etsy listing | write tags for this new item."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Writes launch-ready title, 13 tags, and description for a BRAND-NEW Etsy product that doesn't have a listing yet — copy-paste-ready text, produced through a mandatory research-first flow (read what's actually ranking for the target keyword, and the shop's own best-sellers if this extends an existing line) before any copy is generated. Trigger this whenever the user says things like "I'm about to list a new product, write the title/tags/description", "help me create a new Etsy listing", "give me a meta title and description for my new [product]", "write tags for this new item", "I'm launching a new product, what should the listing copy be", or describes a new product and wants the SEO copy for it. Use this — not etsy-optimize-listing — when the product does NOT already have a listing on Etsy; use etsy-optimize-listing instead when a listing already exists and needs rewriting; and when the creation flow also needs variants (sizes/colors), image uploads, or a digital deliverable file attached, use etsy-create-listing — the fuller end-to-end creation skill that reuses this skill's research and copy phases — while this skill alone remains right for just the copy text or a simple no-variant draft. Never skip straight to generating copy on a bare one-line request — this skill's whole value is doing the keyword/competitor research first. Every draft is checked against the same field/style rules etsy-listing-qa-check enforces before it's shown, and any created draft should get an independent etsy-listing-qa-check pass afterward; for deeper keyword coverage than this skill's own quick research pass, etsy-keyword-research is the heavier dedicated pre-step to run first.
 
 # Etsy New Listing Copywriter — Research First, Then Write
 

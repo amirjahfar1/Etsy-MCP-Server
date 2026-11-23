@@ -1,23 +1,11 @@
 ---
 name: etsy-storefront-audit
-description: >-
-  Audits an Etsy shop's storefront as a whole — does the announcement, bio/about,
-  and policies tell one consistent brand story; are shop sections organized so a
-  buyer can actually browse; are the featured listings the shop's genuinely
-  strongest items. Produces a graded, prioritized action list. INVOKE THIS SKILL
-  whenever the user says anything like "audit my storefront", "review my shop's
-  branding", "is my shop organized well", "how does my storefront look to a
-  buyer", "critique my shop page", "does my shop look professional", "why aren't
-  people browsing my shop", "clean up my sections", "are my featured listings
-  right", or asks for any holistic look at how the shop presents itself (as
-  opposed to a single-listing SEO or pricing question). Trigger it proactively
-  even when the user describes the goal without naming the skill — a request to
-  "make my shop look more legit" or "help me organize my catalog" is this skill.
-  This skill audits TEXT, STRUCTURE, and ORGANIZATION only; it does not judge the
-  visual quality of banner/logo/photo images. Listing photos can be swapped via
-  upload_listing_image (a manual, confirmed step outside this audit's own scope),
-  but there is still no shop-banner/logo upload tool.
+description: "Audits an Etsy shop's storefront as a whole — does the announcement, bio/about, and policies tell one consistent brand story; are shop sections organized so a buyer can actually browse. Triggers: audit my storefront | review my shop's branding | is my shop organized well | how does my storefront look to a buyer."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Audits an Etsy shop's storefront as a whole — does the announcement, bio/about, and policies tell one consistent brand story; are shop sections organized so a buyer can actually browse; are the featured listings the shop's genuinely strongest items. Produces a graded, prioritized action list. INVOKE THIS SKILL whenever the user says anything like "audit my storefront", "review my shop's branding", "is my shop organized well", "how does my storefront look to a buyer", "critique my shop page", "does my shop look professional", "why aren't people browsing my shop", "clean up my sections", "are my featured listings right", or asks for any holistic look at how the shop presents itself (as opposed to a single-listing SEO or pricing question). Trigger it proactively even when the user describes the goal without naming the skill — a request to "make my shop look more legit" or "help me organize my catalog" is this skill. This skill audits TEXT, STRUCTURE, and ORGANIZATION only; it does not judge the visual quality of banner/logo/photo images. Listing photos can be swapped via upload_listing_image (a manual, confirmed step outside this audit's own scope), but there is still no shop-banner/logo upload tool.
 
 # Etsy Storefront Audit
 

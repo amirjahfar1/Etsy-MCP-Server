@@ -1,16 +1,11 @@
 ---
 name: etsy-pricing-audit
-description: >-
-  Audits whether the shop's listing prices are positioned well against the live
-  market for their keywords — flags underpriced, overpriced, and justified-outlier
-  listings with reasoning. This is a READ-ONLY diagnostic; it recommends price
-  changes but NEVER makes them. Trigger whenever the user questions their pricing,
-  even without naming the skill: "am I pricing this right", "audit my pricing",
-  "are my prices too high or too low", "how do my prices compare to the market",
-  "is this listing overpriced", "should I raise my prices", "what are competitors
-  charging", "check my prices against the market". Works on the whole shop or a
-  specified subset of listings.
+description: "Audits whether the shop's listing prices are positioned well against the live market for their keywords — flags underpriced, overpriced, and justified-outlier listings with reasoning. Triggers: am I pricing this right | audit my pricing | are my prices too high or too low | how do my prices compare to the market."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Audits whether the shop's listing prices are positioned well against the live market for their keywords — flags underpriced, overpriced, and justified-outlier listings with reasoning. This is a READ-ONLY diagnostic; it recommends price changes but NEVER makes them. Trigger whenever the user questions their pricing, even without naming the skill: "am I pricing this right", "audit my pricing", "are my prices too high or too low", "how do my prices compare to the market", "is this listing overpriced", "should I raise my prices", "what are competitors charging", "check my prices against the market". Works on the whole shop or a specified subset of listings.
 
 # Etsy Pricing Audit
 

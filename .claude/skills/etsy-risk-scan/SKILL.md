@@ -1,17 +1,11 @@
 ---
 name: etsy-risk-scan
-description: >-
-  Account-level risk scan for the connected Etsy shops — finds what could get a listing frozen or an
-  account suspended BEFORE it happens: franchise/brand/celebrity/sports names in titles, tags and
-  descriptions, products staged in Add Product/ that carry a brand or licensed character, "handmade"
-  claims on supplier-made items, buyer-visible sourcing words (AliExpress/dropship), AI-generated
-  product images without disclosure, listings stuck in edit/frozen state, near-identical copy or photos
-  across accounts, and policy/return-policy contradictions. Produces a per-account risk level and a
-  prioritized fix list. READ-ONLY: it flags and explains, it never edits. Trigger on: "risk scan",
-  "check my accounts for risk", "kya koi listing freeze ho sakti hai", "IP check", "trademark scan",
-  "is account safe", "suspension se kaise bachein", "scan before publishing", "check these staged products",
-  and automatically as step 6.2 of the 7-day launch plan and before any batch publish.
+description: "Account-level risk scan for the connected Etsy shops — finds what could get a listing frozen or an account suspended BEFORE it happens: franchise/brand/celebrity/sports names in titles, tags and descriptions. Triggers: handmade | risk scan | check my accounts for risk | kya koi listing freeze ho sakti hai."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Account-level risk scan for the connected Etsy shops — finds what could get a listing frozen or an account suspended BEFORE it happens: franchise/brand/celebrity/sports names in titles, tags and descriptions, products staged in Add Product/ that carry a brand or licensed character, "handmade" claims on supplier-made items, buyer-visible sourcing words (AliExpress/dropship), AI-generated product images without disclosure, listings stuck in edit/frozen state, near-identical copy or photos across accounts, and policy/return-policy contradictions. Produces a per-account risk level and a prioritized fix list. READ-ONLY: it flags and explains, it never edits. Trigger on: "risk scan", "check my accounts for risk", "kya koi listing freeze ho sakti hai", "IP check", "trademark scan", "is account safe", "suspension se kaise bachein", "scan before publishing", "check these staged products", and automatically as step 6.2 of the 7-day launch plan and before any batch publish.
 
 # Etsy Risk Scan — catch the suspension before Etsy does
 

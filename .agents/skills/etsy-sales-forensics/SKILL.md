@@ -1,7 +1,11 @@
 ---
 name: etsy-sales-forensics
-description: Diagnoses WHY sales dropped over a period — comparing order velocity between a recent window and a baseline, broken down by listing, then hunting for concrete causes (delisted/expired items, price changes, a cluster of negative reviews, new aggressive competitors in the same keyword space). Trigger whenever the user says "why did my sales drop", "sales are down, what happened", "diagnose a slow month/week", "why did this listing stop selling", "my revenue fell off", "figure out why I'm not selling", or any request to explain a decline in sales or orders. This skill is read-only. It is explicit about a hard limitation: Etsy's API exposes no traffic/views/favorites data, so it can rule causes IN with evidence but cannot definitively rule out a pure search-visibility/traffic drop — it frames conclusions as "most likely explanation given available signals," never as certainty.
+description: "Diagnoses WHY sales dropped over a period — comparing order velocity between a recent window and a baseline, broken down by listing, then hunting for concrete causes (delisted/expired items, price changes. Triggers: why did my sales drop | sales are down, what happened | diagnose a slow month/week | why did this listing stop selling."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Diagnoses WHY sales dropped over a period — comparing order velocity between a recent window and a baseline, broken down by listing, then hunting for concrete causes (delisted/expired items, price changes, a cluster of negative reviews, new aggressive competitors in the same keyword space). Trigger whenever the user says "why did my sales drop", "sales are down, what happened", "diagnose a slow month/week", "why did this listing stop selling", "my revenue fell off", "figure out why I'm not selling", or any request to explain a decline in sales or orders. This skill is read-only. It is explicit about a hard limitation: Etsy's API exposes no traffic/views/favorites data, so it can rule causes IN with evidence but cannot definitively rule out a pure search-visibility/traffic drop — it frames conclusions as "most likely explanation given available signals," never as certainty.
 
 # Etsy Sales Forensics
 

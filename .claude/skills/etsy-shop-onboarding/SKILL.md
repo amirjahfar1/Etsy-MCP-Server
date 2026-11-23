@@ -1,22 +1,11 @@
 ---
 name: etsy-shop-onboarding
-description: >-
-  Onboards an Etsy shop onto this system and builds its "Shop DNA" (niche, buyer, brand voice,
-  price band, suppliers, rules) saved to data/shops/<account>/shop-dna.json so every other skill
-  knows what the shop is. First asks whether the shop is NEW or already RUNNING. NEW shop: asks a
-  short set of high-value questions (category/niche, what it sells and how it is sourced, buyer,
-  style, price tier, shipping origin, shop name, owner facts), then writes the full setup kit
-  (shop title, announcement, About story, tagline, section names, policies text, FAQ, sale
-  message, logo/banner brief) and starts the 7-day launch plan. RUNNING shop: reads the live shop
-  (listings, sections, policies, profiles, reviews) and infers the DNA from what is actually
-  there, then confirms it with the user. Trigger on: "onboard this shop", "new shop setup",
-  "shop setup karo", "naya shop add kiya hai", "register the shop and set it up", "about section
-  likho", "shop ka about/policies/announcement likh do", "shop ka DNA save karo", "is shop ko
-  samjho", "7 day launch plan", "aaj launch plan me kya karna hai", "launch day N", and right after
-  a new account is connected with oauth-setup. Also trigger when another skill finds the account
-  has no shop-dna.json. Reads are free; every Etsy write (update_shop, create_shop_section,
-  shipping/processing/return profiles) is confirmed first with a full table.
+description: "Onboards an Etsy shop onto this system and builds its \"Shop DNA\" (niche, buyer, brand voice, price band, suppliers. Triggers: Shop DNA | onboard this shop | new shop setup | shop setup karo."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Onboards an Etsy shop onto this system and builds its "Shop DNA" (niche, buyer, brand voice, price band, suppliers, rules) saved to data/shops/<account>/shop-dna.json so every other skill knows what the shop is. First asks whether the shop is NEW or already RUNNING. NEW shop: asks a short set of high-value questions (category/niche, what it sells and how it is sourced, buyer, style, price tier, shipping origin, shop name, owner facts), then writes the full setup kit (shop title, announcement, About story, tagline, section names, policies text, FAQ, sale message, logo/banner brief) and starts the 7-day launch plan. RUNNING shop: reads the live shop (listings, sections, policies, profiles, reviews) and infers the DNA from what is actually there, then confirms it with the user. Trigger on: "onboard this shop", "new shop setup", "shop setup karo", "naya shop add kiya hai", "register the shop and set it up", "about section likho", "shop ka about/policies/announcement likh do", "shop ka DNA save karo", "is shop ko samjho", "7 day launch plan", "aaj launch plan me kya karna hai", "launch day N", and right after a new account is connected with oauth-setup. Also trigger when another skill finds the account has no shop-dna.json. Reads are free; every Etsy write (update_shop, create_shop_section, shipping/processing/return profiles) is confirmed first with a full table.
 
 # Etsy Shop Onboarding — Shop DNA + Setup Kit + 7-Day Launch
 

@@ -1,7 +1,11 @@
 ---
 name: etsy-morning-briefing
-description: Produces a fast, scannable daily operations digest for the Etsy shop — new orders, orders approaching or past their ship-by deadline, new reviews (loudly flagging anything negative), and a recent money-movement pulse — so the owner sees everything actionable in one place with zero digging. Trigger this whenever the user asks for a "morning briefing", "daily shop update", "what happened in my shop today/overnight", "catch me up on my Etsy shop", "anything I need to do today", "shop status", or any variant of a start-of-day / on-demand shop check-in. Prefer this skill over ad-hoc receipt lookups when the intent is a general "what's going on" snapshot rather than a specific single-order question. This skill is read-only and safe to run unattended.
+description: "Produces a fast, scannable daily operations digest for the Etsy shop — new orders, orders approaching or past their ship-by deadline, new reviews (loudly flagging anything negative). Triggers: morning briefing | daily shop update | what happened in my shop today/overnight | catch me up on my Etsy shop."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Produces a fast, scannable daily operations digest for the Etsy shop — new orders, orders approaching or past their ship-by deadline, new reviews (loudly flagging anything negative), and a recent money-movement pulse — so the owner sees everything actionable in one place with zero digging. Trigger this whenever the user asks for a "morning briefing", "daily shop update", "what happened in my shop today/overnight", "catch me up on my Etsy shop", "anything I need to do today", "shop status", or any variant of a start-of-day / on-demand shop check-in. Prefer this skill over ad-hoc receipt lookups when the intent is a general "what's going on" snapshot rather than a specific single-order question. This skill is read-only and safe to run unattended.
 
 # Etsy Morning Briefing
 

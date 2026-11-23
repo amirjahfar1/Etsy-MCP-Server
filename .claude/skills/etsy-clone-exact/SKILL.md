@@ -1,15 +1,11 @@
 ---
 name: etsy-clone-exact
-description: >-
-  EXACT clone of an existing listing onto another (or the same) connected Etsy account, 100% as it is: same title, description,
-  tags, price, variations, personalization, materials, styles, images in the same order with the same alt text, and the video.
-  Only the account-specific ids (shipping profile, return policy, processing profile, shop section, production partner) are
-  re-mapped. No rewriting, no price question, no style-match stop, no research, no QA blocks: the system's own rules are
-  reported as warnings only, and only Etsy's own hard limits can stop it. One table confirmation for the whole clone.
-  Trigger on: "ye listing is account pe as it is copy kar do", "exact clone", "same listing dusre account pe laga do",
-  "bilkul waisi hi listing banao", "100% copy", "clone listing X to account Y as is", "copy without changes".
-  Use etsy-copy-listing instead when the copy should be rewritten/optimised.
+description: "EXACT clone of an existing listing onto another (or the same) connected Etsy account, 100% as it is: same title, description, tags, price, variations, personalization, materials, styles. Triggers: ye listing is account pe as it is copy kar do | exact clone | same listing dusre account pe laga do | bilkul waisi hi listing banao."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+EXACT clone of an existing listing onto another (or the same) connected Etsy account, 100% as it is: same title, description, tags, price, variations, personalization, materials, styles, images in the same order with the same alt text, and the video. Only the account-specific ids (shipping profile, return policy, processing profile, shop section, production partner) are re-mapped. No rewriting, no price question, no style-match stop, no research, no QA blocks: the system's own rules are reported as warnings only, and only Etsy's own hard limits can stop it. One table confirmation for the whole clone. Trigger on: "ye listing is account pe as it is copy kar do", "exact clone", "same listing dusre account pe laga do", "bilkul waisi hi listing banao", "100% copy", "clone listing X to account Y as is", "copy without changes". Use etsy-copy-listing instead when the copy should be rewritten/optimised.
 
 # Etsy Clone Exact: the listing, field for field, on another account
 

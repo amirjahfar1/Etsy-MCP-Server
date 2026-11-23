@@ -1,0 +1,18 @@
+# System change checklist (moved out of CLAUDE.md, verbatim)
+
+Loaded on demand from CLAUDE.md stubs. Nothing here was reworded.
+
+## Standing rule — every system update must work on macOS + Windows and in Claude + Antigravity (explicit user instruction, 2026-10-21, STRICT)
+
+Nothing is added or changed in this project unless it works on **all four** combinations: macOS and Windows (Linux too, free), under Claude Code/desktop **and** Google Antigravity. Before finishing any change to scripts, skills, configs, docs or this file, run this checklist and say in the report that it passed (or which box could not be tested, and why):
+
+1. **Scripts are Node only** (`scripts/*.mjs`, Node >= 18, no dependencies). No Python, bash-only, PowerShell-only or `.bat`-only logic. A `.sh`/`.cmd` launcher is allowed only as a 3-line wrapper around a `.mjs`. No `rsync`, `sed -i`, `grep`, `chmod`, `cp -r`, `rm -rf` etc. inside scripts: use `node:fs` / `node:path` / `node:os` / `node:child_process` (spawn with `shell: true` on Windows for `npm`).
+2. **Paths**: build with `path.join`/`path.resolve`, never hard-code `/`, `\`, `C:\`, `/Users/...` or `~`; use `os.homedir()`. Never write absolute paths of this machine into a committed file. In docs/skills, show relative paths with `/` (works on both) and give the Windows alternative whenever a shell command differs (`rsync` ↔ `robocopy`, `export` ↔ `$env:`/`set`, `which` ↔ `where`).
+3. **All skill copies** (Claude `.claude/skills` is the source; Antigravity `.agent/skills`; Codex/ChatGPT `.agents/skills`, project-local with `.codex/config.toml`): any skill or `_shared` edit is mirrored into `.agent/skills/` and `.agents/skills/` (`node scripts/setup.mjs --sync-skills` (any OS; copies to `.agent/skills` and `.agents/skills`) and `node scripts/setup.mjs --check` must report skills in sync. `.claude/skills` is the source; never edit only one copy.
+4. **No Claude-only wording as a hard dependency**: a skill step that says "Haiku sub-agent", `AskUserQuestion`, `ToolSearch`, or the Skill tool must still be doable by an agent without them (the translations live in `AGENTS.md`). New features must not require a tool that exists only in one host. If one is unavoidable, write the fallback in the same step.
+5. **Rules live in one place**: new standing rules go into this file (Antigravity reads it via `AGENTS.md`/`GEMINI.md`/`.agent/rules`) and, if they are listing gates, into `listing-gates.md`. A rule written only inside one skill or one tool's config is not allowed.
+6. **MCP config**: nothing machine-specific or secret in a committed file; generated per machine by `scripts/setup.mjs` (Claude: project `.mcp.json`; Antigravity: global `~/.gemini/antigravity/mcp_config.json`). If a change adds an MCP server, extend `setup.mjs` so both targets get it, and extend `--check`.
+7. **Line endings / encoding**: UTF-8, LF (`.gitattributes` enforces; `.cmd` is CRLF). No BOM, no tabs-vs-spaces tricks that break on Windows editors.
+8. **Docs**: `SETUP.md` and `AGENTS.md` updated whenever setup, the file layout or a translation note changes.
+9. **Version + changelog**: bump `system-version.json` and add a `CHANGELOG.md` entry with a "Migration" line (what an existing install must do by hand) for every system change, so `scripts/upgrade.mjs` can bring existing installs to this version (see the upgrade rule and `UPGRADE.md`).
+10. **Test what you can, state what you can't**: run the change on the current OS, run `node scripts/setup.mjs --check`, and for the combinations that can't be run here say so plainly (never claim "works on Windows" untested).

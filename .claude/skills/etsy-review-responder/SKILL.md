@@ -1,7 +1,11 @@
 ---
 name: etsy-review-responder
-description: Drafts on-brand, specific reply text for shop reviews — prioritizing low-star and substantive reviews first, since those are the ones that hurt most and are easiest to let slip. Trigger this whenever the user says "help me respond to my reviews", "draft a reply to this review", "write a response to my 3-star review", "help me handle a negative review", "someone left a bad review, what do I say", "reply to my recent reviews", or any request to compose, word, or soften a response to buyer feedback. Also trigger when a review analysis surfaces a review the user clearly wants to answer. Reach for this on any "how should I reply" review intent even if the user doesn't name the skill.
+description: "Drafts on-brand, specific reply text for shop reviews — prioritizing low-star and substantive reviews first, since those are the ones that hurt most and are easiest to let slip. Triggers: help me respond to my reviews | draft a reply to this review | write a response to my 3-star review | help me handle a negative review."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Drafts on-brand, specific reply text for shop reviews — prioritizing low-star and substantive reviews first, since those are the ones that hurt most and are easiest to let slip. Trigger this whenever the user says "help me respond to my reviews", "draft a reply to this review", "write a response to my 3-star review", "help me handle a negative review", "someone left a bad review, what do I say", "reply to my recent reviews", or any request to compose, word, or soften a response to buyer feedback. Also trigger when a review analysis surfaces a review the user clearly wants to answer. Reach for this on any "how should I reply" review intent even if the user doesn't name the skill.
 
 # Etsy Review Responder
 

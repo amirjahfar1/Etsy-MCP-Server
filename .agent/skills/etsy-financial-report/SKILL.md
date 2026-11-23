@@ -1,16 +1,11 @@
 ---
 name: etsy-financial-report
-description: >-
-  Produces a period P&L (profit-and-loss) for the Etsy shop from the payment
-  ledger — gross sales, Etsy's fee deductions, refunds, revenue-by-listing, and
-  net margin when product costs are known. This is a READ-ONLY diagnostic report;
-  it never edits the shop. Trigger this whenever the user wants a financial
-  summary of the shop, even if they don't name the skill: "give me a financial
-  report", "how much money did I actually make last month", "run a P&L", "what's
-  my net revenue after fees", "how did the shop do in June", "break down my Etsy
-  income", "what did Etsy take from me", "which listings made me the most money".
-  Default to the trailing 30 days when no period is given.
+description: "Produces a period P&L (profit-and-loss) for the Etsy shop from the payment ledger — gross sales, Etsy's fee deductions, refunds, revenue-by-listing, and net margin when product costs are known. Triggers: give me a financial report | how much money did I actually make last month | run a P&L | what's my net revenue after fees."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Produces a period P&L (profit-and-loss) for the Etsy shop from the payment ledger — gross sales, Etsy's fee deductions, refunds, revenue-by-listing, and net margin when product costs are known. This is a READ-ONLY diagnostic report; it never edits the shop. Trigger this whenever the user wants a financial summary of the shop, even if they don't name the skill: "give me a financial report", "how much money did I actually make last month", "run a P&L", "what's my net revenue after fees", "how did the shop do in June", "break down my Etsy income", "what did Etsy take from me", "which listings made me the most money". Default to the trailing 30 days when no period is given.
 
 # Etsy Financial Report (Period P&L)
 

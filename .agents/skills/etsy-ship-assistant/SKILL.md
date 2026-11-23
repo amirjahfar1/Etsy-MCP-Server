@@ -1,7 +1,11 @@
 ---
 name: etsy-ship-assistant
-description: Finds Etsy orders that need to ship, flags which are overdue or approaching their ship-by deadline, and walks through submitting tracking for each one — ONE confirmed action at a time. Trigger whenever the user says "help me ship my orders", "what orders need shipping", "what's overdue", "submit tracking", "mark this order as shipped", "add a tracking number", "process my shipments", or anything about fulfilling / dispatching orders. Use this skill for any flow that ends in marking an order shipped or attaching tracking. This skill calls write tools (create_receipt_shipment, update_shop_receipt) that are live and buyer-facing, so it gates every single action behind explicit per-order confirmation — it never acts on its own.
+description: "Finds Etsy orders that need to ship, flags which are overdue or approaching their ship-by deadline, and walks through submitting tracking for each one — ONE confirmed action at a time. Triggers: help me ship my orders | what orders need shipping | what's overdue | submit tracking."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Finds Etsy orders that need to ship, flags which are overdue or approaching their ship-by deadline, and walks through submitting tracking for each one — ONE confirmed action at a time. Trigger whenever the user says "help me ship my orders", "what orders need shipping", "what's overdue", "submit tracking", "mark this order as shipped", "add a tracking number", "process my shipments", or anything about fulfilling / dispatching orders. Use this skill for any flow that ends in marking an order shipped or attaching tracking. This skill calls write tools (create_receipt_shipment, update_shop_receipt) that are live and buyer-facing, so it gates every single action behind explicit per-order confirmation — it never acts on its own.
 
 # Etsy Ship Assistant
 

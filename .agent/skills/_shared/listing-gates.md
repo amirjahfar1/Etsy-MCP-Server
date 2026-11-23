@@ -7,6 +7,8 @@ that `etsy-create-listing`, `etsy-new-listing-copywriter`, `etsy-copy-listing`, 
 all five at once. (A 2026-10-07 audit found the skills had drifted from CLAUDE.md: no DELIVERY TIME FRAME step, no
 jewelry branch, no `sources` hard-block, and `etsy-create-listing` still taught the retired tag-rotation alt-text rule.)
 
+**Where the rule text lives now:** the verbatim listing rules (sources hard-block, DELIVERY TIME FRAME, photo verification, tags bank, listings-record, product_id, product-folder-path) are in `.claude/skills/_shared/listing-rules.md` (CLAUDE.md keeps one-paragraph stubs); jewelry rules in `jewelry-rules.md`. Read the matching part when you reach that gate.
+
 **Rule of precedence:** if a skill's own text disagrees with a row below or with CLAUDE.md, the row / CLAUDE.md wins —
 and the skill is the thing to fix (report the contradiction to the user rather than silently choosing).
 

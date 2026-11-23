@@ -1,16 +1,11 @@
 ---
 name: etsy-niche-scanner
-description: >-
-  Scans a keyword or product niche on Etsy to map saturation, price tiers, dominant
-  title/tag patterns, and gaps worth entering — a go/no-go read before the user
-  invests in a new product line. Trigger whenever the user says anything like "is
-  [niche] worth entering on Etsy", "scan the market for [keyword]", "how saturated is
-  [product category]", "find underserved niches for me", "should I sell [product]",
-  "what's the competition like for [keyword]", or asks whether a space is too crowded
-  or where the openings are. Also trigger if the user is weighing a new category and
-  wants a market read before committing, even without these exact words. Prefer this
-  skill over casual searches whenever the intent is sizing up a market opportunity.
+description: "Scans a keyword or product niche on Etsy to map saturation, price tiers, dominant title/tag patterns, and gaps worth entering — a go/no-go read before the user invests in a new product line. Triggers: is [niche] worth entering on Etsy | scan the market for [keyword] | how saturated is [product category] | find underserved niches for me."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Scans a keyword or product niche on Etsy to map saturation, price tiers, dominant title/tag patterns, and gaps worth entering — a go/no-go read before the user invests in a new product line. Trigger whenever the user says anything like "is [niche] worth entering on Etsy", "scan the market for [keyword]", "how saturated is [product category]", "find underserved niches for me", "should I sell [product]", "what's the competition like for [keyword]", or asks whether a space is too crowded or where the openings are. Also trigger if the user is weighing a new category and wants a market read before committing, even without these exact words. Prefer this skill over casual searches whenever the intent is sizing up a market opportunity.
 
 # Etsy Niche Scanner
 

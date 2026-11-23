@@ -1,7 +1,11 @@
 ---
 name: etsy-audit-account
-description: Runs a full shop health-check across branding, catalog structure, shipping, review sentiment, and finances, then produces a graded Shop Health Scorecard with a prioritized action list. Trigger this whenever the user asks to "audit my shop", "audit my account", "how's my Etsy shop doing overall", asks for a "shop health check", wants to "review my whole store", "give me the state of my shop", "what should I fix on my shop", or any broad, whole-shop diagnostic that isn't scoped to a single listing. Prefer this over per-listing skills any time the request is about the store as a whole rather than one item.
+description: "Runs a full shop health-check across branding, catalog structure, shipping, review sentiment, and finances, then produces a graded Shop Health Scorecard with a prioritized action list. Triggers: audit my shop | audit my account | how's my Etsy shop doing overall | shop health check."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Runs a full shop health-check across branding, catalog structure, shipping, review sentiment, and finances, then produces a graded Shop Health Scorecard with a prioritized action list. Trigger this whenever the user asks to "audit my shop", "audit my account", "how's my Etsy shop doing overall", asks for a "shop health check", wants to "review my whole store", "give me the state of my shop", "what should I fix on my shop", or any broad, whole-shop diagnostic that isn't scoped to a single listing. Prefer this over per-listing skills any time the request is about the store as a whole rather than one item.
 
 # Etsy Account Audit — Shop Health Scorecard
 

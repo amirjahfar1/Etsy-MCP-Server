@@ -1,17 +1,11 @@
 ---
 name: etsy-sync-check
-description: >-
-  Keeps the local record system honest. Compares what is saved locally (data/listings/<account>/ records,
-  data/product-registry.json, accounts.json, shop DNA, the Google Sheets) against what is actually live on Etsy and
-  reports drift: listings that exist on Etsy with no local record, records for listings that are gone, fields that
-  changed on Etsy (title, tags, price, state, images, shipping/return ids), missing sources/product_id, tag-rule
-  violations, registry orphans, and renamed shops. Can write the live values back into the local records
-  (local bookkeeping only) and snapshots each listing's views/favorites weekly so there is a real performance trend.
-  READ-ONLY on Etsy. Trigger on: "sync check", "records update hain?", "local records live se match karte hain?",
-  "data drift", "record sync optimize", "kya koi listing record se reh gayi", "check the registry", "weekly snapshot",
-  "views save karo", "accounts.json ka naam sahi hai?", and automatically after any batch of edits/publishes and at
-  the end of launch week.
+description: "Keeps the local record system honest. Compares what is saved locally (data/listings/<account>/ records, data/product-registry.json, accounts.json, shop DNA. Triggers: sync check | records update hain? | local records live se match karte hain? | data drift."
 ---
+
+## When to use (full trigger description, loaded with the skill)
+
+Keeps the local record system honest. Compares what is saved locally (data/listings/<account>/ records, data/product-registry.json, accounts.json, shop DNA, the Google Sheets) against what is actually live on Etsy and reports drift: listings that exist on Etsy with no local record, records for listings that are gone, fields that changed on Etsy (title, tags, price, state, images, shipping/return ids), missing sources/product_id, tag-rule violations, registry orphans, and renamed shops. Can write the live values back into the local records (local bookkeeping only) and snapshots each listing's views/favorites weekly so there is a real performance trend. READ-ONLY on Etsy. Trigger on: "sync check", "records update hain?", "local records live se match karte hain?", "data drift", "record sync optimize", "kya koi listing record se reh gayi", "check the registry", "weekly snapshot", "views save karo", "accounts.json ka naam sahi hai?", and automatically after any batch of edits/publishes and at the end of launch week.
 
 # Etsy Sync Check — local records vs. live Etsy
 
