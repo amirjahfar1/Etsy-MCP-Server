@@ -4,6 +4,102 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.17] - 2026-11-24
+- Upgrade path hardened for the token-optimisation system and Codex: `scripts/upgrade.mjs` never touches or prunes `.codex/`, `.claude/settings*.json`, `.claude/token-optimisation/`, `.agents/token-optimisation.conf` and the token skills; `.agents/skills` is now a managed mirror; the doctor runs for the tools the machine really uses. The token system (symlinks, hooks, settings) is no longer committed: it is installed per machine from its own repo.
+- `setup.mjs --tool` accepts a comma list (`claude,codex`).
+- UPGRADE.md: quick answer for "upgrade my other PC from the repo link", what survives, per-machine extras (Codex, token system, disabling Sheets).
+- Migration: none required. Optional: `node scripts/setup.mjs --tool codex`, then `node scripts/setup.mjs --sync-skills`; token system per UPGRADE.md step 6.
+
+## [2.8.16] - 2026-11-24
+- ChatGPT Codex (ChatGPT login) support, fully project-local: `node scripts/setup.mjs --tool codex|all` writes `.codex/config.toml` (etsy, etsy-docs; google-sheets disabled; gitignored) and skills are mirrored into `.agents/skills/` next to the token-optimisation skills. Only Codex's own trust entry for the folder is global.
+- New `node scripts/setup.mjs --sync-skills` (Node, any OS) replaces the rsync/robocopy skill sync; `--check` now compares `.claude/skills` with both `.agent/skills` and `.agents/skills`.
+- AGENTS.md, SETUP.md and the etsy-setup skill describe Codex. Plain ChatGPT chat cannot run local MCP; use Codex.
+- Tested on macOS: Codex sees the project's etsy MCP and 33 etsy skills. Not tested on Windows or Linux. Non-interactive `codex exec` blocks MCP calls on approval (use the interactive session).
+- Migration: on each machine run `node scripts/setup.mjs --tool codex` (or `--tool all`), then `node scripts/setup.mjs --sync-skills`; start Codex inside the project folder and trust it.
+
+## [2.8.15] - 2026-11-24
+- CLAUDE.md cut from 160 KB to ~53 KB: bulky reference sections moved verbatim into `.claude/skills/_shared/` (`api-gotchas-*.md`, `project-layout.md`, `ops-rules.md`, `jewelry-rules.md`, `reference-misc.md`, `skills-index.md`), each left behind as a pointer with a trigger. Safety, confirm-before-write, listings-record, tags-bank, trademark, DELIVERY TIME FRAME and sourcing rules stay inline.
+- Large skills and guides (create-listing, new-listing-copywriter, copy-listing, optimize, qa-check, seo-standards, order sheet guide, etc.) sharded into `parts/` or `<name>-parts/`; the parent keeps an index with a pointer per part.
+- New `_shared/routing-map.md` (task -> skill -> guide -> tool-gotcha file -> script) plus generated `.claude/token-optimisation/ROUTES.md`.
+- `google-sheets` MCP disabled for this project (`disabledMcpjsonServers` in `.claude/settings.local.json`, per machine). Sheet-sync rules apply only if re-enabled.
+- Migration: none for CLAUDE.md users after upgrade; to disable Sheets on another machine add `"disabledMcpjsonServers": ["google-sheets"]` to `.claude/settings.local.json`.
+
+## [2.8.14] - 2026-11-24
+- Installed the Nextbrain token-optimisation system v0.14.0 (guard-only hooks, read guard in log mode): skills `token-optimisation`, `tips`, `token-audit`, `handoff` in `.agents/skills/` (symlinked into `.claude/skills/`), a short always-on block in CLAUDE.md, deny-read for lockfiles and `*.min.js`. All 10 Nextbrain mods enabled user-wide.
+- `scripts/setup.mjs --check` now skips symlinked skill folders in the skills-sync comparison (it crashed with EISDIR on them).
+- Requires `sh` and `python3` for the token system only (hooks/scripts); the Etsy scripts stay Node-only. Not tested on Windows or Antigravity.
+- Migration: on another machine run `sh ~/.claude/nextbrain-token-system/install.sh --hooks=guard .` (clone the token-system repo first, see START-HERE.md there); on Windows use WSL/Git Bash or skip it.
+
+## [2.8.13] - 2026-11-20
+- Set a 5–7-image generation target for single-option jewelry and required a seamless Product + Lifestyle image for every visually distinct jewelry option.
+- Added verified saving of generated results inside the supplied folder and routed both host skills through the same core workflow with on-demand references.
+- Migration: replace the Desktop Chat project source with the regenerated `ChatGpt/Etsy Product Image Workflow.md` if using Desktop Chat.
+
+## [2.8.12] - 2026-11-20
+- Added mixed-folder variant identification, default coverage by visible option, variant folders and a map from each option to its main photo. Claude and Antigravity open the shared photography workflow for multi-variant jobs.
+- Migration: replace the Desktop Chat project source with the regenerated `ChatGpt/Etsy Product Image Workflow.md` if using Desktop Chat.
+
+## [2.8.11] - 2026-11-20
+- Expanded the jewelry image playbook with 24 specialty shot guides across everyday, men’s and women’s collections, formalwear, bridal, traditional and body jewelry.
+- Migration: refresh the optional Desktop Chat project source with the exported guide.
+
+## [2.8.10] - 2026-11-20
+- Added jewelry subtype shot planning for hero, fit, construction and source fidelity. Image preparation can start from a product folder and an optional brief.
+- Migration: replace the ChatGPT Project source with the refreshed standalone guide if using Desktop Chat.
+
+## [2.8.8] - 2026-11-20
+- Added a standalone ChatGPT Desktop Chat project guide generated from the shared Etsy product image skill, references and policy.
+- Migration: replace the separate image-workflow project sources with the exported guide and paste its project instructions.
+
+## [2.8.7] - 2026-11-20
+- Added pre-generation shot planning, category-specific lifestyle framing and a reusable optional delivery badge brief.
+- Migration: refresh the universal skill and its references in ChatGPT Project sources.
+
+## [2.8.6] - 2026-11-20
+- Added off-product overlay cleanup, English translation of useful labels, and text-based size charts to the universal image skill. Clarified duplicate source detection and source-quality reporting.
+- Migration: refresh the universal skill in ChatGPT Project sources.
+
+## [2.8.5] - 2026-11-20
+- Added the universal product image preparation skill with category guidance, strict fidelity review, a required actual-item photo, and featured and size-chart exports in Final Images.
+- Migration: refresh ChatGPT Project sources with the universal skill and category guidance.
+
+## [2.8.4] - 2026-11-20
+- Documented the portable product image workflow, category routing, style-reference intake and export targets. Updated gallery guidance to match current Etsy listing image policy.
+- Migration: refresh the workflow and policy sources in any ChatGPT Project using them. Check pending galleries for a qualifying unedited photo where required.
+
+## [2.8.3] - 2026-11-20
+- Documented the Etsy product image preparation trigger, source image review, variant photo counts, category playbooks, and exact product preservation rule.
+- Migration: none.
+
+## [2.8.2] - 2026-11-20
+- Added the `ChatGpt/` workspace and documented how to find its files and the existing Etsy image playbooks.
+- Migration: none.
+
+## [2.8.1] - 2026-10-29
+- **Order addresses in AliExpress form format**: CLAUDE.md standing rule: every order shown to the owner carries the shipping address both broken down into AliExpress's "Edit shipping address" fields (country, first/last name, phone, street, apt, state, city, ZIP, delivery instructions) and as one line. Phone is not in the Etsy API and is flagged for manual entry.
+- Migration: none.
+
+## [2.8.0] - 2026-10-23
+- **New MCP tool `find_taxonomy`** (`etsy-mcp-server/src/index.ts`): searches Etsy's real seller category tree by keyword (leaf categories with `taxonomy_id` and full path) or shows one category with parents and children. Public, no OAuth, tree cached per session. Closes the long-standing "no taxonomy_id lookup tool" gap. CLAUDE.md note replaced; the rule that a listing's final `taxonomy_id` comes from real reference listings is unchanged.
+- Skills updated to use it: `etsy-new-listing-copywriter`, `etsy-copy-listing`, gate B3 in `listing-gates.md`, `new-listing-requirements.md`, `etsy-seo-standards.md` (mirrored to `.agent/skills/`).
+- Migration: run `node scripts/setup.mjs` (or `cd etsy-mcp-server && npm run build`) to rebuild the server, then restart Claude / Antigravity. Nothing else.
+
+## [2.7.1] - 2026-10-23
+- Image rules relaxed by owner decision: **no image has to be an unedited original; every image of a listing may be AI-generated** (check and warning removed from `image-plan.mjs`, guide and gate A8b updated). **New intake question for every new listing: images ready (use the folder as is) or generate?** If generate: list the folder's images and ask which to generate before anything starts.
+- Migration: none.
+
+## [2.7.0] - 2026-10-23
+- **Listing image system**: `_shared/listing-image-system-guide.md` (Etsy's official image rules read from help.etsy.com, one fixed method, recipes per product type: jewelry, clothing, print-on-demand, home decor, personalized, accessories, digital, other; raw-vs-generated rules; review checklist), `scripts/image-plan.mjs` + `scripts/_images.mjs` (`images-manifest.json` in the product/listing folder: raw vs generated, versions, Claude's review, owner approval, final upload order, Etsy checks), `gen-image.mjs --slot N [--iterate]` (regenerate from the raw refs + previous version, saved as new version), gate A8b/C0b in `listing-gates.md`, `etsy-image-studio` extended, `etsy-create-listing` points to it.
+- Migration: none beyond 2.6.0 (Codex project needed for generation; the manifest and checks work without it).
+
+## [2.6.0] - 2026-10-23
+- **Image generation via Codex + ChatGPT**: new skill `etsy-image-studio`, guide `_shared/image-generation-guide.md`, script `scripts/gen-image.mjs`, CLAUDE.md standing rule. Shop text assets are saved per account in `data/shops/<account>/shop-kit/`, generated shop graphics in `data/shops/<account>/brand/`, listing images in the product staging folder / listing folder `generated/`. `etsy-shop-onboarding` now saves the setup kit there and offers the image skill.
+- Migration: needs the sibling `Codex` project (logged in to ChatGPT) next to the project folder, or set `ETSY_CODEX_DIR`; its `generate-image.sh` must accept reference images (4th argument onward). Mac/Linux only (bash). Nothing else.
+
+## [2.5.2] - 2026-10-23
+- **"Etsy Order" sheet is on-demand only**: it is no longer read, written or registered automatically (new-account step 5, order lookups, setup, briefing); only when the user explicitly asks. CLAUDE.md rule + `etsy-order-sheet-sync`, `etsy-setup`, `etsy-morning-briefing`, `order-management-sheet-guide.md` updated.
+- Migration: none.
+
 ## [2.5.1] - 2026-10-22
 - Jewelry keyword sheet mirrored into the tags bank (`data/tags-database.json`, `rings-*` categories, source `erank-sheet`, only tag-valid keywords); format documented in `tags-database-guide.md`.
 - Migration: none (the bank is local data; re-create it from the sheet if wanted).

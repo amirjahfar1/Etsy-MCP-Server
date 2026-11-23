@@ -33,10 +33,10 @@ const die = (msg, code = 1) => { console.error("\n✘ " + msg); process.exit(cod
 
 // Paths that are local state: never read from the source, never overwritten, never pruned.
 const PROTECTED = [/^etsy-mcp-server\/\.env$/, /^etsy-mcp-server\/accounts\.json$/, /^etsy-mcp-server\/\.oauth-pending\//, /^sheets-(oauth|token)\.json$/, /^\.mcp\.json$/,
-  /^data\//, /^Add Product\//, /^Shoots\//, /^Size charts\//, /(^|\/)node_modules\//, /^etsy-mcp-server\/build\//, /^\.claude\/settings\.local\.json$/, /^\.upgrade-backup\//, /^\.git\//];
+  /^data\//, /^Add Product\//, /^Shoots\//, /^Size charts\//, /(^|\/)node_modules\//, /^etsy-mcp-server\/build\//, /^\.claude\/settings(\.local)?\.json$/, /^\.codex\//, /^\.claude\/token-optimisation\//, /^\.agents\/token-optimisation\.conf$/, /^\.agents\/skills\/(token-optimisation|tips|token-audit|handoff)(\/|$)/, /^\.claude\/skills\/(token-optimisation|tips|token-audit|handoff)$/, /^\.upgrade-backup\//, /^\.git\//];
 const isProtected = (rel) => PROTECTED.some((re) => re.test(rel));
 // Directories whose contents are fully owned by the system (orphans here are files the system no longer ships).
-const MANAGED = [".claude/skills", ".agent/skills", ".agent/rules", "scripts"];
+const MANAGED = [".claude/skills", ".agent/skills", ".agents/skills", ".agent/rules", "scripts"];
 
 if (!have("git")) die("git is required (https://git-scm.com). Install it and re-run.");
 if (Number(process.versions.node.split(".")[0]) < 18) die("Node >= 18 is required.");
@@ -160,7 +160,9 @@ if (!SKIP_INSTALL && serverChanged) {
 } else if (!SKIP_INSTALL) out("\nMCP server unchanged: no rebuild needed.");
 
 const antiCfg = path.join(os.homedir(), ".gemini", "antigravity", "mcp_config.json");
-const tool = exists(antiCfg) && exists(path.join(project, ".mcp.json")) ? "both" : exists(antiCfg) ? "antigravity" : "claude";
+// Which tools does this machine use? Detect them so the doctor checks exactly those (comma list, see setup.mjs --tool).
+const toolList = [exists(path.join(project, ".mcp.json")) && "claude", exists(antiCfg) && "antigravity", exists(path.join(project, ".codex", "config.toml")) && "codex"].filter(Boolean);
+const tool = toolList.length ? toolList.join(",") : "claude";
 const osName = { darwin: "mac", win32: "windows" }[process.platform] || "linux";
 const setup = path.join(project, "scripts", "setup.mjs");
 if (exists(setup)) {
@@ -168,4 +170,4 @@ if (exists(setup)) {
   spawnSync(process.execPath, [setup, "--check", "--yes", "--os", osName, "--tool", tool, "--no-smoke"], { cwd: project, stdio: "inherit" });
 }
 if (tmpClone) fs.rmSync(tmpClone, { recursive: true, force: true });
-out("\nNext: fully restart Claude / Antigravity so the MCP servers and skills reload. If the doctor reported a missing MCP config, run: node scripts/setup.mjs");
+out("\nNext: fully restart Claude / Antigravity / Codex so the MCP servers and skills reload. If the doctor reported a missing MCP config, run: node scripts/setup.mjs (Codex: node scripts/setup.mjs --tool codex). If it reported skill copies out of sync: node scripts/setup.mjs --sync-skills");

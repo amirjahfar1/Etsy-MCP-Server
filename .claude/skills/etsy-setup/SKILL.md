@@ -22,7 +22,7 @@ is to ask the two questions, run it, read the result, and fix what's left.
 
 1. **Operating system?** macOS · Windows · Linux. (You can see `process.platform`/the shell, but confirm — a project copied from
    Windows to Mac is the usual failure, and the user may be preparing a config for a *different* machine.)
-2. **Which AI tool will run it?** Claude (Claude Code / Claude desktop app) · Google Antigravity · Both.
+2. **Which AI tool will run it?** Claude (Claude Code / Claude desktop app) · Google Antigravity · ChatGPT Codex · Claude + Antigravity (both) · all three (all).
 
 Use `AskUserQuestion` in Claude; in Antigravity ask in chat with the options listed and wait.
 
@@ -30,11 +30,11 @@ Use `AskUserQuestion` in Claude; in Antigravity ask in chat with the options lis
 
 Non-interactive (so no terminal prompts are needed):
 ```
-node scripts/setup.mjs --os <mac|windows|linux> --tool <claude|antigravity|both> --yes
+node scripts/setup.mjs --os <mac|windows|linux> --tool <claude|antigravity|codex|both|all> --yes
 ```
 It: checks Node ≥ 18 / npm / `uvx`; **reinstalls `node_modules` if they came from another OS** (`.cmd` shims on Mac = Windows-built);
 runs `npm ci` + `npm run build`; writes the MCP entries (`etsy`, `etsy-docs`, and `google-sheets` when `uvx` and the two sheets
-credential files exist) into the right place for the chosen tool — **Claude:** project `.mcp.json`; **Antigravity:** the *global*
+credential files exist) into the right place for the chosen tool — **Claude:** project `.mcp.json`; **Codex:** project `.codex/config.toml` (project-local, needs the folder trusted in Codex); **Antigravity:** the *global*
 `~/.gemini/antigravity/mcp_config.json` (Windows: `%USERPROFILE%\.gemini\antigravity\mcp_config.json`), merged, `.bak` saved, other
 tools' entries untouched; replaces entries whose paths belong to another machine; then starts the Etsy MCP server and counts its tools.
 
@@ -54,13 +54,13 @@ don't pipe a downloaded installer yourself.
 node scripts/setup.mjs --check --os <os> --tool <tool>
 ```
 Every line should be ✔. Common ✘/!: keys not filled in, build failed (read the TypeScript error), Antigravity config missing, `.agent/skills`
-out of date (`rsync -a --delete .claude/skills/ .agent/skills/`; Windows `robocopy .claude\skills .agent\skills /MIR`), no sheets files.
+out of date (`node scripts/setup.mjs --sync-skills` (any OS; copies to `.agent/skills` and `.agents/skills`); Windows `robocopy .claude\skills .agent\skills /MIR`), no sheets files.
 
 ## Step 4 — restart, then confirm the MCPs inside the tool
 
 Tell the user to **fully restart** Claude / Antigravity (MCP servers load at start; Antigravity needs a restart after any
-`mcp_config.json` change). After restart: call `list_accounts` (etsy), and `list_sheets` on the "Etsy Order" sheet
-`1sKw8DjlHPFxHtlR_0r4JJtWI1KhoSW7EUxXpPMDTEE4` (google-sheets). `etsy-docs` needs no setup. A server that still fails →
+`mcp_config.json` change). After restart: call `list_accounts` (etsy). Do not touch the "Etsy Order" sheet
+(on-demand only, see CLAUDE.md); check google-sheets only if the user wants it. `etsy-docs` needs no setup. A server that still fails →
 `node etsy-mcp-server/build/index.js` in a terminal and read its error; `ENOENT … uvx` → the uvx path is for another machine, re-run Step 2
 with `--force`.
 
@@ -79,7 +79,7 @@ node oauth-setup.js <account-name> --complete="<pasted state> <pasted code>"
 Shop on its **own** Etsy Developer App (different keystring/secret) → set the two env vars for the command: macOS/Linux
 `ETSY_API_KEY=… ETSY_SHARED_SECRET=… node oauth-setup.js …`; Windows PowerShell `$env:ETSY_API_KEY="…"; $env:ETSY_SHARED_SECRET="…"; node oauth-setup.js …`;
 Windows cmd `set ETSY_API_KEY=…&& set ETSY_SHARED_SECRET=…&& node oauth-setup.js …`. Verify with `get_shop` for that `account`, then follow
-CLAUDE.md "Connecting a new account" step 5 (register it in the "Etsy Order" sheet).
+CLAUDE.md "Connecting a new account" (registering in the "Etsy Order" sheet, step 5, only if the user asks).
 
 ## Step 6 — hand off
 

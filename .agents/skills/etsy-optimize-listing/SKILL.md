@@ -1,0 +1,113 @@
+---
+name: etsy-optimize-listing
+description: The flagship "make it sell like a top seller" skill — rewrites and improves ONE listing by benchmarking it against BOTH the shop's own best-selling listings AND top-ranking competitor listings in the same keyword space, then presents a concrete OLD→NEW rewrite (title, full 13 tags, description, price) as a diff and waits for confirmation before writing. Trigger this whenever the user asks to "optimize this listing", "make this listing sell better", "rewrite my listing to compete with top sellers", "why is a competitor outselling me on this", "improve my listing so it ranks", or wants a specific listing actually rewritten/leveled-up (not just diagnosed). When the user wants the fix drafted and applied, this is the skill.
+---
+
+# Etsy Listing Optimizer — Benchmark & Rewrite
+
+This is the skill that turns a diagnosis into a competitive rewrite. It doesn't just critique — it studies what's actually winning (both inside the shop and among top competitors for the same keywords) and rewrites the target listing's title, tags, description, and price to match those winning patterns. It produces a concrete OLD → NEW diff and then **stops and waits for the user's explicit confirmation before writing anything to Etsy.**
+
+Every tool accepts an optional `account` argument; pass it if the user names a specific shop, otherwise the default is used.
+
+Read `../_shared/etsy-seo-standards.md` if unsure of a field limit (tag length, title length) or a blind spot — it's shared across all five audit/optimize/QA skills (including etsy-listing-qa-check) so the rules stay consistent.
+
+## Safety — confirm before any write (non-negotiable)
+
+This project manages a **real, live-money shop**, and `update_listing` changes are live and mostly irreversible. Therefore:
+
+- The skill's job ends at **presenting the OLD → NEW diff**. Do **not** call `update_listing` (or any `create_*`/`update_*`/`delete_*` tool) as part of producing the recommendation.
+- Only after the user gives an explicit "yes / haan / confirm" against the shown diff may `update_listing` be called — and the call must apply exactly what was shown (which listing, which fields, old → new values), nothing more.
+- If the user tweaks the draft, re-run the Copy QA Gate against the tweaked text, then re-show the updated diff and get confirmation again. Never treat an ambiguous "sounds good" about the analysis as approval to write.
+- A **partial confirmation** ("yes, but keep the price the same" / "apply the tags but not the title") is not a blanket yes — regenerate the diff with only the approved fields changed, show that narrower diff, and get confirmation again before writing.
+- **Re-fetch immediately before writing.** Time may have passed between showing the diff and the user's confirmation (they may have edited the listing elsewhere, or it may have auto-renewed). Call `get_listing_details` again right before the `update_listing` call. If any "OLD" value no longer matches what was shown in the confirmed diff, **stop, do not write** — re-present the diff against the current data instead. Writing against stale OLD values risks silently reverting a change the user made elsewhere.
+- **After writing, re-fetch and echo back the applied values** so the user sees the write actually landed as intended, not just that the call returned success. **Then sync the changed fields into that listing's record** per `../_shared/listings-record-guide.md` (`data/listings/<account>/<listing_id>.json`) — mandatory, no separate confirmation, just keep it current alongside the confirmed Etsy write. Then offer to run **etsy-listing-qa-check** against the updated listing as an independent confirmation that the live listing matches the rules the rewrite was drafted against.
+
+All the research steps below use read-only tools (`get_*`, `search_*`) and need no confirmation — only the final `update_listing` does.
+
+## Why benchmark against two references
+
+Optimizing in a vacuum produces generic listings. The winning move is to triangulate:
+- **The shop's own best-sellers** show what already converts *for this brand and audience* — proven title cadence, tag style, price band. Copy what already works internally.
+- **Top-ranking competitors** for the target keyword show what Etsy's search is currently rewarding in this niche — the keyword combinations and positioning buyers are clicking right now.
+
+Diffing the target against both, rather than against best-practice theory alone, is what makes the rewrite competitive instead of merely tidy.
+
+## Mandatory gates (single checklist — do not restate rules here)
+
+Run every gate in `../_shared/listing-gates.md` that applies to this flow, in order A → B → C → D → E: shop-DNA read,
+`sources` hard-block, trademark screen, photo verification, jewelry style-match, **rank-first title**
+(`../_shared/rank-first-title-guide.md`), Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
+listings-record / tags-bank / registry bookkeeping, final verification. The steps below add flow-specific detail only;
+they never override a gate. If this file ever disagrees with that checklist or CLAUDE.md, the checklist wins — report the
+contradiction to the user instead of choosing silently.
+
+## Workflow
+
+→ `parts/01-workflow.md` (7 KB): read this part when you reach this section.
+
+## Blind spot to state
+
+This optimizes for the signals it can actually observe — title, tags, price, and sales — because the Etsy API exposes **no traffic/click-through/conversion funnel and no Ads data** (it does return each active listing's *cumulative* `views` and `num_favorers`, which `etsy-sync-check --snapshot` records weekly; judge changes with `../_shared/measurement-guide.md`). So the rewrite is a well-grounded hypothesis, not a guarantee. Tell the user to watch **actual sales over the following weeks** as the real ground truth (cumulative views/favorites are available via the weekly snapshots; search-term and conversion data only in Etsy's own Stats export), and to revert or re-optimize if the numbers don't move. If photos are part of the problem, `upload_listing_image`/`upload_listing_video` can actually upload a replacement once the owner has one ready and confirms — but this skill still can't judge photo quality itself, so recommending a reshoot is still a human call.
+
+## Report structure
+
+Always output in exactly this format:
+
+```
+# Listing Optimization — "<title>" (id <listing_id>)
+
+## Core keyword(s)
+<the phrases this rewrite targets>
+
+## Benchmarks
+**External (top competitors for "<keyword(s)>"):** <patterns observed — title/description/tag construction>
+**Internal (this shop's own best-sellers):** <patterns observed>
+
+## Tag frequency analysis
+<count of common tags (majority of benchmark) vs unique/long-tail tags (1-2 listings only), from the full benchmark set>
+
+## Diff
+### Tags (13)
+OLD: <current tags, note X/13 used>
+NEW: <full 13-tag list>
+_Why: ..._ (tie back to the frequency analysis above)
+
+### Title
+OLD: <current>
+NEW: <proposed — built around the NEW tags above>
+_Why: <benchmark-backed reason>_
+
+### Description
+OLD (summary): <what it does now>
+NEW:
+<full proposed description draft, in the shop's own voice, working in the NEW tags naturally>
+_Why: ..._
+
+### Price (landed = price + primary domestic shipping)
+OLD: <current landed price>
+NEW: <proposed landed price> — _Why: positioning vs winners/competitors_
+
+## Confidence
+<state whether the internal benchmark had enough qualifying winners (≥3 with
+≥5 sales each in the last 90 days); if not, say the rewrite leans on the
+external benchmark alone and is lower-confidence>
+
+## QA
+Passed — see ../_shared/etsy-seo-standards.md Copy QA Gate (no em dashes,
+grade 5-7 reading level, no AI-tell phrasing, not
+copied from the competitor benchmark).
+
+## Watch after applying
+- Track actual sales over the next few weeks — that's the real signal. Cumulative
+  views/favorites come from the weekly `etsy-sync-check --snapshot`; log this edit
+  in `data/metrics/<account>-changes.jsonl` and judge it with
+  `../_shared/measurement-guide.md` (14-day wait, 28-day read, control arm). The
+  API gives no CTR/conversion data.
+
+## Confirmation required
+This is a draft only. Reply "yes / confirm" to apply these exact changes to the
+listing via update_listing, or name specific fields to accept/reject for a
+narrower confirmation. Nothing is written until you confirm.
+```
+
+Do not call `update_listing` until the user confirms against this diff. Immediately before calling it, re-fetch the listing — if anything shown as OLD has changed since the diff was presented, stop and re-present instead of writing. After the call succeeds, re-fetch once more and report back the actual applied values.

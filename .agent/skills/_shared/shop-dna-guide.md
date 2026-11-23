@@ -6,6 +6,8 @@ at what price band, and what it must never do — instead of guessing or re-aski
 Created/updated by `etsy-shop-onboarding`. Local bookkeeping, same as listings-record/tags-database:
 writing it needs no confirmation (it is not an Etsy write).
 
+Shop text assets and generated graphics live beside it: `data/shops/<account>/shop-kit/` (About, FAQ, policies, announcement...) and `data/shops/<account>/brand/` (logo, banner, About photos; see `image-generation-guide.md`).
+
 Companion file: `data/shops/<account>/launch-plan.json` (the 7-day plan state — see `launch-7day-playbook.md`).
 
 ## Who reads it

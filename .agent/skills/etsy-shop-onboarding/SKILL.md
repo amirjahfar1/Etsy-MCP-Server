@@ -55,43 +55,7 @@ Pass `account` on every Etsy tool call (CLAUDE.md "Session account context").
 
 ## Step 1A — NEW shop: the question set
 
-Ask in **two short rounds with `AskUserQuestion`** (max 4 questions each), then one free-text round. Only these — each
-one changes what gets written. Don't ask what `get_shop`/`list_accounts` already answers (name, currency, country).
-
-**Round 1 — what the shop is**
-1. **Category / niche** (multi-select; the "other" box covers anything): Jewelry · Clothing & apparel · Home decor / wall
-   art · Personalized gifts · Accessories & bags · Digital products · Other. Then ask for the **specific niche in a few
-   words** ("gothic silver rings for men", "cottagecore dresses") — the category alone is too broad to write copy for.
-   *Digital:* check CLAUDE.md first — `abbas_etsy` may not list digital products; apply that rule, don't just proceed.
-2. **What it sells and how it's produced**: AliExpress/other supplier dropship · Merchize/Printify print-on-demand ·
-   handmade by the owner · in-house print/embroidery · digital files · mix. This decides `who_made`, the production-partner
-   requirement, the shipping profile pattern, and the image rules.
-3. **Target buyer**: who buys (women / men / unisex / gift buyers), age range, and main countries (default US/UK/CA/AU).
-4. **Price tier**: budget (<$20) · mid ($20-50) · premium ($50+). Ask for the target margin only if they volunteer it;
-   otherwise default to "price below the researched competitor average" (CLAUDE.md step 3b).
-
-**Round 2 — brand and logistics**
-5. **Style / vibe**: pick up to **two** from `../_shared/etsy-aesthetic-styles-guide.md` (offer the 4 most likely for the
-   chosen niche as options; the rest via "other"). Explain it feeds the listings' `styles` field.
-6. **Ships from + speed**: country the parcels ship from, and processing time (default 3-5 days) / transit expectation.
-7. **Shop name**: *already chosen* (give it) · *need ideas*. If ideas: produce 8, each checked with `get_shop_by_name`
-   (a `found:false` means no exact match — still tell the user Etsy does the final availability check at registration;
-   the tool uses fuzzy search). Avoid brand/trademark-adjacent names.
-8. **Assets on hand**: logo · banner · product photos · a video · none. Decides which Day-2 tasks are `user` vs brief-only.
-
-**Round 3 — free text (one message, all optional)**
-9. *"Owner facts for the About page: who is behind the shop, why this niche, anything real about the process (2-3 lines is
-   enough)."* and *"Anything we must never sell or never say?"* → `identity.never_sell`, `brand.avoid_words`,
-   `rules_for_claude`.
-
-**Category-specific follow-up (one extra question, only for the chosen category):**
-- Jewelry: metal/finish and stones, men/women/unisex, sizes offered. (Jewelry rules in CLAUDE.md apply: shared jewelry
-  shipping profile, `someone_else` + production partner, style matching.)
-- Clothing: men/women/unisex, size range, print method (DTG / embroidery / supplier-printed).
-- Home decor / personalized gifts: is personalization offered, what the buyer enters (name/date/photo).
-- Digital: file types, license terms, instant-download delivery message.
-
-Stop asking once these are answered. If an answer is unclear, ask **that one** question again — never guess a niche.
+→ `parts/01-step-1a-new-shop-the-question-set.md` (3 KB): read this part when you reach this section.
 
 ## Step 1B — RUNNING shop: read it, infer the DNA
 
@@ -123,33 +87,7 @@ Tell the user one line: where it was saved and which three fields most affect fu
 
 ## Step 3 — NEW shop: the Setup Kit
 
-Present **one table per asset**, copy-ready, grounded in the DNA (voice, buyer, styles). All text passes the Copy QA Gate in
-`../_shared/etsy-seo-standards.md` (no em dashes, plain grade 5-7 English, no AI-tell phrases, no "AliExpress/dropshipping/1688"
-anywhere buyer-visible). Give every asset an `Etsy field | Writable via API?` column so the user sees what Claude will apply vs. what
-they paste.
-
-| Asset | Content | API-writable? |
-|---|---|---|
-| Shop title (≤55) | one line with the niche keyword + brand promise | yes — `update_shop` |
-| Announcement (≤160) | what the shop sells, who for, shipping/processing promise | yes — `update_shop` |
-| Sale message | thank-you + what happens next + delivery expectation + invite to message | yes — `update_shop` |
-| Section names (≤20 chars each, 4-6) | derived from `sub_niches`, buyer-friendly, not keyword-stuffed | yes — `create_shop_section` |
-| Tagline | few words | no — Shop Manager |
-| About story (≤5,000 chars) | brand story, process, why trust us; `[OWNER TO CONFIRM]` for unconfirmed facts | no — paste |
-| FAQ (5-7 Q&As) | processing/shipping time, sizing or care, personalization, returns, contact | no — paste |
-| Policies: shipping · returns · cancellations | short, consistent with the actual profiles/return policy ids; matches the DELIVERY TIME FRAME block wording | no — paste |
-| Policies: privacy | a **sample for the owner's own legal judgment** — never presented as legal advice (setup guide) | no — paste |
-| Vacation / auto-reply message | polite, states return date placeholder | no — paste |
-| Logo brief | 500×500 min, mood, colours, no brand marks | no — upload |
-| Banner / featured-photo brief | 760×468 crop, up to 5 shots with what each should show (workshop/process/product/packaging) | no — upload |
-| Shop-name ideas (if requested) | 8, each `get_shop_by_name`-checked | n/a |
-
-Check consistency before showing: title, announcement, About, and FAQ must tell **one** story (same buyer, same promise);
-shipping/returns wording must match the real profile and `return_policy_id` (read them; if none exist yet, say they are Day-1 tasks).
-
-**Applying (the only Etsy writes in this step):** after the user approves the kit, confirm each write with the table format
-(`Field | Old | New`) and wait for an explicit yes — `update_shop` (title, announcement, sale_message) and `create_shop_section`
-(one section per call; ≤20 chars; a batch may be approved as one table). Then update `setup_checklist` in the DNA.
+→ `parts/02-step-3-new-shop-the-setup-kit.md` (3 KB): read this part when you reach this section.
 
 ## Step 4 — NEW shop: start the 7-day launch plan
 

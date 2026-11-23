@@ -1,6 +1,6 @@
 # Setup guide — run this system on any machine
 
-Works on **macOS, Windows and Linux**, with **Claude** (Claude Code / desktop app), **Google Antigravity**, or both.
+Works on **macOS, Windows and Linux**, with **Claude** (Claude Code / desktop app), **Google Antigravity**, or both. **ChatGPT Codex** (ChatGPT login) is also supported, project-local: `node scripts/setup.mjs --tool codex` (or `--tool all`).
 The only prerequisite is **Node.js ≥ 18** ([nodejs.org](https://nodejs.org), or `brew install node`). Everything else is handled by one script.
 
 ## 1 · One command
@@ -73,8 +73,22 @@ Next say **"onboard my-shop"** — the system asks whether the shop is new or al
 | `ETSY_API_KEY is required` | Fill `etsy-mcp-server/.env` |
 | 401 on first Etsy call | Normal once — tokens auto-refresh. If it persists, reconnect that shop (section 4) |
 | Antigravity doesn't see the servers | Restart it; confirm `~/.gemini/antigravity/mcp_config.json` has `etsy` (setup `--check` tells you) |
-| Skills out of date in Antigravity | `rsync -a --delete .claude/skills/ .agent/skills/` (Windows: `robocopy .claude\skills .agent\skills /MIR`) |
+| Skills out of date in Antigravity | `node scripts/setup.mjs --sync-skills` (any OS) |
 
 ## 6 · Updating
 
 `git pull`, then `node scripts/setup.mjs` (rebuilds only what changed). Maintainers: after editing a skill, sync `.agent/skills` as above and commit both.
+
+## Optional: image generation (logo, banner, listing images)
+
+The Etsy project contains [`ChatGpt/`](ChatGpt/README.md), the workspace for preparing Etsy product images from a folder supplied by the owner. Start with its README for the universal image preparation skill, its jewelry subtype playbook, `Final Images/` exports, and ChatGPT Desktop Chat project setup. The image-generation setup below uses the separate sibling folder.
+
+Needs the sibling `Codex` folder (next to this project) with its own Codex CLI logged in to ChatGPT, and macOS/Linux (its `generate-image.sh` is bash; on Windows use WSL/Git Bash). Point to a different location with env `ETSY_CODEX_DIR`. Test without generating: `node scripts/gen-image.mjs --account <name> --kind logo --name t --prompt x --dry-run`. Skill: `etsy-image-studio`.
+
+## Optional: token-optimisation system (macOS/Linux, needs `sh` + `python3`)
+Installed in `.agents/skills/` (symlinked into `.claude/skills/`) from https://github.com/amirjahfar1/Nextbrain-Token-Usage-Limit-Optimisation. Update: `sh .agents/skills/token-optimisation/scripts/update.sh`. Check: `sh ~/.claude/nextbrain-token-system/install.sh --check .`. Windows: not tested; skip or use WSL.
+
+## ChatGPT Codex (project-local)
+`node scripts/setup.mjs --tool codex` writes `.codex/config.toml` in the project (MCP servers; gitignored) and the skills live in `.agents/skills/`.
+Open the project folder in Codex (CLI: `cd <project> && codex`) and trust it. Nothing else is global. Re-sync skills after any skill edit on any OS:
+`node scripts/setup.mjs --sync-skills`. Codex's own default model in `~/.codex/config.toml` is yours; if it errors with "model not supported with a ChatGPT account", pick another with `-m`. Not tested on Windows.

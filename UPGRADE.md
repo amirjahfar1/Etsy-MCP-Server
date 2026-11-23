@@ -9,6 +9,15 @@
 `Add Product/`, `Shoots/`, `Size charts/`, `node_modules/`, `etsy-mcp-server/build/`.
 Requirements: Node >= 18 and git on the machine (macOS, Windows or Linux). The commands are identical on every OS (`node`, `git`).
 
+## Quick answer (the owner just gives the repo link)
+
+Owner says: *"Upgrade my existing Etsy system from https://github.com/amirjahfar1/Etsy-MCP-Server"* on the PC that has the older version. Agent: do
+steps 0-5 below (find folder -> bootstrap clone -> dry-run -> yes -> apply -> verify). **What survives untouched, so every MCP keeps working:**
+`.mcp.json` (Claude), the global Antigravity MCP config, `.codex/config.toml` (Codex), `etsy-mcp-server/.env`, `accounts.json` (all connected shops),
+`sheets-*.json`, `data/`, `Add Product/`, `.claude/settings.local.json` (e.g. your disabled `google-sheets` choice), the token-optimisation install. The upgrade
+only replaces system files (skills, guides, scripts, server code, `CLAUDE.md`, docs), rebuilds the Etsy MCP server only if its code changed, and runs the doctor
+for exactly the tools that machine uses (Claude / Antigravity / Codex, detected from their configs). Nothing is pushed and nothing on Etsy is touched.
+
 ## 0. Find the existing install
 
 Ask the user where the existing project folder is unless it is the current working directory (look for `etsy-mcp-server/` and `CLAUDE.md` in it).
@@ -66,6 +75,16 @@ port it into the new file. Keep both skill copies identical afterwards (`.claude
 4. Report: old -> new version, counts of new/changed files, backup folder, files left over (no longer shipped), the "Migration" steps from the changelog
    that still need the user, and anything you could not test (say so plainly).
 
+## 6. Per-machine extras after an upgrade (only if the owner wants them)
+
+- **ChatGPT Codex (project-local):** `node scripts/setup.mjs --tool codex` writes `.codex/config.toml` inside the project, then `node scripts/setup.mjs --sync-skills`
+  fills `.agents/skills`. Open the project folder in Codex and trust it. Nothing else is global. Needs v2.8.16+.
+- **Token-optimisation system (macOS/Linux, needs `sh` + `python3`; separate repo, never shipped here):**
+  `git clone https://github.com/amirjahfar1/Nextbrain-Token-Usage-Limit-Optimisation.git ~/.claude/nextbrain-token-system` (or `git pull --ff-only` if present), then in the
+  project `sh ~/.claude/nextbrain-token-system/install.sh --hooks=guard .` and `sh ~/.claude/nextbrain-token-system/install.sh --mods` once per PC. The upgrade never overwrites or prunes it.
+- **Disable Google Sheets for a project** (no auth prompt each session): add `"disabledMcpjsonServers": ["google-sheets"]` to `.claude/settings.local.json`.
+- If the doctor says skill copies differ: `node scripts/setup.mjs --sync-skills` (any OS).
+
 ## Rollback
 
 Path B: copy the files back from `.upgrade-backup/<timestamp>/` (they keep their relative paths), then `node scripts/setup.mjs`.
@@ -81,6 +100,6 @@ Path A: `git reset --hard ORIG_HEAD` (only if the user has nothing uncommitted).
 ## For maintainers: publishing an upgrade
 
 1. Make the change so it works on macOS + Windows and in Claude + Antigravity (CLAUDE.md compatibility rule).
-2. Mirror skills: `rsync -a --delete .claude/skills/ .agent/skills/` (Windows: `robocopy .claude\skills .agent\skills /MIR`).
+2. Mirror skills: `node scripts/setup.mjs --sync-skills` (any OS; copies to `.agent/skills` and `.agents/skills`).
 3. Bump `system-version.json` and add a `CHANGELOG.md` entry with a **Migration** line (what must be done by hand, if anything).
 4. `node scripts/setup.mjs --check`, commit, push. Installs pick it up through this document.

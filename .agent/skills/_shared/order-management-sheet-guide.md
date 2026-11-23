@@ -8,6 +8,8 @@ through the `google-sheets` MCP server (see `.mcp.json`), not a local
 `data/*.json` file — different write-confirmation rules apply than the other
 `_shared` guides in this folder (see "Confirmation discipline" below).
 
+**On-demand only (CLAUDE.md, 2026-10-23, STRICT):** nothing in this guide runs unless the user explicitly asks for the sheet in that message. No automatic account registration, pulls or lookups.
+
 ## The sheet
 
 - **Title:** "Etsy Order"
@@ -136,88 +138,7 @@ live formula, not a stored value, so it recalculates on its own the instant
 should just leave the cell alone (same as the manual columns, just for a
 different reason — formula vs. deliberately-manual).
 
-### Payment Received — true net earning, not `amount_net` (explicit user instruction, 2026-08-02)
-
-**`get_payment_by_receipt`'s `amount_net` field is INCOMPLETE and must never be
-written into the `Payment Received` column directly.** Confirmed live against
-Etsy's own Shop Manager "Earnings" screen for a real receipt (gross $30.32 →
-Etsy showed "You earned $21.53"): `amount_net` only accounts for the
-Payment Processing Fee (and, inconsistently, sometimes sales tax pass-through
-— see below) — it never subtracts the **Transaction Fee** or the
-**Offsite Ads Fee** (when the order carries one), both of which are real
-deductions Etsy takes before the seller ever sees the money. Using
-`amount_net` as-is overstates earnings, in the observed cases by $1.50–$6.50
-per order.
-
-**The correct figure requires pulling itemized ledger entries** via
-`get_payment_ledger_entries` and summing everything that actually belongs to
-that receipt/payment:
-
-1. `get_payment_by_receipt` (account, receipt_id) → `payment_id`,
-   `amount_gross`, `buyer_currency` (for the number format), `create_timestamp`.
-2. `get_receipt_transactions_by_receipt` (account, receipt_id) → every
-   line-item's `transaction_id` (a multi-item receipt has more than one).
-3. `get_payment_ledger_entries` (account, `min_created`: create_timestamp −120,
-   `max_created`: create_timestamp +3600 — widen to +86400 if nothing turns up)
-   → the ledger entries posted around that payment.
-4. Sum: the `PAYMENT_GROSS` entry (`reference_type: "shop_payment"`,
-   `reference_id: payment_id`) **minus** every entry tied to this receipt/
-   payment/transaction — `PAYMENT_PROCESSING_FEE` (`reference_type:
-   "processing_fee"`, `reference_id: payment_id`), every `transaction`-type
-   entry (`reference_type: "transaction"`, `reference_id` in this receipt's
-   transaction_ids — one per line item), `shipping_transaction`
-   (`reference_type: "receipt"`, `reference_id: receipt_id`), `sales_tax`
-   (same reference pattern, present whenever the order had tax), `buyer_fee`
-   (same reference pattern — confirmed live 2026-08-03, a newer Etsy ledger
-   line not documented anywhere else in this project; it's a real deduction
-   from the seller's balance, same as sales_tax/shipping_transaction, not a
-   pass-through to ignore), and `offsite_ads_fee` (same pattern, only present
-   on some orders — don't treat its absence as an error). **Exclude** anything
-   with `reference_type: "listing"` (e.g. `renew_sold_auto`, `listing_refund`)
-   — those are listing-level fees, not part of this order's earnings.
-   **Do not skip the `transaction` or `shipping_transaction` deductions** —
-   confirmed live 2026-08-03: a sync miscalculated `Payment Received` by
-   summing only `PAYMENT_GROSS − PAYMENT_PROCESSING_FEE − sales_tax` (and
-   `buyer_fee` when present), silently dropping the `transaction`-type and
-   `shipping_transaction` entries — overstating net earning by $1.42–$4.38
-   per receipt in the observed cases. Every entry tied to the receipt/payment
-   must be included, not just the "obvious" fee-named ones.
-5. The result, divided by 100 (ledger amounts are in minor units), is the
-   true `Payment Received` figure.
-
-**Known API quirk — the ledger's own `currency` field is unreliable for
-foreign-currency receipts.** Every `get_payment_ledger_entries` result
-reports `"currency": "USD"` regardless of the payment's actual currency —
-confirmed live: a GBP receipt's ledger `PAYMENT_GROSS` amount numerically
-matched its `amount_gross` in GBP exactly (not FX-converted to real USD), so
-the entries are genuinely in the original buyer currency, just mislabeled.
-**Always source the currency for number-formatting from
-`get_payment_by_receipt`'s `buyer_currency` field, never from the ledger
-entries' own `currency` field.**
-
-This read/aggregate job (multiple receipts × multiple chained API calls
-each) is exactly the kind of bulk research task that belongs to a **Haiku**
-subagent per CLAUDE.md's model-usage rule — delegate it, don't do the
-per-receipt ledger math in the main thread.
-
-### Fulfillment Status taxonomy (STRICT wording — the dashboard depends on it)
-
-Derive from the **receipt's own fields**, not just `is_shipped`/`is_paid`:
-
-- `is_paid` is `false` → **`Unpaid`**
-- `is_paid` is `true`, `is_shipped` is `false` → **`Pending`**
-- `is_shipped` is `true` **and** the receipt's raw `status` field is *not*
-  `"Completed"` → **`Shipped`**
-- the receipt's raw `status` field **is** `"Completed"` → **`Delivered`**
-  (Etsy only sets this once the order is fully closed out — don't infer
-  Delivered from `is_shipped` alone, a shipped-but-not-yet-`Completed`
-  receipt is still `Shipped`)
-- if `refunds` is non-empty, append `" (Refunded)"` to whichever of the
-  above was computed (e.g. `"Shipped (Refunded)"`)
-
-This four-state taxonomy (plus the manual `Order Placed?`/`Tracking Number`
-columns) is exactly what the **Index tab dashboard** (below) counts — don't
-invent new status words without updating the dashboard formulas too.
+→ `order-management-sheet-guide-parts/01-payment-received-true-net-earning-not-am.md` (5 KB) covers: Payment Received — true net earning, not `amount_net` (expli; Fulfillment Status taxonomy (STRICT wording — the dashboard 
 
 ## `All Listings` tab — cross-account listing registry
 
@@ -226,50 +147,7 @@ Explicit user instruction, 2026-08-01. A third tab (alongside `Orders` and
 told about, across every connected account** — not orders, the listings
 themselves. One row per listing.
 
-### Column schema (header row 1)
-
-| Col | Header | Source | Notes |
-|---|---|---|---|
-| A | Listing ID | — | write as `=HYPERLINK("https://www.etsy.com/listing/<id>","<id>")`, same convention as `Orders!Listing ID` |
-| B | Listing Title | live Etsy (`get_listings_by_ids`/`get_listing`) | |
-| C | Account | the connected-account name, capitalized (`Itrat`, `Abbas`, …) — plain text, matches `Orders!Account`'s convention, no dropdown |
-| D | Type | derived (`physical`/`download` from the live listing, or the local record's own `type` field) | dropdown: `Physical` / `Digital` |
-| E | Status | live Etsy `state` (`draft`→`Draft`, `active`→`Active`, `inactive`→`Inactive`, `edit`→`Edit (Frozen)`, `expired`→`Expired`, `sold_out`→`Sold Out`) | dropdown: `Draft` / `Active` / `Inactive` / `Edit (Frozen)` / `Expired` / `Sold Out` |
-| F | Price | live Etsy (`get_listings_by_ids` — the listing's current price, not the local record's, which can drift stale) | currency format |
-| G | Quantity | live Etsy | |
-| H | Product ID | **local only** — `data/listings/<account>/<listing_id>/record.json`'s (or the flat digital `.json`'s) `product_id` field | this doesn't exist anywhere in Etsy's API, local record is the only source |
-| I | Source | **local only** — the local record's `sources` array (per `product-registry-guide.md`'s mandatory sourcing rule), condensed to `"<label>: <value>"` for the first entry (note `"+N more"` if there's more than one) | **leave blank if the local record has no `sources` field — never fabricate a source.** Most listings created before 2026-08-01 predate the sourcing rule and genuinely have none on file; that's expected, not an error |
-| J | Created Date | live Etsy (`get_listing`'s `creation_timestamp`/`original_creation_timestamp`, formatted `YYYY-MM-DD`) | local records don't store this |
-
-**Why live Etsy for columns B/E/F/G/J but local-only for H/I:** Etsy's API
-is the authoritative, always-current source for anything it actually
-exposes (title, state, price, quantity, creation date) — the local
-`record.json` can drift stale between edits. But `product_id` and `sources`
-exist **only** in the local record; Etsy has no equivalent field for
-either, so those two columns can only ever be as complete as the local
-bookkeeping is.
-
-### Keeping it current
-
-- **On every new listing this system creates** (`etsy-create-listing`,
-  `etsy-new-listing-copywriter`, `etsy-copy-listing`, or any ad-hoc draft),
-  for **whichever account it's on** — append a row here in the same turn as
-  the listing-record write (same local-bookkeeping reasoning as everywhere
-  else, no separate confirmation). Pull `Source` from that listing's own
-  `sources` array if the create flow captured one (per the mandatory
-  sourcing rule); if it somehow wasn't captured, leave the cell blank
-  rather than guessing — don't block the row from being added over a
-  missing source.
-- **Existing/already-published listings** get backfilled from
-  `data/listings/<account>/` (folder-based for physical, flat-file for
-  digital) cross-referenced with a batched `get_listings_by_ids` call per
-  account (up to 100 IDs per call) for the live-sourced columns. This is a
-  bulk read-and-aggregate job — per `CLAUDE.md`'s model-usage rule, delegate
-  it to a **Haiku** subagent, never do the file-by-file reading in the main
-  thread.
-- If a listing is later deleted from Etsy (per the "one current record per
-  product" rule elsewhere in this project), remove its row here too, same
-  as removing its local record folder.
+→ `order-management-sheet-guide-parts/02-column-schema-header-row-1.md` (3 KB) covers: Column schema (header row 1); Keeping it current
 
 ## Dashboard (`Index` tab)
 
@@ -338,29 +216,7 @@ holds two things:
     chart's ranges; a future COGS/Profit chart would need its own `addChart`
     request.
 
-### Registering a new account (mandatory whenever a new Etsy account connects)
-
-Per `CLAUDE.md`'s "Connecting a new account" step 5 — explicit user
-instruction, 2026-08-01: every newly-connected account must be added here
-immediately, before any orders are ever pulled for it, so the dashboard
-tracks it from day one. Mechanics:
-
-1. **Insert one row**, not overwrite — use `batch_update`'s
-   `insertDimension` (`ROWS`) on the `Index` sheet, `startIndex` = the row
-   directly above the current `TOTAL` row (i.e. push the new account row in
-   just before `TOTAL`, not after it). Inserting (rather than appending past
-   the end) makes Sheets auto-extend the `TOTAL` row's `SUM()` ranges and
-   both charts' domain/series ranges to include the new row — no manual
-   range-editing needed on the `TOTAL` formulas or the charts.
-2. Write the account's display name into that new row's first cell, and
-   copy the **nine formulas** (`Total Orders` through `Total Profit`,
-   columns C–K) from an existing account row into the rest of the new row
-   (same pattern as above, just pointing at the new row's own `$B` cell).
-3. Also append the same account name to `Index!B3:B5`'s `Accounts`
-   reference list (extend by one row below the last existing entry).
-4. This registers the account for tracking only — it does not pull any
-   orders. Do Workflow 1 below (or wait for the user to ask) to actually
-   populate that account's rows on the `Orders` tab.
+→ `order-management-sheet-guide-parts/03-registering-a-new-account-mandatory-when.md` (1 KB) covers: Registering a new account (mandatory whenever a new Etsy acc
 
 ## Workflow 1 — Pull orders from Etsy and save/update the sheet
 

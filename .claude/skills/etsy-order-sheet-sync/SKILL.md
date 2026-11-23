@@ -5,6 +5,8 @@ description: Keeps the shop's "Etsy Order" Google Sheet (the cross-account order
 
 # Etsy Order Sheet Sync
 
+> **On-demand only (CLAUDE.md, 2026-10-23):** run this skill, or touch the sheet at all, only when the user explicitly asks for it in that message. Never as an automatic side step of another request.
+
 Keeps one Google Sheet — "Etsy Order" — as the durable, cross-account record
 of every order and its buyer, synced from live Etsy data on request, with
 edits able to flow back to Etsy when the user makes them in the sheet. All

@@ -472,6 +472,40 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: "find_taxonomy",
+    description:
+      "Look up Etsy seller categories (taxonomy_id) from Etsy's real category tree (public, no OAuth). Give a keyword like \"belt\", \"men hoodie\" or \"kids t-shirt\" and get the matching categories with taxonomy_id, the full path (e.g. Clothing > Men's Clothing > Shirts & Tees), level, and whether it is a leaf. Pass taxonomy_id instead to see one category with its parent path and children. Use the leaf taxonomy_id for create_draft_listing, then get_taxonomy_properties for its sizes/colors. The tree is fetched once and cached for the session.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        account: {
+          type: "string",
+          description: "Which connected Etsy account's API key to use for this public call (see list_accounts). Defaults to the default account's key.",
+        },
+        query: {
+          type: "string",
+          description: "Keyword(s) to match against category names and full paths, case-insensitive. All words must match (e.g. \"men shirts\" matches \"Clothing > Men's Clothing > Shirts & Tees\"). Omit when using taxonomy_id.",
+        },
+        taxonomy_id: {
+          type: "number",
+          description: "Show this exact category: its path and direct children.",
+        },
+        leaf_only: {
+          type: "boolean",
+          description: "Only return categories with no children (the ones a listing can actually be filed under). Default true for query searches.",
+        },
+        limit: {
+          type: "number",
+          description: "Max results for a query search (default 25, max 100).",
+        },
+        refresh: {
+          type: "boolean",
+          description: "Re-fetch the tree from Etsy instead of using the session cache.",
+        },
+      },
+    },
+  },
+  {
     name: "get_trending_listings",
     description:
       "Get trending listings on Etsy. Returns currently popular items.",
@@ -1256,6 +1290,116 @@ async function getTrendingListings(args: any) {
   };
 }
 
+interface TaxonomyEntry {
+  taxonomy_id: number;
+  name: string;
+  level: number;
+  parent_id: number | null;
+  path: string;
+  path_ids: number[];
+  child_ids: number[];
+  is_leaf: boolean;
+}
+
+let taxonomyCache: Map<number, TaxonomyEntry> | null = null;
+
+async function loadTaxonomy(accountName: string | undefined, refresh: boolean) {
+  if (taxonomyCache && !refresh) return taxonomyCache;
+  const response = await getPublicClient(accountName).get("/application/seller-taxonomy/nodes");
+  const map = new Map<number, TaxonomyEntry>();
+  const walk = (node: any, parentNames: string[], parentIds: number[]) => {
+    const names = [...parentNames, node.name];
+    const ids = [...parentIds, node.id];
+    const children: any[] = node.children || [];
+    map.set(node.id, {
+      taxonomy_id: node.id,
+      name: node.name,
+      level: node.level ?? parentIds.length,
+      parent_id: node.parent_id ?? (parentIds.length ? parentIds[parentIds.length - 1] : null),
+      path: names.join(" > "),
+      path_ids: ids,
+      child_ids: children.map((c: any) => c.id),
+      is_leaf: children.length === 0,
+    });
+    for (const child of children) walk(child, names, ids);
+  };
+  for (const root of response.data.results || []) walk(root, [], []);
+  taxonomyCache = map;
+  return map;
+}
+
+function taxonomyView(entry: TaxonomyEntry) {
+  return {
+    taxonomy_id: entry.taxonomy_id,
+    path: entry.path,
+    level: entry.level,
+    is_leaf: entry.is_leaf,
+  };
+}
+
+async function findTaxonomy(args: any) {
+  const tree = await loadTaxonomy(args.account, !!args.refresh);
+
+  if (args.taxonomy_id !== undefined && args.taxonomy_id !== null && args.taxonomy_id !== "") {
+    const id = Number(args.taxonomy_id);
+    const entry = tree.get(id);
+    if (!entry) throw new Error(`taxonomy_id ${id} not found in Etsy's seller taxonomy.`);
+    return {
+      ...taxonomyView(entry),
+      parent_path: entry.path_ids.slice(0, -1).map((pid) => taxonomyView(tree.get(pid)!)),
+      children: entry.child_ids.map((cid) => taxonomyView(tree.get(cid)!)),
+    };
+  }
+
+  const query = String(args.query || "").trim().toLowerCase();
+  if (!query) throw new Error("Provide either query (keyword) or taxonomy_id.");
+  // Word-based matching: apostrophes dropped ("Men's" -> "mens"), tokens compared whole so
+  // "men" never matches "Women's"; singular/plural variants ("scarf" ~ "scarves") are tried.
+  const norm = (s: string) => s.toLowerCase().replace(/[’']/g, "");
+  const tokens = (s: string) => norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+  const variants = (w: string) => {
+    const v = new Set([w]);
+    if (w.endsWith("s")) v.add(w.slice(0, -1));
+    else v.add(w + "s");
+    if (w.endsWith("f")) v.add(w.slice(0, -1) + "ves");
+    if (w.endsWith("fe")) v.add(w.slice(0, -2) + "ves");
+    if (w.endsWith("y")) v.add(w.slice(0, -1) + "ies");
+    if (w.endsWith("ies")) v.add(w.slice(0, -3) + "y");
+    if (w.endsWith("ves")) { v.add(w.slice(0, -3) + "f"); v.add(w.slice(0, -3) + "fe"); }
+    return v;
+  };
+  const words = tokens(query);
+  const leafOnly = args.leaf_only !== false;
+  const limit = Math.min(Math.max(Number(args.limit) || 25, 1), 100);
+
+  const matches: TaxonomyEntry[] = [];
+  for (const entry of tree.values()) {
+    if (leafOnly && !entry.is_leaf) continue;
+    const hay = tokens(entry.path);
+    const ok = words.every((w) => {
+      const vs = variants(w);
+      return hay.some((t) => vs.has(t) || (w.length >= 4 && t.startsWith(w)));
+    });
+    if (ok) matches.push(entry);
+  }
+  // Names that contain the query directly rank first, then shallower, then alphabetical.
+  const q = norm(query);
+  matches.sort((a, b) => {
+    const an = norm(a.name).includes(q) ? 0 : 1;
+    const bn = norm(b.name).includes(q) ? 0 : 1;
+    return an - bn || a.level - b.level || a.path.localeCompare(b.path);
+  });
+
+  return {
+    query: args.query,
+    leaf_only: leafOnly,
+    total_matches: matches.length,
+    shown: Math.min(matches.length, limit),
+    results: matches.slice(0, limit).map(taxonomyView),
+    note: "Pick the leaf taxonomy_id closest to the product; when unsure between two, compare with real reference listings (get_listings_by_ids -> taxonomy_id).",
+  };
+}
+
 async function getShopReviews(args: any) {
   const params: any = {
     limit: args.limit || 25,
@@ -1492,6 +1636,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return { content: [{ type: "text", text: JSON.stringify(await getListingSnapshot(args), null, 2) }] };
       case "get_buyer_prices":
         return { content: [{ type: "text", text: JSON.stringify(await getBuyerPrices(args), null, 2) }] };
+      case "find_taxonomy":
+        return { content: [{ type: "text", text: JSON.stringify(await findTaxonomy(args), null, 2) }] };
       case "get_trending_listings":
         return { content: [{ type: "text", text: JSON.stringify(await getTrendingListings(args), null, 2) }] };
       case "get_shop_reviews":

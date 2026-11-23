@@ -31,3 +31,22 @@ Thumbs.db
 
 # Backups written by scripts/setup.mjs
 *.bak
+
+# token-optimisation local state
+.claude/token-optimisation/
+
+# Codex project config (generated per machine by scripts/setup.mjs)
+.codex/
+
+# Token-optimisation system: installed per machine from its own repo (UPGRADE.md step 6), never shipped here
+.agents/token-optimisation.conf
+.agents/skills/token-optimisation/
+.agents/skills/tips/
+.agents/skills/token-audit/
+.agents/skills/handoff/
+.claude/skills/token-optimisation
+.claude/skills/tips
+.claude/skills/token-audit
+.claude/skills/handoff
+.claude/settings.json
+.claude/token-optimisation/
