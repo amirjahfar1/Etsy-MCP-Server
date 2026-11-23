@@ -82,6 +82,7 @@ port it into the new file. Keep both skill copies identical afterwards (`.claude
 - **Token-optimisation system (macOS/Linux, needs `sh` + `python3`; separate repo, never shipped here):**
   `git clone https://github.com/amirjahfar1/Nextbrain-Token-Usage-Limit-Optimisation.git ~/.claude/nextbrain-token-system` (or `git pull --ff-only` if present), then in the
   project `sh ~/.claude/nextbrain-token-system/install.sh --hooks=guard .` and `sh ~/.claude/nextbrain-token-system/install.sh --mods` once per PC. The upgrade never overwrites or prunes it.
+- **Lean context (only Etsy MCP works in the project):** `node scripts/setup.mjs --lean-mcp --allow github` writes deny rules for every other MCP server (Notion, Shopify, ElevenLabs, Canva, Chrome, terminal, Gmail, ...) into `.claude/settings.local.json`. `--allow` keeps the named servers (e.g. `github,gmail`). Machine-local; start a new session. The connector ids in the script are the owner's claude.ai connectors.
 - **Disable Google Sheets for a project** (no auth prompt each session): add `"disabledMcpjsonServers": ["google-sheets"]` to `.claude/settings.local.json`.
 - If the doctor says skill copies differ: `node scripts/setup.mjs --sync-skills` (any OS).
 

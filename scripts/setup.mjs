@@ -4,6 +4,7 @@
 //
 //   node scripts/setup.mjs                         interactive: asks OS + AI tool, then does everything
 //   node scripts/setup.mjs --os mac|windows|linux --tool claude|antigravity|codex|both|all --yes   non-interactive (both = claude+antigravity, all = + codex)
+//   node scripts/setup.mjs --lean-mcp [--allow github,gmail]  block every non-Etsy MCP server for this project (Claude, machine-local), then exit
 //   node scripts/setup.mjs --sync-skills           copy .claude/skills (source) into .agent/skills and .agents/skills, then exit
 //   node scripts/setup.mjs --check                 doctor only: reports PASS/WARN/FAIL, changes nothing
 //   flags: --force (regenerate MCP configs even if present) --skip-install (don't npm ci) --no-smoke
@@ -18,7 +19,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { ROOT, flag, arg, exists, tryJson } from "./_lib.mjs";
 
 const SRV = path.join(ROOT, "etsy-mcp-server");
-const CHECK = flag("--check"), YES = flag("--yes") || flag("--sync-skills"), FORCE = flag("--force");
+const CHECK = flag("--check"), YES = flag("--yes") || flag("--sync-skills") || flag("--lean-mcp"), FORCE = flag("--force");
 const results = [];
 const say = (level, msg, fix) => { results.push({ level, msg, fix }); const tag = { PASS: "  ✔", WARN: "  !", FAIL: "  ✘", INFO: "   " }[level]; console.log(`${tag} ${msg}`); if (fix) console.log(`      → ${fix}`); };
 const detectOs = () => ({ darwin: "mac", win32: "windows" }[process.platform] || "linux");
@@ -191,6 +192,29 @@ function codexTrust() {
   say(CHECK || YES ? "WARN" : "WARN", "Codex does not trust this project folder yet, so it will ignore .codex/config.toml", fix);
 }
 if (wantCodex) { writeCodex(); codexTrust(); say("INFO", "Codex loads project config and skills (.agents/skills) when started inside this folder. Restart Codex after changes."); }
+
+// ---- lean context (Claude): only the Etsy MCP servers work in this project. Writes permission deny rules for every other MCP
+// server into .claude/settings.local.json (machine-local, gitignored, merged, never removes your own entries). `--allow github,gmail`
+// leaves those servers usable. App-internal ccd_* tools are never denied. The connector ids below are this owner's claude.ai connectors.
+if (flag("--lean-mcp")) {
+  const KNOWN = ["1a59c906-04da-521d-bda7-7f71b9f9e01c", "2ee45eaa-d603-4644-bc80-193ba483c135", "362266a3-a235-4fca-8c30-5899bdc4e689", "390baa21-67fc-432c-bdd9-b43adb0e9c05", "4d8cac2e-e85e-4286-98c9-8c88bb5a0cd5", "5fb3a45a-2971-49b3-b9e0-4fb3d9095f1b", "918bb101-b2fa-4aab-81bf-b49ec2bb7787", "a8b810e3-eb91-4903-8e53-bbaf83a7b911",
+    "claude-in-chrome", "Claude_Browser", "Claude_Code_iOS_Simulator", "visualize", "easel", "scheduled-tasks", "mcp-registry", "github", "gmail", "google-sheets", "terminal", "handoff"];
+  const allow = new Set((arg("--allow") || "").split(",").map((x) => x.trim()).filter(Boolean));
+  const f = path.join(ROOT, ".claude", "settings.local.json");
+  const cur = exists(f) ? tryJson(f) : {};
+  const cfg = cur.__error__ ? {} : cur;
+  cfg.permissions = cfg.permissions || {};
+  const deny = new Set(cfg.permissions.deny || []);
+  for (const n of KNOWN) if (!allow.has(n)) deny.add(`mcp__${n}`);
+  for (const n of allow) deny.delete(`mcp__${n}`);
+  cfg.permissions.deny = [...deny];
+  if (exists(path.join(ROOT, ".mcp.json")) && Object.keys(tryJson(path.join(ROOT, ".mcp.json")).mcpServers || {}).includes("google-sheets") && !allow.has("google-sheets")) cfg.disabledMcpjsonServers = [...new Set([...(cfg.disabledMcpjsonServers || []), "google-sheets"])];
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  fs.writeFileSync(f, JSON.stringify(cfg, null, 2) + "\n");
+  say("PASS", `lean MCP: ${cfg.permissions.deny.length} deny rule(s) in .claude/settings.local.json; allowed: etsy, etsy-docs${allow.size ? ", " + [...allow].join(", ") : ""}`);
+  say("INFO", "Start a new Claude session in this folder for it to apply. Undo: delete the mcp__ entries from .claude/settings.local.json.");
+  process.exit(0);
+}
 
 // ---- skills: .claude/skills is the source. .agent/skills (Antigravity) is a full mirror; .agents/skills (Codex) mirrors the Etsy
 // skills and also holds the token-optimisation skills (real folders there, symlinks from .claude/skills) which are never touched.

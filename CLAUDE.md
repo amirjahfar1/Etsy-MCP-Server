@@ -93,7 +93,7 @@ Every listing record carries a `product_id`; resolve it against `data/product-re
 
 ## Standing rule — emailing a customer always goes through the `gmail` MCP (Amir Ali's account), draft-then-approve
 
-→ Read `.claude/skills/_shared/ops-rules.md` (section above, verbatim) before emailing any customer: draft, approve, send via `gmail` MCP only.
+→ Read `.claude/skills/_shared/ops-rules.md` (section above, verbatim) before emailing any customer: draft, approve, send via `gmail` MCP only (if `mcp__gmail` is denied in lean-MCP mode, show the draft and ask the owner to send it).
 
 ## Standing rule — the "Etsy Order" Google Sheet is the shop's cross-account order & customer record
 
