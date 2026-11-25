@@ -10,9 +10,13 @@ Task → skill → guide → tool-gotcha file → script: `.claude/skills/_share
 
 If any of these is true — no `.mcp.json` (Claude) or no Antigravity MCP config, `etsy-mcp-server/build/index.js` or `node_modules` missing, the `etsy` MCP tools are unavailable/failed to connect, or the project was just copied from another machine/OS — **do not start Etsy work.** Run the **`etsy-setup`** skill (`.claude/skills/etsy-setup/SKILL.md`): it asks **which OS (macOS / Windows / Linux) and which AI tool (Claude / Antigravity / both)**, runs `node scripts/setup.mjs`, verifies with `node scripts/setup.mjs --check`, and then guides connecting a shop and onboarding. Never ask the user to paste API secrets into chat — they go in `etsy-mcp-server/.env` (edited by the user, or typed into the setup script's own prompt in their terminal).
 
-## Standing rule — every system update must work on macOS + Windows and in Claude + Antigravity
+## Standing rule — every system update must work on macOS + Windows and in Claude + Codex + Antigravity
 
 Every change must work on macOS + Windows and in Claude + Antigravity + Codex: Node-only scripts, no machine paths, mirror skills (`node scripts/setup.mjs --sync-skills`), one-place rules, bump `system-version.json` + `CHANGELOG.md` with a Migration line, run `node scripts/setup.mjs --check`, and state what could not be tested. Read the 10-point checklist before finishing any system change. Full rule (verbatim): `.claude/skills/_shared/system-change-checklist.md`.
+
+## Standing rule — sync every project skill change across all three platforms (strict)
+
+Every project skill change, including changes to its supporting files and `_shared` guides, must reach Claude, Codex, and Antigravity in the same turn. Make the change in `.claude/skills/`, the source for Claude. Then run `node scripts/setup.mjs --sync-skills` to update `.agents/skills/` for Codex and `.agent/skills/` for Antigravity. Run `node scripts/setup.mjs --check` and confirm both mirrors match the source. For a skill rename or removal, also verify that the old path is gone from both mirrors. A skill change is complete only after all three copies are verified.
 
 ## Safety rule — ALWAYS CONFIRM BEFORE WRITE/DELETE
 
@@ -38,7 +42,7 @@ Whenever a `create_*`/`update_*` call to the Etsy API fails with an error this p
 
 1. **Diagnose the real cause** — check the exact field/requirement via the `etsy-docs` MCP (`get_endpoint` for the operationId), don't guess from the error text alone.
 2. **If it's a bug in this server's code** (`etsy-mcp-server/src/index.ts`) — fix it, rebuild (`npm run build`), and tell the user the running MCP server needs a session restart to pick up the new build (it won't reload itself mid-session).
-3. **If it's a genuine Etsy API requirement a skill's field-gathering step didn't ask for** — update that skill's `SKILL.md` so the next run asks for/handles it upfront instead of discovering it live again. Name the **exact error message** the API returned next to the fix, not just a vague "handle this correctly" — that's what makes the note findable next time a similar error shows up. Keep `.claude/skills/<name>/SKILL.md` and `.agent/skills/<name>/SKILL.md` in sync (see "Deploying to Google Antigravity" below) — a fix in only one copy means the other AI tool hits the same error again.
+3. **If it's a genuine Etsy API requirement a skill's field-gathering step didn't ask for** — update that skill's `SKILL.md` so the next run asks for/handles it upfront instead of discovering it live again. Name the **exact error message** the API returned next to the fix, not just a vague "handle this correctly" — that's what makes the note findable next time a similar error shows up. Follow the standing three-platform skill sync rule above.
 4. **If it's project-wide knowledge** (not specific to one skill's flow, e.g. a generic-dispatcher fix or a field quirk that affects multiple tools) — add it to this file's "Which tool to call" section instead of a single skill.
 
 The goal: this system gets more reliable with use — the same live-API error should never happen twice.

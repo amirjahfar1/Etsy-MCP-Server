@@ -17,7 +17,11 @@ If the user gives you the GitHub repo link (`https://github.com/amirjahfar1/Etsy
 
 ## Compatibility rule for any change you make
 
-Every edit must keep working on macOS + Windows and in Claude + Antigravity — see CLAUDE.md "every system update must work on macOS + Windows and in Claude + Antigravity" (Node-only scripts, `path.join`, no machine paths, mirror skills into `.agent/skills`, no host-only tool dependency). Run `node scripts/setup.mjs --check` before finishing.
+Every edit must keep working on macOS + Windows and in Claude, Codex, and Antigravity. Follow the system change checklist linked from `CLAUDE.md`.
+
+## Mandatory skill sync for Claude, Codex, and Antigravity
+
+Every project skill change must be synced and verified across all three platforms in the same turn. Follow the strict skill sync rule in `CLAUDE.md`. Edit the source in `.claude/skills/`, run `node scripts/setup.mjs --sync-skills`, and run `node scripts/setup.mjs --check` to verify the Codex (`.agents/skills/`) and Antigravity (`.agent/skills/`) mirrors before finishing.
 
 ## How the project maps onto your tools
 
@@ -25,25 +29,24 @@ Every edit must keep working on macOS + Windows and in Claude + Antigravity — 
 |---|---|
 | `CLAUDE.md` | The rules. Read first, every session. |
 | `.claude/skills/_shared/routing-map.md` | Task → skill → guide → tool-gotcha file → script. Open one row, not everything. Big files are sharded: open the parent, then only the `parts/` file it points to. |
-| [`ChatGpt/README.md`](ChatGpt/README.md) | Start here for ChatGPT/Codex work files and the product image editing project. Open the relevant files directly from the Etsy root. |
-| `.agent/skills/<name>/SKILL.md` | The skill playbooks (identical copy of `.claude/skills/`). Open the one whose `description` matches the request and follow it. Shared references: `.agent/skills/_shared/`. The ordered mandatory-gate list for any listing work: `.agent/skills/_shared/listing-gates.md`. |
+| `.claude/skills/` | Source for shared skills and guides. Codex discovers the mirror in `.agents/skills/` and Antigravity discovers the mirror in `.agent/skills/`. |
 | MCP servers | `etsy` (own server, ~100 tools), `etsy-docs` (Etsy spec), `google-sheets`. Registered globally by `node scripts/setup.mjs --tool antigravity` (Antigravity ignores project-local MCP config). |
 | `scripts/*.mjs` | Deterministic helpers (no API): `local-integrity.mjs`, `sync-diff.mjs`, `risk-prefilter.mjs`, `term-file.mjs`, `keyword-stats.mjs`, `image-plan.mjs` + `gen-image.mjs` (listing image manifest/approval gate; images via the sibling `Codex` folder, bash on macOS/Linux); installer/doctor `setup.mjs`. Run with `node` — same on macOS, Windows, Linux. |
 | `data/`, `Add Product/` | Local state and product staging (gitignored, per machine). |
 
 ## Start a task from the Etsy root
 
-1. Read `CLAUDE.md`, then open the relevant project skill and any shared guides it references. For ChatGPT/Codex workspace tasks, read `ChatGpt/README.md` for the file locations.
-2. Treat “X folder ki product images ready karo” as a request to prepare Etsy product photos. Open `ChatGpt/README.md` and the shared `etsy-prepare-product-images` skill for intake, preservation, category guidance, and `Final Images/` exports. Start with the owner’s folder path and any context. Use the skill’s jewelry subtype playbook to select shots from the available evidence. For ChatGPT Desktop Chat use the project sources and attached photos described in the README.
+1. Read `CLAUDE.md`, then open the relevant project skill and any shared guides it references.
+2. Treat “X folder ki product images ready karo” as a request to prepare Etsy product photos. Open the shared `etsy-prepare-product-images` skill for intake, preservation, category guidance, and `Final Images/` exports.
 3. For any live Etsy write, follow the confirmation and bookkeeping rules in `CLAUDE.md`. Run the setup doctor before finishing a system change.
 
 ## Using this project from ChatGPT (Codex, ChatGPT login) — everything project-local
 
-Run `node scripts/setup.mjs --tool codex` once (or `--tool all`). It writes **`.codex/config.toml`** inside this folder (the `etsy` and
-`etsy-docs` MCP servers; `google-sheets` is written but `enabled = false`; gitignored, regenerated per machine) and `node scripts/setup.mjs --sync-skills`
-copies the skills to **`.agents/skills/`** (what Codex scans). Start Codex *inside this folder* (CLI: `cd <project> && codex`; app: open the folder
-and choose Trust). The only global item is Codex's own trust entry for the folder in `~/.codex/config.toml`; setup tells you if it is missing.
-A plain ChatGPT web/desktop chat cannot run local MCP servers: use Codex for shop work (the `ChatGpt/` folder covers image prep in plain chat).
+Open the same Etsy project root in both Claude and Codex. Use `node scripts/setup.mjs --tool claude,codex` to configure both.
+Claude loads `.mcp.json` and Codex loads `.codex/config.toml` from this folder. Both use the same Etsy MCP build, account store,
+`data/`, and `Add Product/`. Codex uses its own trust setting for this folder. Use Codex for live Etsy work with a ChatGPT login.
+Put shared Etsy rules in `CLAUDE.md`. Keep agent-specific setup and instruction translations in this file. Use the existing
+`scripts/` and project folders for Etsy work. Create additional files only when the task requires them.
 Codex wording: skills = open `.agents/skills/<name>/SKILL.md`; no `AskUserQuestion` (ask in chat); cheaper-model sub-agents are optional;
 non-interactive `codex exec` blocks MCP calls on approval, use the interactive session for Etsy work. Same confirm-before-write rules.
 

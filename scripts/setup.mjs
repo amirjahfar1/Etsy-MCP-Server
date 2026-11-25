@@ -59,7 +59,14 @@ if (targetOs !== detectOs()) say("WARN", `You chose ${OS_LABEL[targetOs]} but th
 const myOs = detectOs();
 
 let tool = arg("--tool");
-if (!tool) tool = await choose("Which AI tool will run this project?", [["claude", "Claude (Claude Code CLI / Claude desktop app)"], ["antigravity", "Google Antigravity"], ["codex", "ChatGPT Codex (CLI / app, ChatGPT login) — project-local config"], ["both", "Claude + Antigravity"], ["all", "Claude + Antigravity + Codex"]], "claude");
+if (!tool) tool = await choose("Which AI tool will run this project?", [
+  ["claude", "Claude (Claude Code CLI / Claude desktop app)"],
+  ["antigravity", "Google Antigravity"],
+  ["codex", "ChatGPT Codex (CLI / app, ChatGPT login)"],
+  ["both", "Claude + Antigravity"],
+  ["all", "Claude + Antigravity + Codex"],
+  ["claude,codex", "Claude + Codex (one project folder)"],
+], "claude");
 const toolSet = new Set(tool.split(",").flatMap((t) => (t === "both" ? ["claude", "antigravity"] : t === "all" ? ["claude", "antigravity", "codex"] : [t])));
 if (![...toolSet].length || [...toolSet].some((t) => !["claude", "antigravity", "codex"].includes(t))) { console.error("--tool must be claude, antigravity, codex, both, all or a comma list such as claude,codex"); process.exit(2); }
 const wantClaude = toolSet.has("claude"), wantAnti = toolSet.has("antigravity"), wantCodex = toolSet.has("codex");

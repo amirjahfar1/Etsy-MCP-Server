@@ -4,6 +4,14 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.21] - 2026-11-25
+- Made same-turn skill sync and verification mandatory for Claude, Codex, and Antigravity in `CLAUDE.md` and `AGENTS.md`.
+- Migration: none. Use the existing sync and check commands after each project skill change.
+
+## [2.8.20] - 2026-11-25
+- Added a Claude + Codex choice to the existing setup menu and documented how to use both from one Etsy project folder with shared rules, skills, and account data.
+- Migration: open the same project folder in both apps. Run `node scripts/setup.mjs --tool claude,codex --check` to verify an existing setup.
+
 ## [2.8.19] - 2026-11-24
 - `node scripts/setup.mjs --lean-mcp [--allow github,gmail]`: one command that blocks every non-Etsy MCP server for the project (merged into the machine-local `.claude/settings.local.json`), so only `etsy`/`etsy-docs` (plus anything allowed) load into context. Measured on one machine: the first deny pass removed ~560K deferred and loaded tool schemas. When Gmail is blocked, CLAUDE.md says to show the email draft instead of sending.
 - Migration: optional, per machine: `node scripts/setup.mjs --lean-mcp --allow github`, then start a new Claude session.

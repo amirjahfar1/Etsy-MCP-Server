@@ -1,6 +1,6 @@
 # Setup guide — run this system on any machine
 
-Works on **macOS, Windows and Linux**, with **Claude** (Claude Code / desktop app), **Google Antigravity**, or both. **ChatGPT Codex** (ChatGPT login) is also supported, project-local: `node scripts/setup.mjs --tool codex` (or `--tool all`).
+The installer supports macOS, Windows and Linux. Claude and ChatGPT Codex can open the same Etsy folder. Google Antigravity is also supported.
 The only prerequisite is **Node.js ≥ 18** ([nodejs.org](https://nodejs.org), or `brew install node`). Everything else is handled by one script.
 
 ## 1 · One command
@@ -11,7 +11,7 @@ The only prerequisite is **Node.js ≥ 18** ([nodejs.org](https://nodejs.org), o
 | Windows | `scripts\setup.cmd` (double-click, or run it in cmd / PowerShell) |
 | Any OS | `node scripts/setup.mjs` |
 
-It **asks two questions** — *which OS?* and *Claude, Antigravity, or both?* — then:
+It asks which OS and which tools you plan to use, then:
 
 1. checks Node, npm and `uvx` (only the Google Sheets integration needs `uvx`);
 2. reinstalls `node_modules` if they were copied from another OS (a Windows-built `node_modules` does not work on a Mac, and vice-versa);
@@ -19,7 +19,7 @@ It **asks two questions** — *which OS?* and *Claude, Antigravity, or both?* �
 4. writes the MCP configuration **for this machine** (paths and `uvx` location are detected, nothing is hard-coded);
 5. starts the server once and counts its tools to prove it works.
 
-Non-interactive form (what the `etsy-setup` skill uses): `node scripts/setup.mjs --os mac|windows|linux --tool claude|antigravity|both --yes`.
+To set up Claude and Codex together on the current machine, run `node scripts/setup.mjs --tool claude,codex`. Add `--yes` for a non-interactive run.
 Check-only, changes nothing: `node scripts/setup.mjs --check`. Re-running is always safe.
 
 Or just tell the AI: *"setup karo"* — the **`etsy-setup`** skill asks the same two questions and does it for you.
@@ -39,6 +39,7 @@ All of these are gitignored — they never reach GitHub. Moving to a new compute
 | Tool | Config written | Notes |
 |---|---|---|
 | **Claude** | `.mcp.json` in the project folder | gitignored; contains this machine's paths, no secrets |
+| **ChatGPT Codex** | `.codex/config.toml` in the project folder | gitignored; Google Sheets is disabled by default in this config |
 | **Antigravity** | `~/.gemini/antigravity/mcp_config.json` (Windows: `%USERPROFILE%\.gemini\antigravity\mcp_config.json`) | Antigravity ignores project-local MCP config, so this global file is the one that matters. Setup **merges** into it (other tools' entries untouched, a `.bak` is saved). **Restart Antigravity after.** |
 
 Antigravity reads `AGENTS.md` / `GEMINI.md` / `.agent/rules` (they point it at `CLAUDE.md`, the single rulebook) and the skills in `.agent/skills/`.
@@ -73,22 +74,23 @@ Next say **"onboard my-shop"** — the system asks whether the shop is new or al
 | `ETSY_API_KEY is required` | Fill `etsy-mcp-server/.env` |
 | 401 on first Etsy call | Normal once — tokens auto-refresh. If it persists, reconnect that shop (section 4) |
 | Antigravity doesn't see the servers | Restart it; confirm `~/.gemini/antigravity/mcp_config.json` has `etsy` (setup `--check` tells you) |
-| Skills out of date in Antigravity | `node scripts/setup.mjs --sync-skills` (any OS) |
+| Shared skills out of sync | `node scripts/setup.mjs --sync-skills` (any OS) |
 
 ## 6 · Updating
 
-`git pull`, then `node scripts/setup.mjs` (rebuilds only what changed). Maintainers: after editing a skill, sync `.agent/skills` as above and commit both.
+`git pull`, then `node scripts/setup.mjs`. Maintainers edit shared skills in `.claude/skills/`, sync both mirrors as above, and commit the source and mirror changes together.
 
 ## Optional: image generation (logo, banner, listing images)
 
-The Etsy project contains [`ChatGpt/`](ChatGpt/README.md), the workspace for preparing Etsy product images from a folder supplied by the owner. Start with its README for the universal image preparation skill, its jewelry subtype playbook, `Final Images/` exports, and ChatGPT Desktop Chat project setup. The image-generation setup below uses the separate sibling folder.
+For product photo preparation, both agents use the [shared product image skill](.claude/skills/etsy-prepare-product-images/SKILL.md), including its jewelry guidance and `Final Images/` exports.
 
 Needs the sibling `Codex` folder (next to this project) with its own Codex CLI logged in to ChatGPT, and macOS/Linux (its `generate-image.sh` is bash; on Windows use WSL/Git Bash). Point to a different location with env `ETSY_CODEX_DIR`. Test without generating: `node scripts/gen-image.mjs --account <name> --kind logo --name t --prompt x --dry-run`. Skill: `etsy-image-studio`.
 
 ## Optional: token-optimisation system (macOS/Linux, needs `sh` + `python3`)
 Installed in `.agents/skills/` (symlinked into `.claude/skills/`) from https://github.com/amirjahfar1/Nextbrain-Token-Usage-Limit-Optimisation. Update: `sh .agents/skills/token-optimisation/scripts/update.sh`. Check: `sh ~/.claude/nextbrain-token-system/install.sh --check .`. Windows: not tested; skip or use WSL.
 
-## ChatGPT Codex (project-local)
-`node scripts/setup.mjs --tool codex` writes `.codex/config.toml` in the project (MCP servers; gitignored) and the skills live in `.agents/skills/`.
-Open the project folder in Codex (CLI: `cd <project> && codex`) and trust it. Nothing else is global. Re-sync skills after any skill edit on any OS:
-`node scripts/setup.mjs --sync-skills`. Codex's own default model in `~/.codex/config.toml` is yours; if it errors with "model not supported with a ChatGPT account", pick another with `-m`. Not tested on Windows.
+## Claude and Codex in one folder
+
+Open this Etsy folder in both apps and trust it in Codex. Claude reads `CLAUDE.md` directly. Codex starts with `AGENTS.md`, which points to the same rulebook. Both run the same Etsy MCP server and use the same connected accounts, product folders, records, and scripts.
+
+Claude discovers skills in `.claude/skills/`. Codex discovers the existing mirror in `.agents/skills/`. Edit the Claude source and run `node scripts/setup.mjs --sync-skills` to refresh the mirrors. Verify both app configs and skill mirrors with `node scripts/setup.mjs --tool claude,codex --check`.
