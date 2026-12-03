@@ -37,6 +37,7 @@ Not every gate applies to every flow. `C` = create/clone, `O` = optimize/rewrite
 
 | # | Gate | Flows | Authority |
 |---|---|---|---|
+| B0 | **Keyword research first**: full breakdown table, competitor title/description analysis, gaps and a keyword proposal with reasons are shown, and the owner says yes **before** any title/tags/description; the draft passes `keyword-breakdown.mjs check` | C O | `etsy-keyword-research` skill |
 | B1 | **Rank-first title**: top-40 pulled to a file, `node scripts/keyword-stats.mjs` run, pattern table shown (numbers from the script, never counted by eye), title built from it; title uses the full allowed length (target 135-140, max 140) filled with distinct evidenced keywords, never padding | C O S(title edits) | `rank-first-title-guide.md` |
 | B1b | **Tag slot model**: 13 tags by slot, exact head term as a tag, >=10 of 13 evidenced, <=3 labelled "own angle", no expired season, no tag the photo contradicts | C O S | `etsy-seo-standards.md` Tag slot model, `tag-templates.md` |
 | B1c | `J`: read the "Rings Keyword Research - eRank" sheet for the product's category and matched style; use `A+`/`A`/`B` keywords as evidence, skip `EXCLUDE`; quote its numbers | C O S | CLAUDE.md "Rings Keyword Research sheet is the jewelry keyword source"; `jewelry-keywords-sheet-guide.md` |

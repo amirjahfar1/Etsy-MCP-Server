@@ -4,6 +4,18 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.31] - 2026-12-03
+- Keyword dashboard: `scripts/keyword-dashboard.mjs` builds `data/keyword-library/dashboard.html` (all saved research, same layout), rebuilt on every library save.
+- Migration: none.
+
+## [2.8.30] - 2026-12-03
+- Keyword reports: research summary table, all keywords in tables, `keyword-library.mjs show`; skills stay project-local.
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
+## [2.8.29] - 2026-12-03
+- Keyword research skill rewritten: numbers breakdown (`scripts/keyword-breakdown.mjs`), competitor title/description analysis, gap report, keyword proposal the owner approves before any copy, placement check. New gate B0.
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
 ## [2.8.28] - 2026-12-03
 - Intake template: added a comment block with the steps for choosing or creating the shipping and processing profile (country list stays only in shipping-rule.md).
 - Migration: `node scripts/new-product.mjs --refresh-templates`.

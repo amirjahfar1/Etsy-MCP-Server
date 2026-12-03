@@ -1,158 +1,76 @@
 ---
 name: etsy-keyword-research
-description: "Mines the keywords and tags that are actually working for the top-ranking Etsy listings in a target niche, builds a frequency-ranked keyword cluster. Triggers: do keyword research for my shop | what tags should I be using | find better keywords for [niche/product] | help my listings rank."
+description: "Keyword research and competitor analysis with a numbers breakdown, owner-approved keyword choice, then title, description and tags. Triggers: keyword research | what tags should I use | find keywords for [product] | new listing title and tags | help my listings rank."
 ---
 
-## When to use (full trigger description, loaded with the skill)
+# Etsy keyword research (owner instruction 2026-12-03)
 
-Mines the keywords and tags that are actually working for the top-ranking Etsy listings in a target niche, builds a frequency-ranked keyword cluster, then diffs it against the user's own listings to produce a concrete per-listing tag-swap plan. Trigger this whenever the user says things like "do keyword research for my shop", "what tags should I be using", "find better keywords for [niche/product]", "help my listings rank", "optimize my Etsy SEO", or "why can't people find my listings" — and also when they ask vaguer questions about visibility, discoverability, or traffic on a specific niche or product. Prefer running this skill over answering keyword questions from general knowledge, because it grounds recommendations in live top-ranked results rather than guesswork. Ends by offering to apply swaps one listing at a time via update_listing, each with an explicit before/after confirmation.
+Used by **every** create, copy, rewrite and optimize flow, and on its own. Order is fixed: research, breakdown, proposal, **owner's yes**, writing, check. No title, tag or description is drafted before the yes.
 
-# Etsy Keyword Research
+Reading and pulling is Haiku sub-agent work (direct read-only pull on hosts without sub-agents, see `AGENTS.md`); choosing and writing stay on the main model. Numbers come from scripts, never counted by eye.
 
-Etsy ranking is driven heavily by how well a listing's **title and 13 tags**
-match what buyers actually type. This skill reverse-engineers what is already
-winning in a niche — the words and phrases that repeat across top-ranked
-listings — and turns that into a specific, listing-by-listing edit plan for the
-user's own shop. The goal is not to guess "good keywords" from general SEO
-intuition; it's to observe what the current top performers are doing and close
-the gap.
+## Presentation and scope (owner instruction 2026-12-03)
+- **Every keyword shown to the owner is in a table** (keyword, use, live Etsy listings, competition, favorites, opportunity; `-` where not measured). Never keywords as a comma list or prose.
+- **Every research report starts with the research summary table**: searches run and their terms, results read, different listings analysed, keywords extracted, removed and why, kept, how many have live counts and deep data. `keyword-library.mjs top --save` writes it; `keyword-library.mjs show "<type>"` prints a saved research.
+- **One dashboard page:** `data/keyword-library/dashboard.html` is rebuilt on every `--save` (or `node scripts/keyword-dashboard.mjs`). Show the same tables in chat **and** give the owner that file; never build a different page or layout per research.
+- Order of a report: summary, grouped keyword tables, competitor analysis, gaps, shortlist with reasons.
+- This skill and its agents work **only inside this project folder**: never copy them to a user-level skills or agents folder, and never read or write research outside the project.
 
-## Tags database — save what this run finds
+## 1. Know the product
+Read `product-details.txt` and look at the photos. Note product noun, material, finish, size, shape, features, who it suits. Only keywords that are true for this product can win.
 
-See `../_shared/tags-database-guide.md` for the full schema and workflow.
-Right after presenting the Keyword Cluster (report section 1 below),
-**automatically save these tags to the tags database — no need to ask.**
-File them under a category you pick based on the niche researched (reusing
-an existing category when the niche matches one already saved), incrementing
-counts for any tag already in the database rather than overwriting it.
+## 2. Seeds
+The owner's 2-3 `KEYWORDS`. If a competitor listing is given: `get_listing_details` it, and add its product phrase and strongest tags as candidates. No seeds given: propose 3 and ask.
 
-## The honest caveat you must state up front
+## 2b. Library check (always, before any pull)
+`node scripts/keyword-library.mjs check "<product type or keyword>"`
+- **EXISTS:** ask the owner: show the existing research, or research again? Do what they choose. Mention its age; over 30 days, recommend new.
+- **RELATED** (for example "metal hair clip" when "hair claw clip" exists): a different product type. Show the related file first, then research the new type; reuse only searches that fit.
+- **NEW:** research it.
+You decide whether an input is the same product type (same item, same material or build) or a new one, and say which.
 
-**Etsy exposes no public search-volume or analytics API.** There is no way to
-pull "how many people searched for X." What this skill measures is the
-**frequency of a keyword/phrase across the top-ranking listings** for a query —
-i.e. "what's clearly working for listings that already rank." That is a strong,
-practical proxy, but it is *not* verified search volume. Always say this plainly
-in the report so the user never mistakes a frequency count for a real
-search-volume number. Frame recommendations as "these phrases repeat across
-top performers, so they're worth testing," not "these get N searches/month."
+## 3. Pull
+`node scripts/keyword-bank.mjs check "<terms>"` first; pull only what it marks `pull`. For each seed: `search_listings` (`sort_on: "score"`, `limit: 40`, `currency: "USD"`, `include_description: false`), then `node scripts/term-file.mjs <raw> "<term>" data/research/<category>/<date>/<term>.json`.
 
-## Use the statistics script (2026-10-21)
+## 4. First breakdown, then candidate pulls
+`node scripts/keyword-breakdown.mjs table data/research/<category>/<date> --seed "<seed1>|<seed2>"`
+Pick every relevant keyword (usually 20-30 searches) marked "not searched" or found in competitor listings, pull each the same way, run `table` again. Then `node scripts/keyword-bank.mjs ingest <folder> --cluster <slug>`. Limits: 5 requests/second, 5,000/day.
 
-Tallying keywords/tags by eye is error-prone. Save each term's top-40 pull with `node scripts/term-file.mjs` and run
-`node scripts/keyword-stats.mjs data/research/<category-slug>/<date> --exclude "<noise regex>"` (procedure and flags:
-`../_shared/rank-first-title-guide.md`). Report numbers from its output only: tag tiers (core/standard/niche), slots, exact-head-tag %, like-for-like prices.
+## 4b. Research funnel (mandatory, shown first)
+`node scripts/keyword-breakdown.mjs funnel <folder> --reject "<words of other products>"`
+Show its table unchanged: searches run, results read, different listings analysed, keywords extracted, removed at each filter and why, candidates left, numbers per searched keyword, and where the full `all-keywords.csv` is. Search every relevant keyword it lists as not searched (normally 20-30 searches per product), run it again, then shortlist. Never present a proposal or sample without this funnel from real searches.
 
-## Workflow
+## 4c. Top 100 and library (mandatory)
+`node scripts/keyword-library.mjs top <research folder> --type "<product type>" --reject "<other products>"` lists keywords without a live count. For each: `search_listings` with `limit: 1`, write the total `count` into `<folder>/counts.json`. Then run again with `--save`. It writes `data/keyword-library/<type>.md` and `.csv` plus the product type index, grouped: specific to this product type, related style words, high competition (50,000+), general (gift, audience, occasion). Show the owner all four groups (up to 100 keywords) and link the file.
 
-### 1. Nail down the target query set
+## 5. Competitor analysis (how they write, never copy)
+Choose 5-8 listings from the pulled results that match the product, preferring higher favorites. `get_listing_details` each (full description). Report:
 
-Get the niche/product from the user. Expand it into a small set of the primary
-keyword plus 2-4 close variants and buyer-phrasing alternates (e.g. for
-"floral svg": also "flower svg", "floral clipart", "botanical svg bundle").
-Reasoning about variants matters — Etsy buyers phrase the same intent many ways,
-and a single query would give a narrow, biased sample.
+| Listing | Title: how it is built | Description: opening 2 lines | What they cover | What they miss |
+|---|---|---|---|---|
 
-### 2. Pull the top-ranking listings
+Then **Gaps we can use**: facts buyers need that competitors leave out and that are true for our product (size, fit, hair or wear type, finish, care, what is in the box, gift use). Never invent a feature.
 
-For each query, call `search_listings` sorted by relevance and take the top
-results (roughly the first 20-30 across the query set — enough for a stable
-frequency signal without burning rate limit). These are your "what's working"
-population.
+## 6. Show the owner (Roman Urdu if that is how they write)
+A. The **funnel** (4b), then the **breakdown table** from the script, unchanged. Columns: used as tag and in title (out of N different listings in the seed results), live Etsy listings for that search, median favorites of the top 10 (competition), favorites of the top 40 (interest), opportunity score.
+B. **Proposal**:
 
-Then pull full detail on each. Prefer **`get_listings_by_ids`** (batch) over
-looping `get_listing_details` one call at a time — the rate limit is 5 req/s and
-5,000/day, and batching keeps you well clear of it. Use `get_listing_details`
-for one-off pulls or when you only have a handful. Extract each listing's
-**title** and its **full tag set** (all 13 where present).
+| Keyword | Use in | Why (numbers + product fit) |
+|---|---|---|
 
-### 3. Build the frequency-ranked keyword cluster
+Roles: **Primary** (1: exact product, widely used by ranking listings; wins over a higher opportunity score) · **Title support** (3-5) · **Tag only** (rest) · **Description only** · **Rejected** (brand/franchise, wrong product, unprovable claim, too weak), each with its reason.
+C. The gaps from step 5.
+Say plainly: Etsy gives no search volume; favorites and usage are a proxy.
+**Then stop and wait for yes.** The owner may add, drop or move keywords; show the changed proposal again.
 
-Tokenize titles and tags into words and multi-word phrases (bigrams/trigrams
-matter — "cut file", "sublimation design", "digital download" are single
-concepts). Count how often each phrase appears across the top-performer set and
-rank by frequency. Group near-synonyms so the cluster reads as themes, not raw
-tokens. This ranked cluster is the core asset: it shows which phrases the market
-leaders lean on most.
+## 7. Write from the approved keywords only
+**Title (135-140 characters, never above):** primary complete in the first 40; then support keywords as readable phrases, strongest first: what it is, then style/material/finish, then use or recipient. It must read like a product name when said aloud, not a chain of "gift for her, gift for him". No word more than twice, `% : & +` once each, no brand names.
+**Tags (13, each 20 characters or less, lowercase):** every approved keyword that fits is a tag, including the title phrases; fill the rest by the slot model (`../_shared/etsy-seo-standards.md`), at most 3 without evidence. No near-duplicates (singular and plural count as one).
+**Description:** first 160 characters say what the product is with the primary keyword, in a natural sentence. Then short sections: what makes it useful (the gaps), size and fit, material and finish, what is included and care, gift or occasion. Support keywords appear once where they fit, no keyword lists. Then the DELIVERY TIME FRAME block.
+Run the Copy QA Gate and brand screen.
 
-### 4. Pull the user's own listings in the niche
+## 8. Check, then present
+Save `{title, tags, description, primary, chosen}` as JSON in a temporary folder, run `node scripts/keyword-breakdown.mjs check <file>`, fix until PASS. Present the normal one-table write confirmation plus the keyword placement table the script printed. After the write: tags database, listing record, `data/title-patterns.json`.
 
-Use `get_listings_by_shop` (or `find_all_active_listings_by_shop`) to fetch the
-user's listings, then `get_listings_by_ids` / `get_listing_details` for full
-titles and tags on the ones relevant to this niche. If it's ambiguous which of
-their listings belong to the niche, ask rather than guessing.
-
-### 5. Diff and design the swaps
-
-For each of the user's listings, compare its current tags/title against the
-cluster to find:
-- **Missing high-value keywords** — top-cluster phrases the listing doesn't use.
-- **Wasted/redundant tags** — tags that don't appear in the cluster at all, near-
-  duplicates of each other, or single words that a multi-word tag already covers
-  (Etsy rewards multi-word tags; a lone "svg" tag is low value).
-
-Respect the field and shop-style rules in `../_shared/etsy-seo-standards.md`
-when proposing new tags: **max 13 tags, each ≤ 20 characters, all
-lowercase**, no exact duplicates of each other or the title. Flag any
-suggested tag that would exceed 20 chars, use an uppercase character, or
-duplicate another tag so it can be fixed before presenting. Prioritize
-swapping the weakest existing tags for the highest-frequency
-missing phrases — don't propose blowing away a listing's whole tag set unless
-it's genuinely all off-target.
-
-## Report structure
-
-Produce the report in exactly these three sections:
-
-### 1. Keyword Cluster (ranked by frequency)
-
-A ranked table of the top phrases across winning listings, with their frequency
-count and the theme they belong to. Open this section with the caveat, e.g.:
-
-> Note: these counts reflect how often each phrase appears across the current
-> top-ranked listings for your query — a "what's working right now" proxy, not
-> verified Etsy search volume (Etsy has no public search-volume API).
-
-| Rank | Phrase | Appears in (of N) | Theme |
-|------|--------|-------------------|-------|
-| 1 | ... | ... | ... |
-
-Immediately after this table, save to the tags database automatically as described above — no need to ask.
-
-### 2. Per-Listing Tag-Swap Plan
-
-One row per relevant listing, showing the concrete old → new change:
-
-| Listing (title / id) | Current tags | Suggested tags | Key adds | Tags dropped & why |
-|----------------------|-------------|----------------|----------|--------------------|
-
-Keep every suggested set ≤ 13 tags, each ≤ 20 chars. Note any title tweaks
-separately if a high-value phrase belongs in the title too.
-
-### 3. Summary
-
-- How many of the user's listings were reviewed and how many need updates.
-- The 3-5 highest-impact phrases they're currently missing shop-wide.
-- A one-line "biggest quick win."
-
-## Applying changes — confirm every single one
-
-The only write tool here is **`update_listing`**, and it edits a live,
-real-money shop. **Never bulk-apply.** After presenting the plan, offer to apply
-the swaps **one listing at a time**. For each listing, before calling
-`update_listing`, show the exact before → after (old tag set → new tag set, and
-title if changed) and wait for an explicit "yes / haan / confirm" for *that
-listing*. Only then make the single call. Move to the next listing and repeat.
-If the user says "do them all," still walk through each one's confirmation — a
-single ambiguous "yes" is not sign-off for a batch.
-
-After all confirmed swaps are applied, offer to run **etsy-listing-qa-check**
-against the updated listing(s) as an independent confirmation that the live
-tags match the shop's field/style rules (length, lowercase, no duplicates).
-
-## Fallback
-
-If you're unsure of exact `update_listing` field names (e.g. how tags vs. title
-are passed), look them up live via the **etsy-docs** MCP:
-`get_endpoint("updateListing")` or `search_etsy_api`. Don't guess field shapes
-against a live shop.
+## Existing listings
+Same steps, plus `node scripts/tag-audit.mjs` for each current tag's own rank (`../etsy-audit-listing/parts/02-keyword-evidence-audit.md`). Never remove a tag the listing ranks for. Apply one listing at a time, old and new shown, each confirmed. Judge after 14-28 days.
