@@ -18,9 +18,12 @@ they paste.
 | Policies: shipping · returns · cancellations | short, consistent with the actual profiles/return policy ids; matches the DELIVERY TIME FRAME block wording | no — paste |
 | Policies: privacy | a **sample for the owner's own legal judgment** — never presented as legal advice (setup guide) | no — paste |
 | Vacation / auto-reply message | polite, states return date placeholder | no — paste |
-| Logo brief | 500×500 min, mood, colours, no brand marks | no — upload |
-| Banner / featured-photo brief | 760×468 crop, up to 5 shots with what each should show (workshop/process/product/packaging) | no — upload |
+| Logo prompt | full ChatGPT prompt from `../_shared/brand-prompt-guide.md`, filled from the DNA | no — upload |
+| Banner prompt | full layered prompt from the same guide; reference images mandatory | no — upload |
+| Featured-photo brief | 760×468 crop, up to 5 shots with what each should show (workshop/process/product/packaging) | no — upload |
 | Shop-name ideas (if requested) | 8, each `get_shop_by_name`-checked | n/a |
+
+**Logo and banner prompts are mandatory (new shop, and a running shop that has none):** follow `../_shared/brand-prompt-guide.md`, show both complete prompts, and ask for the logo plus 4-8 product reference images for the banner.
 
 **Save the kit** (local, no confirmation): one file per text asset in `data/shops/<account>/shop-kit/` (`shop-title.txt`, `announcement.txt`, `sale-message.txt`, `tagline.txt`, `about.md`, `faq.md`, `policies.md`, `vacation-message.md`, `logo-brief.md`, `banner-brief.md`) so every shop keeps its own copy; layout in `../_shared/image-generation-guide.md`. Then offer `etsy-image-studio` to generate the logo/banner/About images from those briefs (ChatGPT via Codex).
 

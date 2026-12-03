@@ -49,6 +49,8 @@ this file covers shop graphics and the mechanics. `node scripts/image-plan.mjs` 
 
 ## Prompt recipe per asset
 
+Logo and banner use the full prompts in `brand-prompt-guide.md` (banner: reference images mandatory, pass each with `--ref`).
+
 Build every prompt from `shop-dna.json` (niche, aesthetic styles, colours in `brand.visual_notes`, voice) and the matching
 `shop-kit/*-brief.md`. If the DNA is missing, offer `etsy-shop-onboarding` first (a nudge, not a gate).
 

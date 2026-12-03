@@ -4,6 +4,10 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.38] - 2026-12-04
+- Onboarding now delivers full logo and banner prompts from Shop DNA (layers, opacity, lifestyle vs plain references; banner references mandatory): `_shared/brand-prompt-guide.md`.
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
 ## [2.8.37] - 2026-12-04
 - Shop sync guide: correct employee access note (personal GitHub repos have no read-only collaborator role).
 - Migration: `node scripts/setup.mjs --sync-skills`.

@@ -149,6 +149,10 @@ Audit first (`.claude/skills/_shared/audit-framework.md`: performance, featured 
 
 → Read `.claude/skills/_shared/ops-rules.md` (section above, verbatim) before editing title/tags/price/primary image or claiming a change worked.
 
+## Standing rule — onboarding delivers logo and banner prompts built from Shop DNA (owner instruction 2026-12-04)
+
+Every shop onboarding gives the owner complete, copy-ready logo and banner prompts filled from `shop-dna.json`; a banner is always built from reference images. Templates and design rules: `.claude/skills/_shared/brand-prompt-guide.md`.
+
 ## Owner decisions of 2026-10-21 and what is still pending
 
 → Read `.claude/skills/_shared/ops-rules.md` (section above, verbatim) for pending owner decisions (price rule, experiments E1-E4, catalog fit).
