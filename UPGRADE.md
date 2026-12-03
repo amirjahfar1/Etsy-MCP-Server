@@ -18,6 +18,10 @@ steps 0-5 below (find folder -> bootstrap clone -> dry-run -> yes -> apply -> ve
 only replaces system files (skills, guides, scripts, server code, `CLAUDE.md`, docs), rebuilds the Etsy MCP server only if its code changed, and runs the doctor
 for exactly the tools that machine uses (Claude / Antigravity / Codex, detected from their configs). Nothing is pushed and nothing on Etsy is touched.
 
+## Already installed from this repo
+
+`node scripts/update-check.mjs` checks the repo and updates (the owner's "update my system"). `--auto` runs at most once per 24 hours. On a new PC, install with `git clone` so updates are a safe fast-forward.
+
 ## 0. Find the existing install
 
 Ask the user where the existing project folder is unless it is the current working directory (look for `etsy-mcp-server/` and `CLAUDE.md` in it).

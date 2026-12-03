@@ -31,6 +31,8 @@ Verdict per current tag (the model's judgment, using the table):
 - **Replace**: not ranking and the term is crowded with strong leaders, or tiny with no demand proxy, or irrelevant to what K1 saw.
 - **Rewrite**: the idea is right but the phrase is wrong (single word, off-pattern, over 20 characters, duplicates the title).
 
+**Ranking diagnosis (mandatory):** run the same script with `--listing` and follow `../_shared/audit-framework.md` section B2.
+
 ### K3. Find replacement keywords (only for tags marked Replace/Rewrite and for empty slots)
 Candidates come from evidence, never from imagination. Look in the bank first (`node scripts/keyword-bank.mjs related "<words>"`, `list --cluster <slug>`); only candidates the bank does not have, or has stale, get a `search_listings` pull (then ingest). Each candidate gets a row in the same table:
 1. Phrases the top 40 results of the listing's head term use repeatedly in titles/tags (`keyword-stats.mjs` lead 2/3-grams and tag tiers).

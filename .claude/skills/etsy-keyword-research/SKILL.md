@@ -10,6 +10,7 @@ Used by **every** create, copy, rewrite and optimize flow, and on its own. Order
 Reading and pulling is Haiku sub-agent work (direct read-only pull on hosts without sub-agents, see `AGENTS.md`); choosing and writing stay on the main model. Numbers come from scripts, never counted by eye.
 
 ## Presentation and scope (owner instruction 2026-12-03)
+- **Follow `../_shared/keyword-report-structure.md` exactly** (fixed section order, all top 100 rows in chat, one dashboard with filters and shortlist). Read it before writing any research answer.
 - **Every keyword shown to the owner is in a table** (keyword, use, live Etsy listings, competition, favorites, opportunity; `-` where not measured). Never keywords as a comma list or prose.
 - **Every research report starts with the research summary table**: searches run and their terms, results read, different listings analysed, keywords extracted, removed and why, kept, how many have live counts and deep data. `keyword-library.mjs top --save` writes it; `keyword-library.mjs show "<type>"` prints a saved research.
 - **One dashboard page:** `data/keyword-library/dashboard.html` is rebuilt on every `--save` (or `node scripts/keyword-dashboard.mjs`). Show the same tables in chat **and** give the owner that file; never build a different page or layout per research.

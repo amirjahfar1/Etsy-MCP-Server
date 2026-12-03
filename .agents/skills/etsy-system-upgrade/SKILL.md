@@ -9,6 +9,8 @@ Upgrades an EXISTING installation of this Etsy Management System from its GitHub
 
 # Etsy System Upgrade
 
+**Update command (owner instruction 2026-12-04):** "update my system" / "system update karo" -> `node scripts/update-check.mjs` (checks the repo in `system-version.json` and applies, no second yes), then Migration lines and `node scripts/setup.mjs --check`. Session start: `--auto` (once per 24 hours; see CLAUDE.md). The dry-run-and-ask steps below are for first-time or other-folder upgrades.
+
 The full, authoritative procedure is **`UPGRADE.md`** in the repo root (and at the repo link). Follow it; this skill is the short form so the
 procedure is triggered by plain requests.
 

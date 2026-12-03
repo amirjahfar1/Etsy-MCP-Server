@@ -24,17 +24,9 @@ This project manages a **real, live-money shop**, and `update_listing` changes a
 - If the user tweaks the draft, re-run the Copy QA Gate against the tweaked text, then re-show the updated diff and get confirmation again. Never treat an ambiguous "sounds good" about the analysis as approval to write.
 - A **partial confirmation** ("yes, but keep the price the same" / "apply the tags but not the title") is not a blanket yes — regenerate the diff with only the approved fields changed, show that narrower diff, and get confirmation again before writing.
 - **Re-fetch immediately before writing.** Time may have passed between showing the diff and the user's confirmation (they may have edited the listing elsewhere, or it may have auto-renewed). Call `get_listing_details` again right before the `update_listing` call. If any "OLD" value no longer matches what was shown in the confirmed diff, **stop, do not write** — re-present the diff against the current data instead. Writing against stale OLD values risks silently reverting a change the user made elsewhere.
-- **After writing, re-fetch and echo back the applied values** so the user sees the write actually landed as intended, not just that the call returned success. **Then sync the changed fields into that listing's record** per `../_shared/listings-record-guide.md` (`data/listings/<account>/<listing_id>.json`) — mandatory, no separate confirmation, just keep it current alongside the confirmed Etsy write. Then offer to run **etsy-listing-qa-check** against the updated listing as an independent confirmation that the live listing matches the rules the rewrite was drafted against.
+- **After writing, re-fetch and echo back the applied values** so the user sees the write actually landed as intended, not just that the call returned success. **Then sync the changed fields into that listing's record** per `../_shared/listings-record-guide.md` (`data/listings/<account>/<listing_id>/record.json`) — mandatory, no separate confirmation, just keep it current alongside the confirmed Etsy write. Then offer to run **etsy-listing-qa-check** against the updated listing as an independent confirmation that the live listing matches the rules the rewrite was drafted against.
 
 All the research steps below use read-only tools (`get_*`, `search_*`) and need no confirmation — only the final `update_listing` does.
-
-## Why benchmark against two references
-
-Optimizing in a vacuum produces generic listings. The winning move is to triangulate:
-- **The shop's own best-sellers** show what already converts *for this brand and audience* — proven title cadence, tag style, price band. Copy what already works internally.
-- **Top-ranking competitors** for the target keyword show what Etsy's search is currently rewarding in this niche — the keyword combinations and positioning buyers are clicking right now.
-
-Diffing the target against both, rather than against best-practice theory alone, is what makes the rewrite competitive instead of merely tidy.
 
 ## Mandatory gates (single checklist — do not restate rules here)
 
@@ -55,63 +47,15 @@ This optimizes for the signals it can actually observe — title, tags, price, a
 
 ## Report structure
 
-Always output in exactly this format:
-
 ```
 # Listing Optimization — "<title>" (id <listing_id>)
-
-## Core keyword(s)
-<the phrases this rewrite targets>
-
-## Benchmarks
-**External (top competitors for "<keyword(s)>"):** <patterns observed — title/description/tag construction>
-**Internal (this shop's own best-sellers):** <patterns observed>
-
-## Tag frequency analysis
-<count of common tags (majority of benchmark) vs unique/long-tail tags (1-2 listings only), from the full benchmark set>
-
+## Audit summary: score <N>/100, problem type, findings table
+## Keyword path: kept / replaced / new research, with numbers
 ## Diff
-### Tags (13)
-OLD: <current tags, note X/13 used>
-NEW: <full 13-tag list>
-_Why: ..._ (tie back to the frequency analysis above)
-
-### Title
-OLD: <current>
-NEW: <proposed — built around the NEW tags above>
-_Why: <benchmark-backed reason>_
-
-### Description
-OLD (summary): <what it does now>
-NEW:
-<full proposed description draft, in the shop's own voice, working in the NEW tags naturally>
-_Why: ..._
-
-### Price (landed = price + primary domestic shipping)
-OLD: <current landed price>
-NEW: <proposed landed price> — _Why: positioning vs winners/competitors_
-
-## Confidence
-<state whether the internal benchmark had enough qualifying winners (≥3 with
-≥5 sales each in the last 90 days); if not, say the rewrite leans on the
-external benchmark alone and is lower-confidence>
-
-## QA
-Passed — see ../_shared/etsy-seo-standards.md Copy QA Gate (no em dashes,
-grade 5-7 reading level, no AI-tell phrasing, not
-copied from the competitor benchmark).
-
-## Watch after applying
-- Track actual sales over the next few weeks — that's the real signal. Cumulative
-  views/favorites come from the weekly `etsy-sync-check --snapshot`; log this edit
-  in `data/metrics/<account>-changes.jsonl` and judge it with
-  `../_shared/measurement-guide.md` (14-day wait, 28-day read, control arm). The
-  API gives no CTR/conversion data.
-
+| Field | Old Value | New Value | Fixes finding |
+## Not fixed here (owner actions and why)
+## Watch after applying: baseline numbers, check date
 ## Confirmation required
-This is a draft only. Reply "yes / confirm" to apply these exact changes to the
-listing via update_listing, or name specific fields to accept/reject for a
-narrower confirmation. Nothing is written until you confirm.
 ```
 
 Do not call `update_listing` until the user confirms against this diff. Immediately before calling it, re-fetch the listing — if anything shown as OLD has changed since the diff was presented, stop and re-present instead of writing. After the call succeeds, re-fetch once more and report back the actual applied values.

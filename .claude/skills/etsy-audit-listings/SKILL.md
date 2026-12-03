@@ -15,6 +15,8 @@ Every tool accepts an optional `account` argument. If the user names a specific 
 
 Read `../_shared/etsy-seo-standards.md` if unsure of a field limit or blind spot — it's shared across all five audit/optimize/QA skills (including etsy-listing-qa-check) so the rules stay consistent.
 
+**Scoring:** shortlisted listings (Tier 3) use `../_shared/audit-framework.md` (performance, featured image, score out of 100, findings table, keyword keep-or-research). The catalog-wide Tier 1 pass also records views, favorites and sales per listing and flags a weak featured image only where it was opened.
+
 ## Batch flow (selected listings, whole catalog, audit + optimize)
 
 → `parts/01-batch-audit-and-optimize-flow.md`: read this part when the owner names several listings, asks for the whole catalog, or asks to audit **and** optimize. Modes: A selected listings, B whole-catalog audit in three tiers (structure for all, shortlist, keyword evidence audit on the shortlist), C audit + optimize in cohorts with a control arm. Keyword research is saved and reused through the keyword bank (`../_shared/keyword-bank-guide.md`). The structural checks below stay the Tier 1 pass.

@@ -2,6 +2,12 @@
 
 This project is a local MCP-based system for managing Etsy shop(s) through Claude. The architecture supports multiple connected Etsy accounts; only one is connected today, but adding another is just running the OAuth helper again with a new name — no code changes needed.
 
+## Standing rule — system updates from GitHub (owner instruction 2026-12-04)
+
+- **Start of every session:** run `node scripts/update-check.mjs --auto` once. The script limits itself to one check per 24 hours. Say nothing if it skipped or is up to date; if it updated, report old -> new version and the "Migration" lines, and ask for a restart of the AI tool.
+- **"Update my system" / "system update karo":** run `node scripts/update-check.mjs` (this command is the owner's approval, no second yes), then follow the "Migration" lines, run `node scripts/setup.mjs --check` and report.
+- If it stops (local edits, local commits, offline), report that; never force, reset or discard anything. Pushing to GitHub happens only when the owner asks.
+
 ## Routing — read this first
 
 Task → skill → guide → tool-gotcha file → script: `.claude/skills/_shared/routing-map.md`. File list: `.claude/token-optimisation/ROUTES.md`. Open only the row you need; sharded files open via their parent index.
@@ -126,6 +132,12 @@ A listing title is never written from the supplier text or from memory. Pull the
 ## Standing rule — keyword breakdown and owner approval before any listing copy (explicit user instruction, 2026-12-03)
 
 Every create, copy, rewrite and optimize follows the `etsy-keyword-research` skill: pull, show the full keyword breakdown with numbers, analyse how competitors write titles and descriptions, report gaps, propose keywords with where each goes and why, **wait for yes**, then write (title stays 135-140 characters and must read naturally) and run `node scripts/keyword-breakdown.mjs check`.
+
+Report layout is fixed: `.claude/skills/_shared/keyword-report-structure.md` (all top 100 keywords in chat tables, one dashboard file with filters and shortlist).
+
+## Standing rule — optimize only from audit findings (owner instruction 2026-12-03)
+
+Audit first (`.claude/skills/_shared/audit-framework.md`: performance, featured image comparison, score out of 100, findings table), then optimize like a new listing; keep working tags, research again only by that file's section E.
 
 ## Standing rule — a listing change is judged by measurement, not by belief
 

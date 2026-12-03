@@ -4,6 +4,24 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.35] - 2026-12-04
+- "Update my system" command and once-per-24-hours update check: `scripts/update-check.mjs` (repo read from `system-version.json`).
+- Migration: none (run `node scripts/setup.mjs --sync-skills` if skill copies differ).
+
+## [2.8.34] - 2026-12-03
+- Audit: `tag-audit.mjs --listing` explains for each current tag why it ranks or not and suggests improve, optimize or replace (audit-framework B2).
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
+## [2.8.33] - 2026-12-03
+- New `_shared/audit-framework.md`: performance review, featured image comparison, 100-point score, findings table, keep-or-research keyword rule.
+- Audit and optimize skills now audit first and tie every change to a finding. Keyword report layout locked; dashboard rows grouped and compact.
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
+## [2.8.32] - 2026-12-03
+- Keyword dashboard: include/exclude words, min/max ranges, group and competition filters, per-keyword shortlist, separate shortlist table, one-click copy.
+- Fixed keyword report layout in `_shared/keyword-report-structure.md` (all top 100 rows in chat).
+- Migration: `node scripts/setup.mjs --sync-skills`, then `node scripts/keyword-dashboard.mjs`.
+
 ## [2.8.31] - 2026-12-03
 - Keyword dashboard: `scripts/keyword-dashboard.mjs` builds `data/keyword-library/dashboard.html` (all saved research, same layout), rebuilt on every library save.
 - Migration: none.

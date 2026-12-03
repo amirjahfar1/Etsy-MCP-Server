@@ -40,6 +40,8 @@ The user can name extra listings alongside the target to use as a comparison whi
 - **Don't go looking for reference listings on your own.** Proactively researching the shop's best-sellers is `etsy-optimize-listing`'s job — this skill only uses reference listings the user explicitly names. The keyword evidence audit below is different: it reads the **top 40 search results for each of this listing's tags and candidate keywords** (not whole competitor listings) and that is always in scope.
 - If reference listings were named, after presenting the "Reference listings used" report section, automatically save these reference listings' tags to the tags database — no need to ask — see `../_shared/tags-database-guide.md` for the schema and save workflow.
 
+**Method (mandatory, owner instruction 2026-12-03): read `../_shared/audit-framework.md` first.** It sets the order, performance numbers, featured image comparison, the 100-point score, the findings table and the keyword keep-or-research rule.
+
 ## Step 0 — is it even sellable?
 
 Before critiquing any SEO or copy, check `state` and `quantity` on the listing. If it isn't `active` or has `quantity` of 0, say so immediately and prominently — no amount of title/tag polish matters if the listing can't actually be bought right now. Fix this first, then continue the rest of the audit for when it's back on sale.
@@ -52,13 +54,13 @@ Before critiquing any SEO or copy, check `state` and `quantity` on the listing. 
 
 → `parts/02-keyword-evidence-audit.md` (K1-K6): read this part now. Order: K1 read the images and know the product, K2 per-tag report card (`node scripts/tag-audit.mjs`), K3 replacement keywords (incl. any keyword the owner named), K4 title + 13 tags + description built together, K5 table-confirmed write and bookkeeping, K6 honest limits. The Tags and Title scores above are then set from the K2 numbers, not from the look of the tags.
 
-## Scoring — fixed point budget, not vibes
+## Scoring
 
-Score out of 10 using this exact budget so repeat audits are comparable: **Title 2, Tags 2, Description 2, Price 1, Images 1, Attributes 1, Review signal 1.** Deduct within each category based on how many concrete issues you found there (e.g. Tags: 2/2 if all 13 slots filled with distinct long-tail phrases, 1/2 if partially filled or duplicated, 0/2 if fewer than half the slots are used). State the per-category point loss so the score is traceable, not just asserted.
+Out of 100, exactly as `../_shared/audit-framework.md` section C. State points lost per area.
 
 ## Blind spots to state
 
-No analytics/traffic data exists in the API (no views, no favorites trend, no funnel), and no Ads data — so "why isn't it selling" is answered from structure and signal, not from observed visitor behavior. And photo quality can't be assessed programmatically. If reference listings were named, their prices may reflect an active sale the API can't distinguish from list price — say so as a caveat, not a certainty. Say all of this plainly.
+The API gives lifetime views and favorites and the shop's sales, but no impressions, clicks, search terms or Ads data (only the owner's Etsy Stats has them). Image judgments are visual opinion. Competitor prices may be sale prices.
 
 ## Report structure
 
@@ -75,29 +77,17 @@ Always output in exactly this format:
 or "None — suggestions below are grounded in the shop's own standards file
 only" if none were given>
 
-## Title — <pts>/2
-<critique>
-**Suggestion:** <exact, actionable rewrite direction>
+## Performance — <pts>/10
+<framework A table, Stats data if given, problem type: not found / found but not liked / liked but not bought / too early>
 
-## Tags — <pts>/2
-<critique — call out X/13 slots used, flag any tag over 20 characters or uppercase>
-**Suggestion:** <exact tags to add/fix/rename>
-
-## Description — <pts>/2
-<critique>
-**Suggestion:** <exact rewrite direction>
-
-## Pricing — <pts>/1
-<critique, using landed price = price + shipping>
-**Suggestion:** <direction and rough amount>
-
-## Images (count & order only) — <pts>/1
-<critique — flag that photo quality is a human-judgment gap; note video presence/absence>
-**Suggestion:** <count/order fix only>
-
-## Attributes — <pts>/1
-<critique — completeness, incl. materials/who_made/when_made>
-**Suggestion:** <which fields to fill>
+## Title — <pts>/15
+## Tags — <pts>/25
+## Description — <pts>/15
+## Featured image, gallery, video — <pts>/20
+<competitor image comparison table and verdict>
+## Price — <pts>/5
+## Attributes, category, variations — <pts>/5
+(each section: critique and an exact suggestion)
 
 ## Product read from the images (K1)
 <what the product really is, buyer, occasion; any claim the photo contradicts>
@@ -115,12 +105,17 @@ only" if none were given>
 <flag if missing variants/personalization competitors have, or category looks mismatched>
 **Suggestion:** <what to add or correct>
 
-## Review signal — <pts>/1
-<rating, count, themes>
-**Suggestion:** <concrete fix for any recurring complaint theme>
+## Review signal — <pts>/5
+<rating, count, themes, suggestion>
 
-## Overall score: <N>/10
-<one-paragraph verdict, referencing the per-category points above>
+## Overall score: <N>/100
+<verdict>
+
+## Findings
+<framework D table, F1..>
+
+## Keyword path
+<keep and replace, or new full research, and why>
 
 ## Top 5 optimization suggestions
 1. <most impactful, specific and actionable — grounded in a reference listing if one was given>
@@ -130,5 +125,5 @@ only" if none were given>
 ## Next step
 
 This skill diagnoses and proposes. It calls `update_listing` only after the owner approves the K5 table (standing confirm-before-write rule), never on its own. For the wider competitive pass point the user to:
-- **etsy-optimize-listing** — to actually draft the rewritten title, full 13-tag set, description, and price recommendation for this listing as a confirm-before-write diff; that skill runs the full competitive-research pass (10-15 competitors + the shop's own sales winners) that this one intentionally skips.
+- **etsy-optimize-listing** — to fix what the findings table shows: it starts from this audit, settles keywords, and presents a confirm-before-write diff.
 - **etsy-listing-qa-check** — for a fast, purely mechanical rules-compliance recheck of this same listing after any fix is applied (or standalone, if the user just wants a rules pass/fail rather than the fuller strategic critique this skill gives).
