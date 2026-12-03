@@ -13,7 +13,7 @@ Never: tokens, API keys, `accounts.json`, `.env`. Not synced: listing media, res
 1. Owner, once: create an empty **private** GitHub repo (for example `etsy-shop-data`). The script refuses a public repo and the system repo.
 2. Owner's PC: `node scripts/shop-sync.mjs setup https://github.com/<owner>/etsy-shop-data.git`, then `sync --dry-run`, then `sync`.
 3. Other PC: connect the shop first (SETUP.md), then the same `setup` and `sync`. Git on that PC must be signed in to a GitHub user with access.
-4. Employee who should only receive: invite them with **Read** access and use `setup <url> --pull-only`.
+4. Employee who should only receive: add them as a collaborator and use `setup <url> --pull-only`. On a personal-account repo a collaborator always gets write access (read-only roles need an organization repo), so `--pull-only` only stops this script from uploading.
 5. No GitHub access wanted: `setup --dir <folder>` and share that folder.
 
 **Limit:** anyone with access to the repo or folder can read every shop in it, even though the script only installs the shops connected on their PC. For an employee who must not see other shops, give them a separate folder or repo made by syncing one shop: `sync --shop <shop_id>`.

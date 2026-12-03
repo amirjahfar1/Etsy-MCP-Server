@@ -4,6 +4,10 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.37] - 2026-12-04
+- Shop sync guide: correct employee access note (personal GitHub repos have no read-only collaborator role).
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
 ## [2.8.36] - 2026-12-04
 - Shop sync: `scripts/shop-sync.mjs` carries each shop's DNA, shop kit, listing records, sources and metrics between PCs through a private repo or folder, matched by the real Etsy shop_id.
 - Migration: `node scripts/setup.mjs --sync-skills`; then once per PC `node scripts/shop-sync.mjs setup <your private repo>` and `node scripts/shop-sync.mjs sync` (guide `_shared/shop-sync-guide.md`).
