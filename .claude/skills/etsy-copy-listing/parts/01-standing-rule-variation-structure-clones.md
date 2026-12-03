@@ -40,9 +40,7 @@ What is **never** cloned verbatim:
 - **Price** — the source listing's price is shown as a reference point
   only; the user is always asked what price to set, every run, even though
   everything else is being cloned (see Step 3).
-- **Shipping/processing time** — always standardized to this shop's 3-5 day
-  default and confirmed with the user, regardless of whatever
-  processing/shipping window the source listing actually uses (see Step
+- **Shipping/processing** — always per `../../_shared/shipping-rule.md` and confirmed with the user, whatever the source listing uses (see Step
   3).
 - **Category (`taxonomy_id`)** — the source listing's existing category is
   always shown to the user, never silently reused. Ask explicitly: keep

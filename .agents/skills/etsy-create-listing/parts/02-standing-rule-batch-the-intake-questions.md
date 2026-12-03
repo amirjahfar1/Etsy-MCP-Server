@@ -90,31 +90,7 @@ assume either way.** If the supplier's page doesn't say and it isn't
 obvious, flag this as an open question for the user before promising a
 personalization box the shop can't actually service unattended.
 
-Once the sheet is read, **before building any price or shipping payload, ask
-the user two required questions in one batch — never assume a markup:**
-
-1. **Base price markup** — how much to add on top of Merchize's Tier 1 base
-   cost per variant? Get an exact flat amount or percentage from the user;
-   compute `price = base_cost + markup` (flat) or `base_cost * (1 + pct)`
-   (percentage) per SKU/variant accordingly. State which formula was used
-   in the confirmation payload.
-2. **Shipping markup** — should that same markup also apply to the shipping
-   cost, or should shipping be passed straight through unchanged?
-   - **Yes** → apply the same markup rule to `primary_cost`/`secondary_cost`
-     when building the shipping profile.
-   - **No** → use Merchize's shipping cost and extra-item cost exactly as
-     given (zero added margin) for `primary_cost`/`secondary_cost`.
-
-**Standing rule — Everywhere Else / ROW shipping is always $10-15**, regardless
-of what any individual product's markup answer above says. When building the
-catch-all "everywhere else" destination (no `destination_country_iso`/
-`destination_region` set — see Step 3's shipping-profile-destination
-guidance): if the SKU sheet's own ROW/rest-of-world column gives a shipping
-fee, use it as long as it falls in (or reasonably close to) the $10-15 band;
-if the sheet gives no ROW figure at all, pick a value at random within
-$10-15 rather than asking the user or defaulting to a fixed number every
-time. Named-region destinations (US, CA, GB, EU) are unaffected — this only
-governs the final "everywhere else" catch-all bucket.
+Once the sheet is read, **before building any price payload, ask for the base price markup** (exact flat amount or percentage; never assume one), compute `price = base_cost + markup` or `base_cost * (1 + pct)` per SKU and state the formula in the confirmation payload. **Shipping is never taken from the sheet or marked up: it follows `../../_shared/shipping-rule.md`.**
 
 **AliExpress — sourcing rules (parallel to the Merchize section above, but this supplier has no formal SKU/pricing sheet)**
 
@@ -132,8 +108,7 @@ to inform Step 2's research/copy — the same way any other research source
 feeds the copywriter, nothing more.
 
 Per-field split of responsibility for AliExpress-sourced listings. The
-`Add Product/AliExpress/_template/product-details.txt` handoff file (see its
-own `RESEARCH`/`IMAGES / VIDEO`/`PRICING` sections) is the standard intake
+`product-details.txt` form (groups LISTING, PRICE AND OPTIONS, PRODUCT FACTS, RESEARCH, RISK, NOTES) is the standard intake
 format for this — read the whole folder's text files, not just the fixed
 template fields, since the owner may add extra detail outside the template.
 
@@ -192,43 +167,7 @@ template fields, since the owner may add extra detail outside the template.
   create-time `quantity` field, which is always capped at 999 regardless
   (see the root `CLAUDE.md`'s `quantity` gotcha) — this field is the real
   per-offering stock set afterward via `update_listing_inventory`.
-- **Shipping cost — hard-coded flat rule, no markup question needed, and reuse one standing profile.**
-  Every AliExpress-sourced listing uses these exact flat shipping rates
-  regardless of what AliExpress itself charges or what markup would
-  otherwise apply (updated 2026-07-22 per explicit user instruction,
-  superseding an earlier USA/UK 4.99, Canada 5.99, Europe 6.99 table):
-  **USA free, UK free, Europe 4.99 USD, Rest of World (catch-all, including
-  Canada — folded in since the user's latest instruction only named 4
-  tiers) 9.99 USD.** Before creating a new shipping profile, call
-  `get_shop_shipping_profiles` and check for one already titled
-  "AliExpress Shipping" on the target account — **reuse its
-  `shipping_profile_id` rather than creating a duplicate profile every
-  time.** Only create it once per account (confirmed write, same as any
-  shipping profile creation) the first time this skill handles an
-  AliExpress-sourced listing on that account; every AliExpress listing
-  after that just reuses the same `shipping_profile_id`. Build it with
-  `primary_cost` values of 0/0/499/999 (cents) for the US/GB/EU-region/
-  catch-all destinations respectively — skip the Merchize-style
-  base-cost+markup shipping calculation entirely for AliExpress products.
-  Default `secondary_cost` to match `primary_cost` on each destination
-  unless the user says otherwise. **This flat rate table is a standing
-  default, not a one-time answer** — keep using it for every future
-  AliExpress-sourced listing without asking again; only change it if the
-  user explicitly says to change the shipping for a listing (their own
-  stated condition for when this default should be revisited).
-- **Processing time — reuse the shop's existing 3-5 day profile, don't
-  create a new one.** Call `get_processing_profiles` and use whichever
-  existing profile is already set to `processing_min: 3` / `processing_max: 5`
-  for every AliExpress-sourced listing. Only fall back to
-  `create_processing_profile` (its own confirmed write) if no such profile
-  exists yet on this account.
-- **Delivery/shipping time — the user provides it directly.** Do not try to
-  read an estimated delivery date off the AliExpress page (it's
-  geo-localized and unreliable without an order-date reference — confirmed
-  in practice). Ask the user for the expected delivery-day range and use
-  that as the shipping profile destination's `min_delivery_days`/
-  `max_delivery_days`. Show the figures in the shipping-profile confirmation
-  payload and get explicit confirmation before creating it.
+- **Shipping, processing and delivery days:** follow `../../_shared/shipping-rule.md` (country list, 3-4 day processing, 8-12 day delivery, reuse a matching profile, else create one). Do not ask the owner for them or read them off the supplier page.
 - **Customization — always ask explicitly, never infer.** Confirm directly
   with the user whether this AliExpress product is a **customizable/
   personalized item** (buyer submits a name, photo, text, or size at
@@ -326,8 +265,8 @@ reusing them, since markup strategy can change between runs.
 
 - `shipping_profile_id` — **required when `type` is `physical`**. Call
   `get_shop_shipping_profiles` and present a short pick-list of the shop's
-  existing profiles (name, cost, processing time) — don't ask the user to
-  know a raw ID. Only if none fit, offer to create one via
+  existing profiles and pick the one matching `../../_shared/shipping-rule.md` — don't ask the user to
+  know a raw ID. If none matches, create one via
   `create_shop_shipping_profile` (needs `title`, `origin_country_iso`,
   `primary_cost`, `secondary_cost`, min/max processing days) — that is its
   own separately-confirmed write, with its own payload shown and its own
@@ -336,8 +275,8 @@ reusing them, since markup strategy can change between runs.
   (confirmed live: omitting it fails `create_draft_listing` with `"A
   readiness_state_id is required for physical listings."`). Call
   `get_processing_profiles` alongside the shipping-profile lookup above and
-  present its existing profiles (processing days) the same way; only offer
-  `create_processing_profile` if none fit, as its own separately-confirmed
+  use the 3-4 day one (`shipping-rule.md`); only call
+  `create_processing_profile` if none exists, as its own separately-confirmed
   write.
 - `materials` — **not optional in practice: get at least 1 real material for
   every physical listing**, even a one-word answer ("cotton", "ceramic").

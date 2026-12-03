@@ -130,9 +130,7 @@ the number:
 - **Internal benchmark window:** trailing **90 days**, listings with **≥5 sales**
   count as winners, need **≥3 qualifying winners** to run the benchmark at all; if
   fewer than 3 at 90 days, widen once to **180 days** before skipping it entirely.
-- **Shipping/processing default (this shop's standing rule, not an Etsy default):**
-  **3-5 days**, used by `etsy-copy-listing` for every clone regardless of the
-  source's own processing time.
+- **Shipping/processing default:** see `shipping-rule.md`.
 - **Tags database staleness:** saved tags older than **~90 days** should be offered
   as "refresh recommended" rather than a neutral reuse-or-research choice — see
   `../_shared/tags-database-guide.md`.

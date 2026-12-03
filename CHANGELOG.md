@@ -4,6 +4,38 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.28] - 2026-12-03
+- Intake template: added a comment block with the steps for choosing or creating the shipping and processing profile (country list stays only in shipping-rule.md).
+- Migration: `node scripts/new-product.mjs --refresh-templates`.
+
+## [2.8.27] - 2026-12-03
+- Shipping country list APPROVED by the owner (US, UK, Japan free; the rest 5).
+- Intake form: added product context (category, description notes, spec paste, included/care), research (reference links, words to avoid) and a media group (ready/generate, variant photos, AI images, real item photo); checker updated.
+- Migration: `node scripts/new-product.mjs --refresh-templates`.
+
+## [2.8.26] - 2026-12-03
+- Intake form shortened: account, source link (AliExpress ID read from it), product name, material, size, selling price, variations, personalization, 2-3 keywords, notes. Cost, buyer, selling points and risk questions removed.
+- New `scripts/shipping-profile.mjs`: finds the account profile that matches the shipping rule and remembers it (`data/shipping-profiles.json`), so it is created once. Needs the rule update (Japan free, once-per-account step) in `.claude/`.
+- Migration: `node scripts/new-product.mjs --refresh-templates`, then `node scripts/setup.mjs --sync-skills`.
+
+## [2.8.25] - 2026-12-03
+- **One shipping rule** for every new physical listing: `.claude/skills/_shared/shipping-rule.md` (the only free / $5 country list; 3-4 day processing, 8-12 day delivery; reuse a matching profile, else create, never edit an existing one). Replaces the jewelry, AliExpress flat-table, Merchize markup and secondary_cost rules; skills, listing gates and CLAUDE.md point to it. The country list is marked PROPOSED until the owner approves it.
+- Migration: run `node scripts/setup.mjs --sync-skills`. No live profile or listing is changed.
+
+## [2.8.24] - 2026-12-03
+- **Product intake form v3**: one short universal `product-details.txt` (LISTING, PRICE AND OPTIONS, PRODUCT FACTS, RESEARCH, RISK, NOTES); 7 required fields plus images. `check-product-details.mjs` and `new-product.mjs` updated; filled v2 files are still checked. Shipping is no longer asked on the form.
+- Migration: run `node scripts/new-product.mjs --refresh-templates` once (old templates are backed up).
+
+## [2.8.23] - 2026-11-26
+- **Keyword bank**: every keyword research is saved in `data/keyword-bank.json` with clusters and intents (`scripts/keyword-bank.mjs`: check, ingest, stage, related, list); the model decides reuse vs new pull by a documented rule (reuse <=14 days, market data 15-30 days, pull if missing/stale/no favorites/current tag needs fresh rank, seasonal override). New guide `_shared/keyword-bank-guide.md`, standing rule in CLAUDE.md and `listing-rules.md`.
+- `etsy-audit-listings` gained the batch flow (`parts/01-batch-audit-and-optimize-flow.md`): selected listings, whole-catalog audit in three tiers, audit + optimize in cohorts with a control arm. `etsy-audit-listing` reads and writes the bank. `tag-audit.mjs` now shares `termMetrics()` from `_lib.mjs`.
+- Migration: none. Run `node scripts/setup.mjs --sync-skills`. The bank file is created on first ingest.
+
+## [2.8.22] - 2026-11-26
+- `etsy-audit-listing` now runs a keyword evidence audit on every audit: reads the images, checks each current tag against live Etsy top-40 results (own rank, live listings per keyword, leader strength, demand proxy), researches replacement and owner-named keywords, and proposes an optimized title, 13 tags and description (table-confirmed write, record/tags-bank/metrics bookkeeping). New part `parts/02-keyword-evidence-audit.md`.
+- New helper `scripts/tag-audit.mjs` (Node only, no API calls): per-tag table with own rank, Etsy listing count, top-10 strength, freshness, favorites demand proxy, relative opportunity score.
+- Migration: none. Run `node scripts/setup.mjs --sync-skills` to refresh the Codex/Antigravity skill copies.
+
 ## [2.8.21] - 2026-11-25
 - Made same-turn skill sync and verification mandatory for Claude, Codex, and Antigravity in `CLAUDE.md` and `AGENTS.md`.
 - Migration: none. Use the existing sync and check commands after each project skill change.

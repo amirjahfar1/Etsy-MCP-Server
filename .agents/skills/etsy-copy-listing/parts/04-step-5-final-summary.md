@@ -8,7 +8,7 @@ Report, in the same shape as `etsy-create-listing`'s final summary:
   images — confirmed with the user along the way) vs. what was freshly
   researched and QA-passed (title, tags, description) vs. what the user
   explicitly decided rather than the source (category/`taxonomy_id`, price,
-  shipping/processing — always 3-5 days, and whether the listing is
+  shipping/processing — per the shipping rule, and whether the listing is
   personalized at all).
 - State plainly which category was used (same as the source, or a
   different one the user picked) and whether personalization was included

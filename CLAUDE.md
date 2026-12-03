@@ -47,6 +47,10 @@ Whenever a `create_*`/`update_*` call to the Etsy API fails with an error this p
 
 The goal: this system gets more reliable with use — the same live-API error should never happen twice.
 
+## Standing rule — every keyword research is saved in the keyword bank (clusters), and fresh research is reused (explicit user instruction, 2026-11-26)
+
+Save every Etsy keyword research with `node scripts/keyword-bank.mjs ingest` (cluster + intent) into `data/keyword-bank.json`; before any new pull run `keyword-bank.mjs check` and decide: reuse fresh research (<=14 days; 15-30 days for market data/candidates) or pull new (missing, stale, no favorites data, a current tag needing a fresh own rank, seasonal window, owner request), and report "reused X, pulled Y". Full rule: `.claude/skills/_shared/keyword-bank-guide.md`.
+
 ## Standing rule — the listings-record JSON is mandatory on every draft/publish/update
 
 Every draft/publish/update writes or syncs `data/listings/<account>/<listing_id>/record.json` in the same turn (no confirmation needed): every live field, variants, images, personalization; create a missing record from live state. Full rule (verbatim): `.claude/skills/_shared/listing-rules.md`.
@@ -63,9 +67,13 @@ Before writing any claim about how the product looks or is built, open the featu
 
 Every description (create or any later description edit) ends with the fixed DELIVERY TIME FRAME block, day ranges computed from that listing's real processing + shipping profiles (US line, slowest international line), and its no-returns line must match the listing's `return_policy_id`. Full rule (verbatim): `.claude/skills/_shared/listing-rules.md`.
 
-## Standing rule — jewelry listings use one shared AliExpress shipping profile, and always disclose a production partner
+## Standing rule — one shipping rule for every listing (explicit user instruction, 2026-12-03)
 
-→ Read `.claude/skills/_shared/jewelry-rules.md` (section above, verbatim) for ANY jewelry listing: shared shipping profile (free US, $5 elsewhere, 3-5 + 10-15 days), who_made=someone_else + production partner, generic profile naming.
+Every new physical listing takes its shipping and processing profile from `.claude/skills/_shared/shipping-rule.md` (the only place the free / $5 country list lives; 3-4 day processing, 8-12 day delivery): reuse a matching profile, else create one (table-confirmed). Applies to create and copy flows, not `etsy-clone-exact`.
+
+## Standing rule — jewelry listings share one shipping profile and always disclose a production partner
+
+→ Read `.claude/skills/_shared/jewelry-rules.md` (section above, verbatim) for ANY jewelry listing: shipping per `shipping-rule.md`, who_made=someone_else + production partner, generic profile naming.
 
 ## Standing rule — every jewelry draft/publish syncs its status to the "Ready Products" Google Sheet
 
@@ -157,7 +165,7 @@ A listing title is never written from the supplier text or from memory. Pull the
 
 ## Standing rule — one intake template for every product, checked before a listing is created (2026-10-21)
 
-The product intake file is `product-details.txt` in the **v2 "KEY: value" format**, one template for AliExpress, jewelry and custom products (canonical copy in the repo: `templates/product-details/product-details.txt`, so GitHub upgrades deliver improvements; `Add Product/` itself is local-only). It asks for everything a best-possible listing needs: account, product type, **source**, target buyer and occasions, unique selling points, keywords to use/avoid, reference listings, the **brand/AI/watermark risk answers**, material and finish, **dimensions**, spec-sheet text, variations, **cost and selling price** (price stays the owner's decision), shipping/processing/return (defaults: standard profile, 3-5 days, no returns, which matches the footer), personalization details, media notes, and apparel/digital extras. Create a folder with `node scripts/new-product.mjs <aliexpress|jewelry|custom> "<name>" [--category Rings]`, refresh the local `_template` copies with `node scripts/new-product.mjs --refresh-templates`, and run **`node scripts/check-product-details.mjs "<folder>"` before every listing**: it reports missing REQUIRED fields, conflicts (returns vs the no-returns DELIVERY footer, `925` claims the spec does not confirm, AI-looking filenames vs the AI answer, deactivated/unknown account, digital on `abbas_etsy`, too few images) and the margin at list price and at 30% off. The shipping lines of the old template (US/UK free, Europe $4.99, rest of world $9.99; "30 days return") were stale and are gone: shipping follows the profile rules above and returns follow the footer.
+The product intake file is `product-details.txt` in **"KEY: value" format (v3)**, one universal form for every product (canonical copy: `templates/product-details/product-details.txt`; `Add Product/` is local-only). It asks, in groups: account and **source link** (supplier ID read from it); product (name, category, material, size, description notes, spec paste, included/care); selling price (no cost price), variations, personalization; research (2-3 keywords, optional reference links, words to avoid; target buyer and selling points come from competitor analysis); media (ready or generate, variant photos, AI images, real item photo); notes. No risk questions on the form (the brand screen gate still runs). Shipping is not asked: `shipping-rule.md` decides it, and `node scripts/shipping-profile.mjs` finds or remembers the account's one profile. Old v2 files are still checked. Create a folder with `node scripts/new-product.mjs <aliexpress|jewelry|custom> "<name>" [--category Rings]`, refresh the local `_template` copies with `node scripts/new-product.mjs --refresh-templates`, and run **`node scripts/check-product-details.mjs "<folder>"` before every listing**: it reports missing REQUIRED fields, conflicts (returns vs the no-returns DELIVERY footer, `925` claims to verify, AI-looking filenames, deactivated/unknown account, digital on `abbas_etsy`, too few images). Returns follow the DELIVERY TIME FRAME footer.
 
 ## Standing rule — every new listing starts by asking for the product folder path
 
@@ -185,7 +193,7 @@ The `etsy` MCP server exposes ~100 tools. Full parameter-level detail lives in t
 - Public reads, `search_listings`, own-listing read/write (`create_draft_listing`, `update_listing`: `readiness_state_id`, `legacy=true`, `who_made`/production partner, `taxonomy_id` sourcing, `styles`/`price` create-only, personalization): `.claude/skills/_shared/api-gotchas-listings.md`
 - Variations/inventory (`update_listing_inventory`: `property_name`, `is_enabled`, `*_on_property`, no ids, price is a decimal): `.claude/skills/_shared/api-gotchas-inventory.md`
 - Images, video, digital files (`upload_listing_image` alt_text+rank together): `.claude/skills/_shared/api-gotchas-media.md`
-- Return policies, shop settings/sections (`create_shop_section` title <= 20 chars), shipping profiles ($5 secondary rule, `origin_postal_code`), processing profiles, orders/receipts (`carrier_name` "Other"), payments, Google Sheets tools, reviews, user scopes: `.claude/skills/_shared/api-gotchas-shop-orders.md`
+- Return policies, shop settings/sections (`create_shop_section` title <= 20 chars), shipping profiles (costs per `shipping-rule.md`, `origin_postal_code`), processing profiles, orders/receipts (`carrier_name` "Other"), payments, Google Sheets tools, reviews, user scopes: `.claude/skills/_shared/api-gotchas-shop-orders.md`
 Use `etsy-docs` `get_endpoint <operationId>` for exact fields. Array fields are auto-coerced server-side (`coerceJsonLikeStrings`).
 
 ## Agency skills — `.claude/skills/`

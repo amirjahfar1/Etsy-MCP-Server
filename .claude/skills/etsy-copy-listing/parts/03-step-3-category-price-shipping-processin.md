@@ -1,11 +1,11 @@
 <!-- part of SKILL.md; parent keeps the index -->
-### Step 3 — Category, price, shipping/processing (3-5 days), personalization — all always confirmed
+### Step 3 — Category, price, shipping (shipping-rule.md), personalization — all always confirmed
 
 **Batch these four into one decision message** — category, price, shipping,
 and personalization are independent decisions with no ordering dependency
 on each other, so ask all four together ("1. Category: source uses X — keep
 it or change? 2. Price: source charges Y — what should this one charge?
-3. Shipping: profile Z at 3-5 days — ok to use? 4. Personalize: source
+3. Shipping: profile Z per the shipping rule — ok to use? 4. Personalize: source
 has/hasn't got personalization set up — should this clone?") rather than
 four separate round trips. Accept the answers in any combination; only
 proceed to Step 4 once all four are explicitly settled.
@@ -25,20 +25,7 @@ proceed to Step 4 once all four are explicitly settled.
   the source has priced variants differently. Don't proceed to Step 4 until
   they've given an explicit number (or numbers).
 - `type` — taken directly from the source listing's `listing_type`.
-- **Shipping/processing is always standardized to 3-5 days, and always
-  confirmed before use** — this shop's standing default, independent of
-  whatever processing/shipping window the source listing itself actually
-  uses. Look for an existing target-account shipping profile whose
-  processing time is 3-5 days; if none fits, create one
-  (`create_shop_shipping_profile`, confirmed write, per the base-profile
-  gotchas in `CLAUDE.md`) with `min_processing_time: 3`,
-  `max_processing_time: 5`. Show the user which profile (existing or
-  newly-created) will be used and get an explicit yes before Step 4 uses
-  it — never silently reuse whatever profile happens to be the account
-  default.
-- `readiness_state_id` — pick or create a processing profile on the target
-  account matching the same 3-5 day window (via `get_processing_profiles`),
-  not the source listing's own `processing_min`/`max`.
+- **Shipping and processing always follow `../../_shared/shipping-rule.md`**, whatever the source listing uses. Pick the matching target-account shipping profile and 3-4 day `readiness_state_id`, or create them (confirmed writes). Show which will be used and get a yes before Step 4.
 - **Personalization — whether to include it at all is always confirmed,
   independent of what the source listing has.** Look at the source
   listing's title/description/images for any personalization signal (a
@@ -57,14 +44,14 @@ proceed to Step 4 once all four are explicitly settled.
 
 Follow `../etsy-create-listing/SKILL.md` Steps 4 through 7, with
 title/tags/description from Step 2, category/price/shipping/processing
-(3-5 days) all confirmed in Step 3, and quantity/materials/styles plus the
+all confirmed in Step 3, and quantity/materials/styles plus the
 variation/image *structure* cloned from the source (personalization only
 if Step 3 confirmed it):
 
 1. `create_draft_listing` — confirmed write. Payload = Step 2's researched
    title/tags/description + the user-confirmed category (`taxonomy_id`)
    from Step 3 + the user-confirmed price from Step 3 + materials/styles
-   cloned from the source + type/shipping/processing (3-5 days) from
+   cloned from the source + type/shipping/processing from
    Step 3.
 2. `update_listing_inventory` — confirmed write, rebuilding the source's
    `property_values`/`offerings` *structure* (property names, values,

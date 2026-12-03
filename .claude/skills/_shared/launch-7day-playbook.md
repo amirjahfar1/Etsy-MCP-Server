@@ -20,7 +20,7 @@ The clock starts at `launch_start_date`, not at account creation.
 | 1.2 | Shop title + announcement written, confirmed, applied | claude | `update_shop` (one write, table-confirmed) |
 | 1.3 | Payment account/billing/identity verification complete | user | Shop Manager — Claude can only check `is_etsy_payments_onboarded` via `get_shop` |
 | 1.4 | Production partner added (required for any `someone_else` listing) | user | Shop Manager → Settings → Production Partners; verify with `get_shop_production_partners` |
-| 1.5 | Shipping profile(s), processing profile, return policy exist | claude | `create_shop_shipping_profile` + destinations, `create_processing_profile`, `create_shop_return_policy` — follow the standing profile rules in CLAUDE.md (jewelry: shared profile, US free / rest $5; apparel: Standard Shipping) |
+| 1.5 | Shipping profile(s) (per `shipping-rule.md`), processing profile, return policy exist | claude | `create_shop_shipping_profile` + destinations, `create_processing_profile`, `create_shop_return_policy` — follow the standing profile rules in CLAUDE.md (jewelry: shared profile, US free / rest $5; apparel: Standard Shipping) |
 | 1.6 | Shop policies pasted (returns/cancellations/privacy) | user | Claude hands over exact text from the setup kit — not API-writable |
 
 ## Day 2 — Brand & storefront

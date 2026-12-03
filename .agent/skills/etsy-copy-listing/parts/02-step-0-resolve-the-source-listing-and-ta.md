@@ -31,12 +31,8 @@ Pull everything before researching or building anything:
 on the source listing is visible, but the actual per-destination costs
 behind it are only readable via `get_shop_shipping_profile`, scoped to the
 *caller's own* shop — you cannot read another shop's real shipping profile
-numbers through this API. Reuse one of the *target* account's own existing
-shipping profiles (present a pick-list like `etsy-create-listing` Step 3
-does) rather than pretending to clone the source's exact costs.
-`processing_min`/`processing_max` from the source listing itself, however,
-*is* public and can be matched against the target account's processing
-profiles directly.
+numbers through this API. The clone does not need them: shipping and processing follow
+`../../_shared/shipping-rule.md`.
 
 **Brand/trademark screen — mandatory, right after Step 1's read, before any
 research starts (standing rule, 2026-08-06, explicit user instruction, see

@@ -36,10 +36,9 @@ const dir = path.join(parent, name);
 if (exists(dir)) { console.error("Already exists: " + dir); process.exit(2); }
 fs.mkdirSync(path.join(dir, "images"), { recursive: true });
 let text = fs.readFileSync(TEMPLATE, "utf8");
-const set = (key, value) => { text = text.replace(new RegExp(`^(${key}(?: \\[[^\\]]+\\])?:).*$`, "m"), `$1 ${value}`); };
-set("PRODUCT_TYPE", { jewelry: "jewelry", aliexpress: "", custom: "" }[kind]);
-set("PHYSICAL_OR_DIGITAL", "physical");
-if (/^\d{10,}$/.test(name)) set("ALIEXPRESS_ID", name);
+const set = (key, value) => { text = text.replace(new RegExp(`^(${key}(?: \\*)?:).*$`, "m"), (_, head) => `${head} ${value}`); };
+if (/^\d{10,}$/.test(name)) set("SOURCE", `https://www.aliexpress.com/item/${name}.html`);
+if (arg("--category")) set("CATEGORY", arg("--category"));
 if (arg("--account")) set("ACCOUNT", arg("--account"));
 fs.writeFileSync(path.join(dir, "product-details.txt"), text);
 console.log(`✔ Created ${path.relative(ROOT, dir)}\n  - put the product photos (and video) in ${path.join(path.relative(ROOT, dir), "images")} (or directly in the folder)\n  - fill product-details.txt, then check it:  node scripts/check-product-details.mjs "${path.relative(ROOT, dir)}"`);

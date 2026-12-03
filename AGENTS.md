@@ -31,7 +31,7 @@ Every project skill change must be synced and verified across all three platform
 | `.claude/skills/_shared/routing-map.md` | Task → skill → guide → tool-gotcha file → script. Open one row, not everything. Big files are sharded: open the parent, then only the `parts/` file it points to. |
 | `.claude/skills/` | Source for shared skills and guides. Codex discovers the mirror in `.agents/skills/` and Antigravity discovers the mirror in `.agent/skills/`. |
 | MCP servers | `etsy` (own server, ~100 tools), `etsy-docs` (Etsy spec), `google-sheets`. Registered globally by `node scripts/setup.mjs --tool antigravity` (Antigravity ignores project-local MCP config). |
-| `scripts/*.mjs` | Deterministic helpers (no API): `local-integrity.mjs`, `sync-diff.mjs`, `risk-prefilter.mjs`, `term-file.mjs`, `keyword-stats.mjs`, `image-plan.mjs` + `gen-image.mjs` (listing image manifest/approval gate; images via the sibling `Codex` folder, bash on macOS/Linux); installer/doctor `setup.mjs`. Run with `node` — same on macOS, Windows, Linux. |
+| `scripts/*.mjs` | Deterministic helpers (no API): `local-integrity.mjs`, `sync-diff.mjs`, `risk-prefilter.mjs`, `term-file.mjs`, `keyword-stats.mjs`, `tag-audit.mjs` (per-tag rank/competition/opportunity table for one listing), `keyword-bank.mjs` (saved keyword research with clusters; check/ingest/stage/related/list), `image-plan.mjs` + `gen-image.mjs` (listing image manifest/approval gate; images via the sibling `Codex` folder, bash on macOS/Linux); installer/doctor `setup.mjs`. Run with `node` — same on macOS, Windows, Linux. |
 | `data/`, `Add Product/` | Local state and product staging (gitignored, per machine). |
 
 ## Start a task from the Etsy root

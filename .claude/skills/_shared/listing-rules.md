@@ -36,6 +36,10 @@ This is a hard rule, not something to skip when it seems unnecessary — it appl
 
 Full mechanics (schema, category-matching logic, increment vs. new-entry logic, staleness framing) live in `.claude/skills/_shared/tags-database-guide.md` — this section is the strict, non-negotiable version of that guide's save/reuse workflow; the guide explains *how*, this rule says it is *never optional*.
 
+## Standing rule — every keyword research is saved in the keyword bank with its cluster, and fresh research is reused (explicit user instruction, 2026-11-26)
+
+Every Etsy keyword research (audits, new listings, optimization, owner-named keywords) is saved with `node scripts/keyword-bank.mjs ingest` into `data/keyword-bank.json` under a cluster (niche) and an intent, and before any new pull the model runs `keyword-bank.mjs check` and **decides** whether to reuse the saved research or pull new (default: reuse <=14 days; 15-30 days for market data and candidates; pull if missing, stale, without favorites data, or a current tag needing a fresh own rank; override only with a stated reason such as a seasonal window or an owner request). The report says how many terms were reused and how many were pulled. Saving is local bookkeeping: no confirmation. Full rule: `.claude/skills/_shared/keyword-bank-guide.md`.
+
 ## Standing rule — the listings-record JSON is mandatory on every draft/publish/update
 
 Any time a listing is **drafted** (`create_draft_listing`), **published** (`update_listing` setting `state: active`), or **updated** in any way (`update_listing`, `update_listing_inventory`, `upload_listing_image`/`upload_listing_video`, `update_listing_personalization`, etc.) — writing/syncing `data/listings/<account>/<listing_id>.json` is **not optional and not something to ask about**. It happens automatically, in the same turn as the confirmed Etsy write, no separate confirmation needed (it's local bookkeeping, not an Etsy write). Full schema and field-by-field detail: `.claude/skills/_shared/listings-record-guide.md`.

@@ -1,6 +1,6 @@
 ---
 name: etsy-audit-listings
-description: "Bulk-audits every active listing in the shop at once and returns a severity-sorted table of problems plus a shop-wide priority fix list. Trigger this whenever the user asks to \"audit all my listings\". Triggers: audit all my listings | check every listing for problems | bulk listing review | which listings need work."
+description: "Bulk audit: several chosen listings or the whole catalog, severity-sorted problems, shared keyword research (keyword bank), and optional audit + optimize in cohorts. Triggers: audit all my listings | audit these listings | audit and optimize all | which listings need work."
 ---
 
 ## When to use (full trigger description, loaded with the skill)
@@ -14,6 +14,10 @@ This is the catalog-wide triage pass: it looks at every active listing, flags th
 Every tool accepts an optional `account` argument. If the user names a specific shop, pass it through; otherwise the default account is used.
 
 Read `../_shared/etsy-seo-standards.md` if unsure of a field limit or blind spot — it's shared across all five audit/optimize/QA skills (including etsy-listing-qa-check) so the rules stay consistent.
+
+## Batch flow (selected listings, whole catalog, audit + optimize)
+
+→ `parts/01-batch-audit-and-optimize-flow.md`: read this part when the owner names several listings, asks for the whole catalog, or asks to audit **and** optimize. Modes: A selected listings, B whole-catalog audit in three tiers (structure for all, shortlist, keyword evidence audit on the shortlist), C audit + optimize in cohorts with a control arm. Keyword research is saved and reused through the keyword bank (`../_shared/keyword-bank-guide.md`). The structural checks below stay the Tier 1 pass.
 
 ## Why bulk-first
 
@@ -88,7 +92,7 @@ _<N> active listings scanned · shop avg landed price <X> · attributes checked 
 
 ## Next step
 
-This skill stops at diagnosis. Point the user to:
+The structural pass (Tier 1) is diagnosis only. Changes happen only in the confirmed Mode A/C steps. Point the user to:
 - **etsy-audit-listing** — deep-dive one flagged listing before touching it.
 - **etsy-optimize-listing** — actually draft the rewrite/fix for a specific listing.
 - **etsy-listing-qa-check** — if what the user actually wants is a faster, purely mechanical rules pass/fail across the whole catalog (no severity judgment, no shop-wide-pattern narrative, just "which listings violate which field/style rule") rather than this skill's fuller structural/SEO/pricing triage. Point to this instead of (or after) this skill when the ask is narrowly "are my tags/titles rule-compliant," not "what's wrong with my catalog."

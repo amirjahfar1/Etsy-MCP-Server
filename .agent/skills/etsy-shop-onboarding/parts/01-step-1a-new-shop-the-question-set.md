@@ -19,7 +19,7 @@ one changes what gets written. Don't ask what `get_shop`/`list_accounts` already
 **Round 2 — brand and logistics**
 5. **Style / vibe**: pick up to **two** from `../_shared/etsy-aesthetic-styles-guide.md` (offer the 4 most likely for the
    chosen niche as options; the rest via "other"). Explain it feeds the listings' `styles` field.
-6. **Ships from + speed**: country the parcels ship from, and processing time (default 3-5 days) / transit expectation.
+6. **Ships from + speed**: country the parcels ship from, and processing and delivery per `shipping-rule.md` (3-4 + 8-12 days).
 7. **Shop name**: *already chosen* (give it) · *need ideas*. If ideas: produce 8, each checked with `get_shop_by_name`
    (a `found:false` means no exact match — still tell the user Etsy does the final availability check at registration;
    the tool uses fuzzy search). Avoid brand/trademark-adjacent names.

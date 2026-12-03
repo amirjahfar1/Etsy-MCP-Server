@@ -20,7 +20,7 @@ One page answering "what must exist before this listing can be created?". The ga
 | `taxonomy_id` | SYSTEM | Taken from real reference listings, never guessed; `find_taxonomy` searches Etsy's category tree for candidates and checks the id |
 | `materials`, `styles` (max 2, **create-time only**) | SYSTEM + YOU | Materials from the spec; styles from the matched aesthetic |
 | Shop section, return policy | SYSTEM | Picked from the account's existing ones (or "none") |
-| Shipping profile + processing profile (`readiness_state_id`) | SYSTEM | Existing profile of the account; jewelry uses the shared jewelry profile |
+| Shipping profile + processing profile (`readiness_state_id`) | SYSTEM | Per `shipping-rule.md` for every physical listing |
 | `who_made` + production partner | SYSTEM | `get_shop_production_partners` first: any partner on file -> `someone_else` + that partner id; jewelry always |
 | AI-art disclosure | YOU | If the artwork itself is AI-generated it must be disclosed in the description |
 
@@ -28,9 +28,9 @@ One page answering "what must exist before this listing can be created?". The ga
 
 | Type | Extra needs |
 |---|---|
-| **Jewelry** (`Add Product/Jewelry Products/<category>/<aliexpress id>/`) | Staging folder with the images; the AliExpress URL (the agent fills BASIC INFO and PRODUCT ANALYSIS itself); the agent matches the featured image to a saved aesthetic and **stops to report it**; then the owner gives 3-5 real Etsy reference listing ids/URLs in that style; size/dimension must appear in the description; shared "Jewelry Shipping" profile (3-5 day processing, 10-15 day transit, US free / rest $5); account needs a production partner |
+| **Jewelry** (`Add Product/Jewelry Products/<category>/<aliexpress id>/`) | Staging folder with the images; the AliExpress URL (the agent fills BASIC INFO and PRODUCT ANALYSIS itself); the agent matches the featured image to a saved aesthetic and **stops to report it**; then the agent searches the form's KEYWORDS and picks 3-5 reference listings in that style, using their tags as research input; size/dimension must appear in the description; shipping per `shipping-rule.md`; account needs a production partner |
 | **Clothing / apparel** | Size chart image; sizes x colors with price/quantity; `update_listing_inventory` for the variants |
-| **AliExpress / dropship** | `product-details.txt` in `Add Product/AliExpress/<product>/` (URL, variations, pricing, personalization, materials); `secondary_cost` $5 on its shipping profile |
+| **AliExpress / dropship** | `product-details.txt` (`templates/product-details/product-details.txt`): account, source link, product name, material, size, selling price, variations, personalization, 2-3 keywords, notes. Target buyer and selling points come from competitor analysis; reference listings come from searching the keywords; shipping per `shipping-rule.md` |
 | **Merchize** | The Merchize SKU/pricing sheet **and** the markup confirmed |
 | **Digital download** | The deliverable file (>= 1) attached with `upload_listing_file`; not allowed on `abbas_etsy` |
 | **Personalized** | `personalization_questions` (text <= 45 chars, instructions <= 120 chars, no instructions on dropdowns, upload `max_allowed_files` >= 2) |
