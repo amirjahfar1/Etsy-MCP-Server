@@ -20,6 +20,7 @@ Read ONLY the row that matches the request. Auto-generated file list: `.claude/t
 | New shop / onboarding | `etsy-shop-onboarding` | `shop-dna-guide.md`, `launch-7day-playbook.md` | `api-gotchas-shop-orders.md` | `data/shops/<account>/` |
 | Risk / policy / brand terms | `etsy-risk-scan` | `account-risk-guide.md`, `etsy-production-partners-guide.md`, `etsy-ai-disclosure-guide.md` | none | `risk-prefilter.mjs`, `risk-terms.txt` |
 | Records vs live Etsy | `etsy-sync-check` | `listings-record-guide.md`, `product-registry-guide.md` | none | `local-integrity.mjs`, `sync-diff.mjs`, `ingest-snapshot.mjs` |
+| Shop DNA on another PC / employee, "shop data sync" | none | `shop-sync-guide.md` | none | `shop-sync.mjs` |
 | Sourcing a product | `etsy-supplier-sourcing` | `supplier-sourcing-sheet-guide.md` | none | none |
 | Changing the system itself | none | `system-change-checklist.md` | none | `setup.mjs --check`, `--sync-skills` |
 | Setup / upgrade / Antigravity | `etsy-setup`, `etsy-system-upgrade` | `reference-misc.md`, `project-layout.md` | none | `setup.mjs`, `upgrade.mjs`, `UPGRADE.md`, `SETUP.md` |

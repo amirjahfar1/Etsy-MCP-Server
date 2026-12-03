@@ -8,6 +8,12 @@ This project is a local MCP-based system for managing Etsy shop(s) through Claud
 - **"Update my system" / "system update karo":** run `node scripts/update-check.mjs` (this command is the owner's approval, no second yes), then follow the "Migration" lines, run `node scripts/setup.mjs --check` and report.
 - If it stops (local edits, local commits, offline), report that; never force, reset or discard anything. Pushing to GitHub happens only when the owner asks.
 
+## Standing rule — each shop's DNA and overview travels with the shop (owner instruction 2026-12-04)
+
+- **Start of every session:** after the update check, run `node scripts/shop-sync.mjs sync --auto`. Say nothing if it prints nothing; report downloads, conflicts, skipped accounts and "NO SHOP DNA".
+- After a Shop DNA, launch plan or shop kit change, and on "shop data sync karo": `node scripts/shop-sync.mjs sync`. On a new PC, an employee install, or a missing `shop-dna.json`: run `node scripts/shop-sync.mjs identify` and sync before offering onboarding.
+- Shops are matched by the real Etsy shop_id, never the local name. Shop data goes only to the owner's private repo or folder, **never** to this system repo. Setup and limits: `.claude/skills/_shared/shop-sync-guide.md`.
+
 ## Routing — read this first
 
 Task → skill → guide → tool-gotcha file → script: `.claude/skills/_shared/routing-map.md`. File list: `.claude/token-optimisation/ROUTES.md`. Open only the row you need; sharded files open via their parent index.

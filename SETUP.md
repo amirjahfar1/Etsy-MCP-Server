@@ -46,6 +46,10 @@ Antigravity reads `AGENTS.md` / `GEMINI.md` / `.agent/rules` (they point it at `
 
 Then restart your AI tool, open this folder, and say **"list accounts"**.
 
+## Bring your shop DNA to this PC
+
+After the shop is connected: `node scripts/shop-sync.mjs setup <your private shop-data repo>` then `node scripts/shop-sync.mjs sync`. Details: `.claude/skills/_shared/shop-sync-guide.md`.
+
 ## 4 · Connect a shop (first time, or each new shop)
 
 Uses the *remote* flow — works wherever your browser and the AI are on different machines. From `etsy-mcp-server/`:

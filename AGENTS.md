@@ -13,7 +13,7 @@ Never ask the user to paste API keys into chat; they go in `etsy-mcp-server/.env
 
 ## Upgrading an existing installation
 
-At the start of every session run `node scripts/update-check.mjs --auto` (once per 24 hours); "update my system" means `node scripts/update-check.mjs` (see CLAUDE.md).
+At the start of every session run `node scripts/update-check.mjs --auto` (once per 24 hours); "update my system" means `node scripts/update-check.mjs` (see CLAUDE.md). Then run `node scripts/shop-sync.mjs sync --auto` (shop DNA between PCs; `.claude/skills/_shared/shop-sync-guide.md`).
 
 If the user gives you the GitHub repo link (`https://github.com/amirjahfar1/Etsy-MCP-Server`) and asks to upgrade/update the existing system, follow `UPGRADE.md` (skill `etsy-system-upgrade`): dry-run first, ask, apply, check customisations, run `node scripts/setup.mjs --check`, restart the tool. It never touches `.env`, `accounts.json`, `sheets-*.json`, `.mcp.json`, `data/`, `Add Product/`. Old installs have no `scripts/upgrade.mjs`: clone the repo to a temp folder and run the clone's `scripts/upgrade.mjs --project "<existing folder>"`.
 

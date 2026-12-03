@@ -8,6 +8,8 @@ writing it needs no confirmation (it is not an Etsy write).
 
 Shop text assets and generated graphics live beside it: `data/shops/<account>/shop-kit/` (About, FAQ, policies, announcement...) and `data/shops/<account>/brand/` (logo, banner, About photos; see `image-generation-guide.md`).
 
+On another PC or an employee install the DNA arrives through `shop-sync-guide.md`; after writing DNA run `node scripts/shop-sync.mjs sync` (does nothing harmful if sync is not set up: it says so).
+
 Companion file: `data/shops/<account>/launch-plan.json` (the 7-day plan state — see `launch-7day-playbook.md`).
 
 ## Who reads it

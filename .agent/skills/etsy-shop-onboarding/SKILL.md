@@ -37,7 +37,7 @@ Pass `account` on every Etsy tool call (CLAUDE.md "Session account context").
 2. Look for `data/shops/<account>/shop-dna.json`.
    - **Exists** → show a 6-line summary (niche, buyer, price band, voice, last_updated, checklist % done) and ask:
      *update it / re-read the live shop and refresh the snapshot / just continue the launch plan.* Don't re-interview.
-   - **Missing** → continue.
+   - **Missing** → first run `node scripts/shop-sync.mjs identify`; if shop sync is set up, run `node scripts/shop-sync.mjs sync` and re-check (`../_shared/shop-sync-guide.md`). Still missing → continue.
 3. **Ask first, before anything else:** *"Is this a new shop (not set up yet) or a running shop (already has listings/setup)?"*
    Use `AskUserQuestion` (options: New shop · Running shop). If `get_shop` shows `listing_active_count` > 0 but the user
    says "new", mention the count and confirm — it may be half set up (treat as **running**, it avoids re-writing live text).
@@ -72,7 +72,7 @@ instead run `etsy-storefront-audit` / `etsy-audit-account` afterward and offer t
 ## Step 2 — Write `shop-dna.json`
 
 Create/update `data/shops/<account>/shop-dna.json` per the schema. Local bookkeeping — no confirmation. Unknown = `null`.
-Tell the user one line: where it was saved and which three fields most affect future listings.
+Then run `node scripts/shop-sync.mjs sync` if `data/shop-sync.json` exists. Tell the user one line: where it was saved and which three fields most affect future listings.
 
 ## Step 3 — NEW shop: the Setup Kit
 
