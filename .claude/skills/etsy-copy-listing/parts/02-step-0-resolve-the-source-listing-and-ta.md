@@ -43,7 +43,7 @@ team/league name, celebrity name, or third-party brand/logo name (a generic
 style word like "gothic" is fine; a literal franchise/character/brand name is
 not). If one is present, **stop here** — don't run Step 2's research on a
 product that can't be relisted. Flag the exact term to the user: two
-abbas_etsy listings cloned with "Avatar: The Last Airbender" in the title
+listings cloned with "Avatar: The Last Airbender" in the title
 (4542392204, 4542411318) got frozen by Etsy for exactly this and can't be
 un-frozen via the API. Full checklist: `../_shared/etsy-seo-standards.md`'s
 Copy QA Gate, item 10 — this same item also re-fires naturally in Step 2.4's

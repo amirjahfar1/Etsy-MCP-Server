@@ -21,7 +21,7 @@ brand/logo name — not a generic style word like "gothic" or "streetwear", a
 literal branded/licensed name. If one is present, **stop here, before any
 research or template lookup starts** — don't spend Step 0b-2's work on a
 product that can't be listed. Tell the user plainly which term triggered it
-and why: two abbas_etsy listings using "Avatar: The Last Airbender" in the
+and why: two listings using "Avatar: The Last Airbender" in the
 title (4542392204, 4542411318) got frozen by Etsy for exactly this, and
 can't be un-frozen via the API. Full checklist and reasoning:
 `../_shared/etsy-seo-standards.md`'s Copy QA Gate, item 10.

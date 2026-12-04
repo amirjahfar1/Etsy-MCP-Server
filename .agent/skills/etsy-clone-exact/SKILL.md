@@ -19,7 +19,7 @@ Everything is planned by scripts from the source listing's **complete local snap
 | Safety rule: **one table-confirmation** before any write (it covers the draft, inventory, personalization and all image/video uploads) | Copy QA Gate, rank-first title, tag slot model, DELIVERY TIME FRAME recompute (a mismatch is only reported) |
 | Target account must be connected and **active** | Price: copied as it is; no price question |
 | Etsy hard limits (production partner for `someone_else`, 999 create-time quantity, field formats) | `sources`/style-match/photo-verification/trademark gates: the listing is already live, the copy is mechanical |
-| Standing owner rule: no digital listings on `abbas_etsy` (reported as a warning that needs the owner's yes) | Duplicate/cross-account similarity: reported once, not blocking |
+|  | Duplicate/cross-account similarity: reported once, not blocking |
 | Local bookkeeping afterwards (record, registry, sources) | Branded words: the owner's one-time "list it anyway?" is the only question |
 
 ## Steps

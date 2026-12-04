@@ -52,7 +52,7 @@ upload time):
 ```
 
 `<account>` is the exact connected-account name from `accounts.json`/
-`list_accounts` (e.g. `itrat_etsy`) — every account still gets its own
+`list_accounts` (e.g. `my_shop`) — every account still gets its own
 subfolder, so a shop with 3 connected accounts ends up with 3 subfolders
 under `data/listings/`, never one flat mixed folder.
 

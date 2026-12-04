@@ -1,7 +1,8 @@
 # Setup guide — run this system on any machine
 
 The installer supports macOS, Windows and Linux. Claude and ChatGPT Codex can open the same Etsy folder. Google Antigravity is also supported.
-The only prerequisite is **Node.js ≥ 18** ([nodejs.org](https://nodejs.org), or `brew install node`). Everything else is handled by one script.
+**Install these yourself first:** **Node.js ≥ 18** ([nodejs.org](https://nodejs.org), or `brew install node`; required), **Git** ([git-scm.com](https://git-scm.com), Mac: `xcode-select --install`; for updates and shop sync) and **Python 3** ([python.org](https://www.python.org/downloads/); for optional tools).
+**Installed automatically by setup:** the npm packages, the server build and `uv` (skip with `--no-auto-install`). After setup you are asked which account to set up.
 
 ## 1 · One command
 
@@ -13,7 +14,7 @@ The only prerequisite is **Node.js ≥ 18** ([nodejs.org](https://nodejs.org), o
 
 It asks which OS and which tools you plan to use, then:
 
-1. checks Node, npm and `uvx` (only the Google Sheets integration needs `uvx`);
+1. checks Node, npm, Git and Python, and installs `uv` if missing (only the Google Sheets integration needs it);
 2. reinstalls `node_modules` if they were copied from another OS (a Windows-built `node_modules` does not work on a Mac, and vice-versa);
 3. installs dependencies and builds the MCP server;
 4. writes the MCP configuration **for this machine** (paths and `uvx` location are detected, nothing is hard-coded);

@@ -11,7 +11,7 @@ Runs a full shop health-check across branding, catalog structure, shipping, revi
 
 This skill is the top-of-funnel diagnostic: a single sweep of the whole shop that tells the owner where the store is strong, where it's leaking money or trust, and what to fix first. Think of it as the annual physical, not the specialist visit. It stays read-only — it never changes anything on Etsy — and hands off to deeper skills for the drill-down work.
 
-Only one Etsy account is connected today, but every tool accepts an optional `account` argument. If the user names a specific shop (e.g. "audit svgpngkingdom"), pass that as `account` on each call. Otherwise omit it and the default account is used.
+Every tool accepts an optional `account` argument. If the user names a specific shop (e.g. "audit my_shop"), pass that as `account` on each call. Otherwise omit it and the default account is used.
 
 Read `../_shared/etsy-seo-standards.md` if unsure of a field limit or blind spot — it's shared across all five audit/optimize/QA skills (including etsy-listing-qa-check) so the rules stay consistent.
 

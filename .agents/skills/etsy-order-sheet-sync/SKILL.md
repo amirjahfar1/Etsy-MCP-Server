@@ -31,7 +31,7 @@ duplicate of the mechanics.
 - **Physical orders only — STRICT.** Digital/download line items
   (`is_digital: true` on the transaction) are never written to this sheet,
   on any pull, ever. Full filter logic in the shared guide below.
-- **`Account` column is plain text** (e.g. `Itrat`) — no dropdown/data
+- **`Account` column is plain text** (e.g. `Shop1`) — no dropdown/data
   validation, even though `Index!B3:B5` has a reference list of account
   names. This was explicitly removed per user instruction; don't re-add it.
 - **`All Listings` tab** — a third tab tracking every listing (not order)

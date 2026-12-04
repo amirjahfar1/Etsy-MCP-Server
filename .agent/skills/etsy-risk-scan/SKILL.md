@@ -9,7 +9,7 @@ Account-level risk scan for the connected Etsy shops — finds what could get a 
 
 # Etsy Risk Scan — catch the suspension before Etsy does
 
-Why this exists: `itrat_etsy` was **permanently suspended** for repeated Creativity Standards violations, and two `abbas_etsy`
+Why this exists: an account can be **permanently suspended** for repeated Creativity Standards violations, and franchise-named
 listings froze (`state: edit`, unpublishable, no API fix) for using the "Avatar: The Last Airbender" franchise name. The existing
 trademark screen only runs while a listing is being created. This skill checks **everything already live or staged**, on a schedule
 or on demand. Reference docs: `../_shared/account-risk-guide.md` (what each risk means and what to do), plus

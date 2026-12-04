@@ -26,8 +26,8 @@ DNA file is a nudge, not a gate.)
 ```json
 {
   "schema_version": 1,
-  "account": "Anas",
-  "shop_id": "67270188",
+  "account": "my_shop",
+  "shop_id": "12345678",
   "shop_name": "Duskfang",
   "shop_url": "https://www.etsy.com/shop/Duskfang",
   "last_updated": "2026-10-07",
@@ -125,7 +125,7 @@ it and it is older than ~30 days, re-read the live shop first.
 
 ## Keeping it current
 
-- A shop that pivots (like Anas moving to gothic/vintage jewelry) → update `identity`/`brand`; don't leave the old
+- A shop that pivots (e.g. moving to a new niche) → update `identity`/`brand`; don't leave the old
   niche in place. Append the change to `rules_for_claude` only if it is a standing constraint.
 - Any skill that discovers a contradiction between DNA and reality (e.g. DNA says "no digital" but the shop has a
   digital listing) reports it and asks — it does not silently overwrite the owner's stated intent.

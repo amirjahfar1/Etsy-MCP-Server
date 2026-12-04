@@ -34,7 +34,7 @@ type, colour, size relative to the reference object.
 
 **Digital downloads** (SVG/PNG bundles, templates): cover with title and what is included · mockups of the file in use (on a mug, shirt, wall)
 built from the owner's real design file as `--ref` · included-files overview (formats, count) · how-to/size notes · licence/use note. Check: the
-design is the real artwork, file formats named match the deliverable, no brand names. (Not for `abbas_etsy`: standing rule.)
+design is the real artwork, file formats named match the deliverable, no brand names.
 
 **Anything else**: write a recipe in the manifest's `notes` from the reference listings' galleries and the real photos, show it as a slot plan, then run
 the same method. If the same product type comes up again and the recipe worked, add it to this section (rules live in one place).

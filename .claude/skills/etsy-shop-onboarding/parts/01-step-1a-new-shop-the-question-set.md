@@ -8,7 +8,7 @@ one changes what gets written. Don't ask what `get_shop`/`list_accounts` already
 1. **Category / niche** (multi-select; the "other" box covers anything): Jewelry · Clothing & apparel · Home decor / wall
    art · Personalized gifts · Accessories & bags · Digital products · Other. Then ask for the **specific niche in a few
    words** ("gothic silver rings for men", "cottagecore dresses") — the category alone is too broad to write copy for.
-   *Digital:* check CLAUDE.md first — `abbas_etsy` may not list digital products; apply that rule, don't just proceed.
+   *Digital:* check the Shop DNA rules first and apply any restriction on digital products.
 2. **What it sells and how it's produced**: AliExpress/other supplier dropship · Merchize/Printify print-on-demand ·
    handmade by the owner · in-house print/embroidery · digital files · mix. This decides `who_made`, the production-partner
    requirement, the shipping profile pattern, and the image rules.

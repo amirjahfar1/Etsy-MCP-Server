@@ -4,8 +4,8 @@ Companion to `etsy-risk-scan`. Built from this project's own incidents, not gene
 
 | Incident (real) | What it taught |
 |---|---|
-| `itrat_etsy` permanently suspended (2026-08) — repeated Creativity Standards violations | Supplier-sourced and licensed/IP-adjacent catalogs are the main exposure; repeated violations end the account, not just a listing |
-| `abbas_etsy` listings 4542392204 / 4542411318 / 4542415525 stuck in `edit`, "frozen" | Using a franchise name (Avatar: The Last Airbender) freezes a listing **permanently**; editing the copy afterwards does not unfreeze it, no API fix |
+| An account permanently suspended for repeated Creativity Standards violations | Supplier-sourced and licensed/IP-adjacent catalogs are the main exposure; repeated violations end the account, not just a listing |
+| Listings stuck in `edit`, "frozen" | Using a franchise name freezes a listing **permanently**; editing the copy afterwards does not unfreeze it, no API fix |
 | Spec-sheet "zipper" claim on a ribbon-tie top | Copy that contradicts the photo is a listing-accuracy risk (see photo-verification rule) |
 
 ## Risk classes
@@ -26,6 +26,6 @@ Companion to `etsy-risk-scan`. Built from this project's own incidents, not gene
 2. The image can be the infringement even when the text is clean. Look at staged images before approving a product.
 3. When a new brand/franchise slips through, add its term to `scripts/risk-terms.txt` the same day.
 4. Scan cadence: before every batch publish, at the end of launch week, and **monthly** for each active account.
-5. The scan informs the owner; it does not overrule them. After the one-time "list it anyway?" question, a yes is final for that product (CLAUDE.md, 2026-10-07). The owner carries the account risk knowingly — so state the risk clearly in that one question (precedent: the frozen abbas_etsy listings, the suspended itrat_etsy).
+5. The scan informs the owner; it does not overrule them. After the one-time "list it anyway?" question, a yes is final for that product (CLAUDE.md, 2026-10-07). The owner carries the account risk knowingly — so state the risk clearly in that one question (listings can be frozen and accounts suspended).
 6. Never use this guide or skill to disguise a flagged product (re-wording "Appa" as "flying bison hoodie" while keeping the franchise art) —
    disguising a flagged product is never the fix; the honest options are to list it as it is (after the one-time yes) or not to list it.

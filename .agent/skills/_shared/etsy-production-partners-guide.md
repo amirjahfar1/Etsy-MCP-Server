@@ -5,7 +5,7 @@ on Etsy" (fetched 2026-08-06). Read this alongside CLAUDE.md's `who_made`/
 `production_partner_ids` section — that section covers the *API mechanics* (when the
 draft-listing call requires `who_made: "someone_else"` + a partner id); this file
 covers the *policy* those mechanics exist to satisfy, and it's worth reading in full
-given itrat_etsy's 2026-08-06 permanent suspension for repeated Creativity Standards
+given the risk of permanent suspension for repeated Creativity Standards
 violations.
 
 ## What a production partner actually is

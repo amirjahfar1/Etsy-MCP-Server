@@ -69,10 +69,10 @@ without clearing every item below.
     hard fail, not a style nitpick**: if the draft contains one, do not rewrite around it
     and keep going — stop, flag the exact term to the user, and do not present or write
     that copy until it's removed or the user explicitly overrides. Reason this exists:
-    two abbas_etsy listings titled "Appa Hoodie, Avatar The Last Airbender..." (listing
+    two listings titled "Appa Hoodie, Avatar The Last Airbender..." (listing
     ids 4542392204, 4542411318) were confirmed frozen by Etsy — `state` stuck on `edit`,
     can't be flipped back to `active` via the API — for exactly this violation, the same
-    class of issue that got itrat_etsy permanently suspended (see
+    class of issue that gets accounts permanently suspended (see
     `../_shared/etsy-production-partners-guide.md` and the "Official Etsy policy
     reference library" section of root `CLAUDE.md`).
 

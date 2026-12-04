@@ -37,7 +37,6 @@ const T = exists(profPath) ? readJson(profPath) : { shipping_profiles: [], retur
 const isDigital = L.listing_type !== "physical";
 
 // ---------- warnings only (never blocks)
-if (tgtAcc === "abbas_etsy" && isDigital) warnings.push("Standing owner rule: abbas_etsy sells physical products only; this listing is digital. Confirm with the owner before executing.");
 try {
   const terms = fs.readFileSync(path.join(ROOT, "scripts", "risk-terms.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith("#"));
   const hay = " " + [L.title, ...(L.tags || []), L.description].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";

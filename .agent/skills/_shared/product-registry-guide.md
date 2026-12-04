@@ -42,7 +42,7 @@ stores. Gitignored, like the other data stores under `data/`.
 {
   "schema_note": "<plain-language description>",
   "last_built": "<ISO date of last full rebuild>",
-  "connected_accounts": ["itrat_etsy", "abbas_etsy"],
+  "connected_accounts": ["shop_one", "shop_two"],
   "products": [
     {
       "product_id": "<stable kebab-case slug, e.g. \"welcome-sign\">",
@@ -161,7 +161,7 @@ for the first time. Read every listing record's title (and
 `product_template_ref`/`cloned_from` if present) across every connected
 account, group by the matching rules above, and write the whole
 `products` array fresh — then re-stamp `product_id` on every listing record
-file so both sides of the system agree. Report the itrat_etsy-vs-abbas_etsy
+file so both sides of the system agree. Report the account-vs-account
 (or whichever accounts) coverage gap plainly: which products exist on one
 account but not the other, and flag any uncertain merges for the user to
 confirm rather than silently deciding.

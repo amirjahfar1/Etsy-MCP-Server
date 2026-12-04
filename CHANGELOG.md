@@ -4,6 +4,13 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.39] - 2026-12-04
+- Fresh-install ready: all account-specific names, IDs and rules removed from system files (including the one-account "no digital listings" rule).
+- Removed a real API key and shared secret that were written in `project-layout.md`.
+- Setup installs `uv` itself (besides npm packages); Node.js, Git and Python are listed for the owner to install.
+- After setup the owner is asked which account to set up.
+- Migration: run `node scripts/setup.mjs --check`. If your shop had an account-specific rule (e.g. physical products only), add it to that shop's DNA. Regenerate any Etsy app key that was written in the old guide.
+
 ## [2.8.38] - 2026-12-04
 - Onboarding now delivers full logo and banner prompts from Shop DNA (layers, opacity, lifestyle vs plain references; banner references mandatory): `_shared/brand-prompt-guide.md`.
 - Migration: `node scripts/setup.mjs --sync-skills`.

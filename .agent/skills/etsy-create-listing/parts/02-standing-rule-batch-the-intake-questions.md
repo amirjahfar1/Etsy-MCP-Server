@@ -228,7 +228,7 @@ reusing them, since markup strategy can change between runs.
   returns a partner, use `who_made: "someone_else"` + `production_partner_ids`.
   **If it returns `count: 0`, do not stop and ask the user whether to add one
   — use `who_made: "i_did"` instead and continue the flow.** This is the
-  shop's accepted standing practice (confirmed on `itrat_etsy`, which has zero
+  shop's accepted standing practice (confirmed on a shop with zero
   production partners and where every existing supplier-sourced listing
   already uses `i_did`) — don't re-raise it as a blocker, just state which
   `who_made` value was used in the Step 4 confirmation payload so the user

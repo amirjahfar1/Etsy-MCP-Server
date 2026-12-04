@@ -24,7 +24,7 @@ through the `google-sheets` MCP server (see `.mcp.json`), not a local
     columns M–S; row 2 is a blank spacer) — always write/read against row 3
     as the header row, not row 1.
   - **`Index`** — holds a reference list titled "Accounts" in column B
-    (`Itrat`, `Abbas`, `Anas`, at `Index!B3:B5`). This used to back a
+    (account names, at `Index!B3:B5`). This used to back a
     dropdown on `Orders!Account`, but per explicit user instruction
     (2026-08-01) that dropdown was removed — **`Orders!Account` is plain
     text now, don't re-add data validation there.** Leave the `Index` list
@@ -98,7 +98,7 @@ any data if the tab is ever rebuilt from scratch:
 | Column | Source | Notes |
 |---|---|---|
 | Order Date | transaction/receipt `create_timestamp`, written as a real date value | displayed as `d mmmm yyyy` (e.g. "31 July 2026") — a sheet-wide column number format, not a text string. Write the actual date (not `YYYY-MM-DD` text) via `USER_ENTERED` input; the column's number format handles the display automatically |
-| Account | the connected-account name passed to the pull, capitalized (`Itrat`, `Abbas`, `Anas` — matches `Index!B3:B5`'s casing) | **plain text, no dropdown** — see note above |
+| Account | the connected-account name passed to the pull, capitalized (matches `Index!B3:B5`'s casing) | **plain text, no dropdown** — see note above |
 | Receipt ID | `receipt_id` | part of the sync key |
 | Listing ID | transaction's `listing_id` | part of the sync key. **Write as a clickable link, not a plain number** — `=HYPERLINK("https://www.etsy.com/listing/<listing_id>","<listing_id>")`, so clicking the cell opens that listing on Etsy. Use `USER_ENTERED` value input (not `RAW`) when writing this cell or the formula won't evaluate. |
 | Listing Title | transaction's `title` | |
@@ -156,7 +156,7 @@ The `Index` tab (sheet ID `1468010829` as of 2026-08-01 — confirm with
 holds two things:
 
 - **`Accounts` reference list** — `Index!B2` is the header cell (`"Accounts"`),
-  `Index!B3:B5` (as of 2026-08-01: `Itrat`, `Abbas`, `Anas`) lists every
+  `Index!B3:B5` lists every
   tracked account's display name. `Orders!Account` is plain text (no
   dropdown), but this list is still what the dashboard formulas below key
   off of.

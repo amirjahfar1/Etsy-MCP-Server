@@ -28,7 +28,7 @@ node scripts/local-integrity.mjs --verbose  # every listing
 Checks every record against the registry and `accounts.json`: `product_id` present and matching, **`sources` non-empty** (hard rule),
 registry ↔ record orphans, unknown account folders, bad JSON, id/account mismatches, tag rules (13 tags, ≤20 chars, lowercase, no
 duplicates), title ≤140, missing state, media files referenced but missing. Exit code 1 when any *high* issue exists.
-Group the results for the user: **active accounts first**; legacy findings on deactivated accounts (`abbas_etsy`, `itrat_etsy`) are
+Group the results for the user: **active accounts first**; legacy findings on deactivated accounts are
 reported as a separate "legacy debt" line, not mixed into current problems.
 
 ### Layer 2 — Live vs local (per account)

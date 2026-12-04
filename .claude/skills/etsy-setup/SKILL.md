@@ -38,10 +38,14 @@ the user to paste them into chat.** Tell them to either edit `etsy-mcp-server/.e
 etsy.com/developers → their app: *Keystring* / *Shared secret*) or run `node scripts/setup.mjs` themselves in a terminal and type them
 into its prompt. Then re-run.
 
-If Node is missing: Mac `brew install node` or the LTS installer from nodejs.org; Windows the LTS installer from nodejs.org. Then re-run.
-If `uvx` is missing (only the Google Sheets MCP needs it): Mac/Linux `curl -LsSf https://astral.sh/uv/install.sh | sh`; Windows
-`powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`. **Show the command and let the user run it** —
-don't pipe a downloaded installer yourself.
+**Who installs what (owner instruction 2026-12-04):**
+- **You do it, by command, without asking per tool:** npm packages, the build, `uv` (all done by `setup.mjs`), and any other dependency a
+  command can install without an admin password.
+- **Ask the user to install these themselves:** **Node.js LTS** (nodejs.org; Mac also `brew install node`), **Git** (Mac
+  `xcode-select --install`; Windows git-scm.com) and **Python 3** (python.org), plus anything else that needs an installer window, admin
+  password or login. Check first (`node -v`, `git --version`, `python3 --version` / `python --version`), list only what is missing in one
+  message, wait, then re-run. Node is required to continue; Git and Python can follow.
+- If a permission prompt or the tool blocks an automatic install, show the command for the user to run. Never work around the block.
 
 ## Step 3 — verify (read-only)
 
@@ -59,7 +63,10 @@ Tell the user to **fully restart** Claude / Antigravity (MCP servers load at sta
 `node etsy-mcp-server/build/index.js` in a terminal and read its error; `ENOENT … uvx` → the uvx path is for another machine, re-run Step 2
 with `--force`.
 
-## Step 5 — connect the first Etsy shop (only if `list_accounts` is empty or the user wants another)
+## Step 5 — ask which account to set up, then connect it
+
+**Always ask after setup: "Konsa account setup karna hai?"** and wait. This system ships with no account: never assume or suggest a name from
+examples or docs. If accounts are already connected, list them and ask which one to work on or whether to connect another.
 
 Always the **remote** OAuth flow (the localhost one only works when the browser and Claude share a machine). Two steps, run in
 `etsy-mcp-server/`:

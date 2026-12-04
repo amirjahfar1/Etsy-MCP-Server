@@ -8,7 +8,7 @@ One page answering "what must exist before this listing can be created?". The ga
 
 | Need | From | Detail |
 |---|---|---|
-| Which account | YOU | An **active** account (`list_accounts`); deactivated accounts are blocked. `abbas_etsy` takes physical products only |
+| Which account | YOU | An **active** account (`list_accounts`); deactivated accounts are blocked |
 | Physical or digital | YOU | Sets `type`; digital also needs the downloadable file |
 | **Source of the product** (`sources`) | YOU | A supplier link (AliExpress/Merchize/Printify...) or explicit plain text ("in-house DTG print"). **Hard blocker: no draft without it** |
 | **Images** | YOU | At least 1, target 8-10 (hero first; size chart is always rank 2 when it exists; clothing requires a size chart). Put them in the product's staging folder; the agent renames, orders, adds alt text and uploads them itself |
@@ -32,7 +32,7 @@ One page answering "what must exist before this listing can be created?". The ga
 | **Clothing / apparel** | Size chart image; sizes x colors with price/quantity; `update_listing_inventory` for the variants |
 | **AliExpress / dropship** | `product-details.txt` (`templates/product-details/product-details.txt`): account, source link, product name, material, size, selling price, variations, personalization, 2-3 keywords, notes. Target buyer and selling points come from competitor analysis; reference listings come from searching the keywords; shipping per `shipping-rule.md` |
 | **Merchize** | The Merchize SKU/pricing sheet **and** the markup confirmed |
-| **Digital download** | The deliverable file (>= 1) attached with `upload_listing_file`; not allowed on `abbas_etsy` |
+| **Digital download** | The deliverable file (>= 1) attached with `upload_listing_file` |
 | **Personalized** | `personalization_questions` (text <= 45 chars, instructions <= 120 chars, no instructions on dropdowns, upload `max_allowed_files` >= 2) |
 
 ## 3. Account prerequisites (once per shop)

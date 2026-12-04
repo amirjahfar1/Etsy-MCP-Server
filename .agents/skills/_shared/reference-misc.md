@@ -37,7 +37,7 @@ already works:
   structure and rates. Read for `etsy-financial-report`, `etsy-pricing-audit`,
   `etsy-fee-watchdog`, or any "why was I charged X" question.
 
-These were pulled together 2026-08-06 after itrat_etsy's account was permanently
+These were pulled together 2026-08-06 after an earlier account was permanently
 suspended for repeated Creativity Standards violations — worth treating the
 production-partners and image-requirements guides above as live risk areas for this
 shop's supplier-sourced catalog, not just background reading.
@@ -65,13 +65,13 @@ This project also runs on Google Antigravity, not just Claude Code. Two independ
 
 ## Handing this project to someone else
 
-Someone getting a copy of this project for **their own** Etsy shop (not svgpngkingdom) needs to:
+Someone getting a copy of this project for **their own** Etsy shop needs to:
 
 1. **Copy the whole project folder**, including `.claude/skills/` and `.agent/skills/` — the skill playbooks are shop-agnostic and work unchanged for any shop.
 2. **Get their own Etsy Developer app** ([etsy.com/developers/register](https://www.etsy.com/developers/register)) for their own `ETSY_API_KEY` / `ETSY_SHARED_SECRET`.
 3. **Build the server**: `cd etsy-mcp-server && npm install && npm run build`.
 4. **Set their own credentials**: copy `etsy-mcp-server/.env.example` → `.env`, fill in their key/secret.
-5. **Connect their shop**: `node oauth-setup.js <their-shop-name>` — opens a browser, writes their own `accounts.json`. This is what makes every tool (`get_shop`, `update_listing`, etc.) operate on *their* shop instead of svgpngkingdom.
+5. **Connect their shop**: `node oauth-setup.js <their-shop-name>` — opens a browser, writes their own `accounts.json`. This is what makes every tool (`get_shop`, `update_listing`, etc.) operate on *their* shop instead of anyone else's.
 6. **Wire up their AI tool**:
    - *Claude Code*: `.mcp.json` itself is gitignored (it holds this machine's real API key/secret) — copy the committed `.mcp.json.example` to `.mcp.json` and fill in your own path/credentials (or delete the `env` block entirely — the server already falls back to reading its own `.env` file if the host doesn't inject these vars).
    - *Antigravity*: add the same `etsy`/`etsy-docs` entries to **their own** `~/.gemini/antigravity/mcp_config.json` per the section above — this is per-machine and can't be skipped by copying the project.

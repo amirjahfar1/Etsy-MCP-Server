@@ -5,7 +5,7 @@
 |---|---|---|---|
 | A | Listing ID | — | write as `=HYPERLINK("https://www.etsy.com/listing/<id>","<id>")`, same convention as `Orders!Listing ID` |
 | B | Listing Title | live Etsy (`get_listings_by_ids`/`get_listing`) | |
-| C | Account | the connected-account name, capitalized (`Itrat`, `Abbas`, …) — plain text, matches `Orders!Account`'s convention, no dropdown |
+| C | Account | the connected-account name, capitalized (e.g. `Shop1`) — plain text, matches `Orders!Account`'s convention, no dropdown |
 | D | Type | derived (`physical`/`download` from the live listing, or the local record's own `type` field) | dropdown: `Physical` / `Digital` |
 | E | Status | live Etsy `state` (`draft`→`Draft`, `active`→`Active`, `inactive`→`Inactive`, `edit`→`Edit (Frozen)`, `expired`→`Expired`, `sold_out`→`Sold Out`) | dropdown: `Draft` / `Active` / `Inactive` / `Edit (Frozen)` / `Expired` / `Sold Out` |
 | F | Price | live Etsy (`get_listings_by_ids` — the listing's current price, not the local record's, which can drift stale) | currency format |

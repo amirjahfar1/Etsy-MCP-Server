@@ -7,7 +7,9 @@
 //   node scripts/setup.mjs --lean-mcp [--allow github,gmail]  block every non-Etsy MCP server for this project (Claude, machine-local), then exit
 //   node scripts/setup.mjs --sync-skills           copy .claude/skills (source) into .agent/skills and .agents/skills, then exit
 //   node scripts/setup.mjs --check                 doctor only: reports PASS/WARN/FAIL, changes nothing
-//   flags: --force (regenerate MCP configs even if present) --skip-install (don't npm ci) --no-smoke
+//   flags: --force (regenerate MCP configs even if present) --skip-install (don't npm ci) --no-smoke --no-auto-install (don't install uv)
+//
+// Installs by itself what a command can install (npm packages, uv). Node.js, Git and Python are installed by the owner; setup lists them.
 //
 // Secrets: the MCP server reads etsy-mcp-server/.env itself, so no API key/secret is ever written into .mcp.json or the
 // global Antigravity config. Nothing here is ever committed (.env, accounts.json, .mcp.json, sheets-*.json are gitignored).
@@ -77,10 +79,26 @@ const nodeMajor = Number(process.versions.node.split(".")[0]);
 nodeMajor >= 18 ? say("PASS", `Node ${process.versions.node}`) : say("FAIL", `Node ${process.versions.node} is too old (need >= 18)`, "Install the LTS from https://nodejs.org and re-run");
 const npmOk = run("npm", ["-v"]).status === 0;
 npmOk ? say("PASS", "npm available") : say("FAIL", "npm not found", "Reinstall Node.js (npm ships with it)");
-const uvx = which("uvx");
+// Installed by the owner (need an installer / admin password): Node.js, Git, Python. Installed by this script: npm packages, uv.
+const GET = {
+  git: { mac: "xcode-select --install", windows: "https://git-scm.com/download/win", linux: "sudo apt install git (or your distro's package manager)" },
+  python: { mac: "https://www.python.org/downloads/ (or: brew install python)", windows: "https://www.python.org/downloads/ (tick 'Add python.exe to PATH')", linux: "sudo apt install python3" },
+};
+const works = (cmd) => run(cmd, ["--version"]).status === 0; // `which` is not enough: Windows/macOS ship placeholder stubs
+works("git") ? say("PASS", "git available") : say("WARN", "Git is not installed (needed for system updates and shop data sync)", `Install it yourself: ${GET.git[myOs]}`);
+works("python3") || works("python") ? say("PASS", "Python available") : say("WARN", "Python is not installed (needed by the optional token-optimisation tools)", `Install it yourself: ${GET.python[myOs]}`);
+
+// uv (provides uvx, used by the Google Sheets MCP) installs per user with one command, no admin password.
+const findUvx = () => which("uvx") || [".local", ".cargo"].map((d) => path.join(os.homedir(), d, "bin", process.platform === "win32" ? "uvx.exe" : "uvx")).find(exists) || null;
 const UV_INSTALL = myOs === "windows" ? 'powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"' : "curl -LsSf https://astral.sh/uv/install.sh | sh";
-uvx ? say("PASS", `uvx found (${uvx}) — needed for the Google Sheets MCP`) : say("WARN", "uvx (from the 'uv' tool) not found — the Google Sheets MCP will be skipped", `Install it, then re-run:  ${UV_INSTALL}`);
-if (!which("git")) say("WARN", "git not found (only needed to pull updates from GitHub)");
+let uvx = findUvx();
+if (!uvx && !CHECK && !flag("--sync-skills") && !flag("--lean-mcp") && !flag("--no-auto-install")) {
+  console.log(`\nInstalling uv (${UV_INSTALL})…`);
+  if (process.platform === "win32") spawnSync("powershell", ["-ExecutionPolicy", "ByPass", "-c", "irm https://astral.sh/uv/install.ps1 | iex"], { stdio: "inherit" });
+  else spawnSync("sh", ["-c", UV_INSTALL], { stdio: "inherit" });
+  uvx = findUvx();
+}
+uvx ? say("PASS", `uvx found (${uvx}) — needed for the Google Sheets MCP`) : say("WARN", "uvx (from the 'uv' tool) not found — the Google Sheets MCP will be skipped", CHECK ? "Run: node scripts/setup.mjs (installs it)" : `Automatic install did not run or failed. Command: ${UV_INSTALL}`);
 
 // ---------- 3. dependencies built for THIS OS ----------
 const nm = path.join(SRV, "node_modules"), bin = path.join(nm, ".bin");
@@ -287,7 +305,12 @@ if (!CHECK && !fails) {
   console.log("\nNext:");
   console.log(`  1. Restart ${[wantClaude && "Claude", wantAnti && "Antigravity", wantCodex && "Codex"].filter(Boolean).join(" / ")} so it reloads the MCP servers.`);
   console.log(`  2. Open this folder (${ROOT}) in it.`);
-  console.log(`  3. ${accounts && Object.keys(accounts).length ? 'Say: "list accounts" to verify, then "onboard <account>" to build the shop DNA.' : "Connect your first shop (SETUP.md → 'Connect a shop'), then say \"onboard <account>\"."}`);
+  if (accounts && Object.keys(accounts).length) console.log('  3. Say: "list accounts" to verify, then say which account to set up.');
+  else {
+    console.log("  3. Which account do you want to set up?");
+    const name = await ask("     Account name (any short name, e.g. my-shop), or Enter to decide later:", "");
+    console.log(`     Connect it: cd etsy-mcp-server && node oauth-setup.js ${name || "<account-name>"} --init   (SETUP.md → 'Connect a shop'), then say "onboard ${name || "<account-name>"}".`);
+  }
 }
 rl?.close();
 process.exit(fails ? 1 : 0);

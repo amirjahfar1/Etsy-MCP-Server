@@ -31,7 +31,7 @@ Thank you for your understanding!
   min/max_delivery_days from the listing's real shipping profile).
 - **Physical listings only.** Digital/download listings don't ship, so this footer
   doesn't apply to them — confirmed with the user 2026-07-30 when bulk-adding this to
-  itrat_etsy's catalog (39 physical listings got it; 8 digital SVG/clipart listings
+  one earlier catalog (39 physical listings got it; 8 digital SVG/clipart listings
   were explicitly excluded).
 - **Applies to every skill that creates or rewrites a physical listing's description**
   (`etsy-create-listing`, `etsy-new-listing-copywriter`, `etsy-copy-listing`,

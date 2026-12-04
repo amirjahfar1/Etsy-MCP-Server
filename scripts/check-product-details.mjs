@@ -67,7 +67,6 @@ try {
     const hit = Object.keys(accounts).find((n) => n.toLowerCase() === a.toLowerCase() || (accounts[n].shop_name || "").toLowerCase() === a.toLowerCase());
     if (!hit) warnings.push(`ACCOUNT "${a}" does not match a connected account (use the name from list_accounts: ${Object.keys(accounts).join(", ") || "none"}).`);
     else if (accounts[hit].status === "deactivated") warnings.push(`Account "${hit}" is deactivated: reactivate it (set_account_status) or choose another account.`);
-    else if (digital && /abbas/i.test(hit)) warnings.push("abbas_etsy sells physical products only (owner rule): this is digital.");
   }
 } catch { /* optional */ }
 
