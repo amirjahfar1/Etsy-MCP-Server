@@ -83,7 +83,7 @@ Next say **"onboard my-shop"** — the system asks whether the shop is new or al
 
 ## 6 · Updating
 
-`git pull`, then `node scripts/setup.mjs`. Maintainers edit shared skills in `.claude/skills/`, sync both mirrors as above, and commit the source and mirror changes together.
+Type `/update-project` (Codex: `$update-project`), or run `git pull`, then `node scripts/setup.mjs`. Maintainers edit shared skills in `.claude/skills/`, sync both mirrors as above, and commit the source and mirror changes together.
 
 ## Optional: image generation (logo, banner, listing images)
 

@@ -5,10 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, readJson, exists } from "./_lib.mjs";
 
-export function buildDashboard() {
+// onlyType + outFile: one product type only, for the copy kept in the product folder.
+export function buildDashboard(onlyType, outFile) {
   const lib = path.join(ROOT, "data", "keyword-library"), indexFile = path.join(lib, "index.json");
   if (!exists(indexFile)) return null;
-  const types = Object.entries(readJson(indexFile)).map(([type, e]) => {
+  const types = Object.entries(readJson(indexFile)).filter(([t]) => !onlyType || t === onlyType.toLowerCase().replace(/'/g, "").split(/[^a-z0-9]+/).filter(Boolean).join(" ")).map(([type, e]) => {
     const md = fs.readFileSync(path.join(ROOT, e.file), "utf8").replace(/\r\n/g, "\n");
     const sections = md.split("\n## ").slice(1).map((block) => {
       const lines = block.split("\n");
@@ -87,7 +88,7 @@ for(const id of ["q","not"])$(id).oninput=draw;$("measured").onchange=draw;$("fi
 D.forEach((d,i)=>{const o=el("option",d.type+" ("+d.date+")");o.value=i;$("type").append(o)});
 $("type").onchange=load;if(D.length)load();
 </script></body></html>`;
-  const out = path.join(lib, "dashboard.html");
+  const out = outFile || path.join(lib, "dashboard.html");
   fs.writeFileSync(out, html);
   return out;
 }

@@ -4,7 +4,7 @@
 - Primary keyword appears within the first ~40 characters (front-loaded).
 - Characters `% : & +` each appear at most once.
 - No word three times and no back-to-back rephrasing of the same phrase (the product noun may appear twice; see Repetition in the SEO standards).
-- Title shorter than **130 characters** -> flag as unused keyword space (target 135-140, owner decision 2026-10-21); advisory, with the fix being another distinct evidenced keyword phrase, never padding.
+- Title shorter than **90** or longer than **125** characters -> advisory flag (rule: `../_shared/etsy-seo-standards.md` -> Title); never fix with padding.
 
 ### Tags
 - Exactly 13 tags present — flag any unused slots.

@@ -16,7 +16,7 @@ One page answering "what must exist before this listing can be created?". The ga
 | Price | YOU | The owner decides the price; the agent only reports the market's list and actual sale prices |
 | Personalized? | YOU | Yes/no, and what the buyer enters (name/date/photo...). Never inherited from another listing |
 | Variants (sizes/colors/...) | YOU | Each option with its price and quantity, if any |
-| Title, 13 tags, description | SYSTEM | Rank-first research (`node scripts/keyword-stats.mjs`), tag slot model, Copy QA Gate, 135-140 character title, DELIVERY TIME FRAME block (computed from the real profiles) |
+| Title, 13 tags, description | SYSTEM | Rank-first research (`node scripts/keyword-stats.mjs`), tag slot model, Copy QA Gate, meaningful 90-125 character title, DELIVERY TIME FRAME block (computed from the real profiles) |
 | `taxonomy_id` | SYSTEM | Taken from real reference listings, never guessed; `find_taxonomy` searches Etsy's category tree for candidates and checks the id |
 | `materials`, `styles` (max 2, **create-time only**) | SYSTEM + YOU | Materials from the spec; styles from the matched aesthetic |
 | Shop section, return policy | SYSTEM | Picked from the account's existing ones (or "none") |

@@ -24,13 +24,7 @@ or Recipient]`
   Father Shirt Dad Gift" reads as spam and costs clicks). Each segment covers a
   *different* buyer angle: what it is, who it's for or the occasion,
   material/style/format modifier.
-- **Use the full length: target 135-140 characters, never above 140** (owner
-  decision 2026-10-21, final: use the maximum so more buyer keywords fit). Fill
-  characters 1-40 from the rank-first data, then add distinct, evidenced
-  keyword phrases (material, recipient, occasion, motif synonym, second style)
-  until the title is within 135-140. If the first pass lands short, do not call
-  it done: find another genuine buyer angle. Never fill the gap with padding or
-  repeated words. See `../_shared/etsy-seo-standards.md` -> Title.
+- **Length and structure:** 90-125 characters (never above 140), 1-2 target terms plus general phrases, reads as a product name. Full rule: `../_shared/etsy-seo-standards.md` -> Title.
 - If the user asks for a "meta title": Etsy has no separate meta-title
   field — the title IS the Google/page headline. Answer with the title.
 

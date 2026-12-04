@@ -23,7 +23,7 @@ Read ONLY the row that matches the request. Auto-generated file list: `.claude/t
 | Shop DNA on another PC / employee, "shop data sync" | none | `shop-sync-guide.md` | none | `shop-sync.mjs` |
 | Sourcing a product | `etsy-supplier-sourcing` | `supplier-sourcing-sheet-guide.md` | none | none |
 | Changing the system itself | none | `system-change-checklist.md` | none | `setup.mjs --check`, `--sync-skills` |
-| Setup / upgrade / Antigravity | `etsy-setup`, `etsy-system-upgrade` | `reference-misc.md`, `project-layout.md` | none | `setup.mjs`, `upgrade.mjs`, `UPGRADE.md`, `SETUP.md` |
+| Setup / upgrade / Antigravity | `etsy-setup`, `etsy-system-upgrade`, `update-project` | `reference-misc.md`, `project-layout.md` | none | `setup.mjs`, `upgrade.mjs`, `UPGRADE.md`, `SETUP.md` |
 | Where is X stored / connect account | none | `project-layout.md` | none | `etsy-mcp-server/accounts.json` |
 | Token cost / long chat | `token-audit`, `tips`, `handoff` | `.agents/skills/token-optimisation/` | none | `/token-meter`, `/savings` |
 

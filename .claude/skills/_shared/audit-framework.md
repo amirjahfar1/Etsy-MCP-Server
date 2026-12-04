@@ -22,7 +22,7 @@ Name the problem type, with its evidence: **not found** (few views: tags, title,
 ## B. Checks per area
 - **Product:** open every image; write what it really is; any claim a photo contradicts is High.
 - **Tags:** per-tag report card (`etsy-audit-listing/parts/02-keyword-evidence-audit.md`, K2): own rank, live listings, strength, demand; verdict Keep / Keep low priority / Replace / Rewrite. Also unused slots, over 20 characters, duplicates.
-- **Title:** primary keyword complete in the first 40; length against 135-140; reads like a product name; repetition; matches kept tags and the photos; difference from the strongest competitors.
+- **Title:** primary keyword complete in the first 40; length against the title rule (`etsy-seo-standards.md`); reads like a product name; repetition; matches kept tags and the photos; difference from the strongest competitors.
 - **Description:** first 160 characters; what it is, size, material, use, care, what is included, delivery block; buyer questions competitors answer and this one does not; keywords used naturally.
 - **Featured image:** download and **open it**, then open the featured images of 5-8 strong competitors for the primary keyword. Compare in a table: product clearly the subject, fills the square crop, still readable at thumbnail size, sharp and well lit, true color, background contrast, scale or on-model context, text/collage/watermark clutter, stands out in the row. Verdict Strong / Weak / Poor with the concrete reshoot or reorder instruction. This is visual judgment, not measured data.
 - **Gallery and video:** count, order, missing angles (size, detail, in use, packaging), video present.
@@ -62,7 +62,7 @@ Show points lost per area and why. No data (new listing, no reviews): mark "not 
 IDs F1, F2... Severity High / Medium / Low, sorted High first. No finding without evidence. Photo reshoots are the owner's.
 
 ## E. Keywords: keep or research again
-Run **new full research** (`etsy-keyword-research`: product from photos, top 100, groups, dashboard, proposal, owner's yes) when any is true:
+Run **new full research** (`etsy-keyword-research`: product from photos, top listings, keyword dashboard, proposal, owner's yes) when any is true:
 - fewer than 7 of the current tags are Keep or Keep low priority;
 - the main keyword in the title does not match the product;
 - the library has no research for this product type, or it is over 30 days old;

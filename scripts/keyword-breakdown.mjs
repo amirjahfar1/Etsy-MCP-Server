@@ -84,7 +84,8 @@ if (cmd === "table" && target) {
 } else if (cmd === "check" && target) {
   const d = readJson(path.resolve(target));
   const title = d.title || "", tags = d.tags || [], desc = d.description || "", fail = [];
-  if (title.length < 135 || title.length > 140) fail.push(`title is ${title.length} characters (needs 135-140)`);
+  if (title.length < 90 || title.length > 140) fail.push(`title is ${title.length} characters (target 90-125, never above 140)`);
+  else if (title.length > 125) console.log(`Note: title is ${title.length} characters, above the 90-125 target.`);
   if (!d.primary || !has(title.slice(0, 40), d.primary)) fail.push("primary keyword is not complete inside the first 40 title characters");
   for (const c of "%:&+") if (title.split(c).length > 2) fail.push(`"${c}" used more than once in the title`);
   const count = new Map();

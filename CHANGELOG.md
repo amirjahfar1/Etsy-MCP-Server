@@ -4,6 +4,13 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.9.0] - 2026-12-05
+- `scripts/keyword-research.mjs`: pulls, counts, picks winning listings (reviews, favorites or rank) and saves JSON plus HTML into the product folder, so raw results no longer pass through the model.
+- 5-7 follow-up searches are variations of the given keywords. Chat shows the top 25 keywords.
+- Title rule: 90-125 characters (max 140), 1-2 target terms, must read as a product name.
+- New command `/update-project`: pulls the latest system from GitHub and verifies it.
+- Migration: `node scripts/setup.mjs --sync-skills`; restart the AI tool.
+
 ## [2.8.40] - 2026-12-04
 - Spreadsheet IDs removed from system files; Google Sheets is now optional, with IDs in `data/sheets.json` (`_shared/google-sheets-optional.md`).
 - Migration: if you use the sheets, copy `templates/sheets.example.json` to `data/sheets.json` and paste your own spreadsheet IDs; then `node scripts/setup.mjs --sync-skills`.
