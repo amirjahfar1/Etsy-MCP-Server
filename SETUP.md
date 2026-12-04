@@ -31,7 +31,7 @@ Or just tell the AI: *"setup karo"* — the **`etsy-setup`** skill asks the same
 |---|---|---|
 | `etsy-mcp-server/.env` | `ETSY_API_KEY` and `ETSY_SHARED_SECRET` from your Etsy Developer App (etsy.com/developers → your app → *Keystring* / *Shared secret*) | Setup prompts for them, or edit the file yourself. **Never paste them into an AI chat.** |
 | `etsy-mcp-server/accounts.json` | Your connected shops + tokens | Connect a shop (section 4), or copy the file from your other machine |
-| `sheets-oauth.json`, `sheets-token.json` (project root) | Google Sheets access for the order/ready-products sheets | Copy from your other machine. Without them only sheet features are skipped, everything else works. |
+| `sheets-oauth.json`, `sheets-token.json` (project root) | **Optional.** Google Sheets access, only if you want the sheet features | Skip it: everything else works. To use sheets, add both files and your spreadsheet IDs in `data/sheets.json` (see `.claude/skills/_shared/google-sheets-optional.md`). |
 
 All of these are gitignored — they never reach GitHub. Moving to a new computer = `git clone` + copy those files + run setup.
 

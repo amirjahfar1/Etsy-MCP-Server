@@ -1,5 +1,7 @@
 # "Ready Products" Google Sheet — jewelry status tracker
 
+> **Optional feature.** Only when `data/sheets.json` has its ID: `google-sheets-optional.md`.
+
 Referenced by `etsy-create-listing` and any ad-hoc jewelry create/publish flow
 that touches a product staged in `Add Product/Jewelry Products/`. This is a
 **Google Sheet**, reached through the `google-sheets` MCP server — not a
@@ -9,10 +11,10 @@ discipline as this project's local data stores (`data/listings/`,
 
 ## Where it lives
 
-- Spreadsheet ID: `1AiIjKdxvsne4giYdT6mc266xr8Ly87e2q7SHiU_HpNA`
+- Spreadsheet ID: `<sheets.json: ready_products>`
 - Tab: `Ready Products`
 - This is a **different spreadsheet** from the "Etsy Order" sheet
-  (`1sKw8DjlHPFxHtlR_0r4JJtWI1KhoSW7EUxXpPMDTEE4`, see
+  (`<sheets.json: etsy_order>`, see
   `order-management-sheet-guide.md`) — don't confuse the two. The "Etsy
   Order" sheet tracks orders/customers across every account; this sheet
   tracks jewelry product staging/publish status only.

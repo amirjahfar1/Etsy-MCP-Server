@@ -19,7 +19,7 @@ any real lookup or write, this file is the trigger/entry-point summary.
 ## The spreadsheet
 
 - Title **"Etsy Ecommerce"**, spreadsheet ID
-  `1AiIjKdxvsne4giYdT6mc266xr8Ly87e2q7SHiU_HpNA`.
+  `<sheets.json: supplier_sourcing>`.
 - Three tabs this skill manages: **`Suppliers`**, **`Shops`**,
   **`Product Research List`**. The spreadsheet has other tabs (`Content`,
   `Resources`, `Prices by Products`, `Sheet3`) that are out of scope — don't

@@ -146,7 +146,7 @@ if (accounts && Object.keys(accounts).length) {
   say("PASS", `${Object.keys(accounts).length} Etsy account(s) connected (${act.length} active)`);
 } else say("WARN", "No Etsy account connected yet (etsy-mcp-server/accounts.json missing/empty)", "Connect one: cd etsy-mcp-server && node oauth-setup.js <account-name> --init  (full steps: SETUP.md → 'Connect a shop')");
 const sheetsFiles = ["sheets-oauth.json", "sheets-token.json"].every((f) => exists(path.join(ROOT, f)));
-sheetsFiles ? say("PASS", "Google Sheets credentials present") : say("WARN", "sheets-oauth.json / sheets-token.json not in the project root — Google Sheets MCP will be skipped", "Copy both files from the machine that has them (they are gitignored). Everything except order/sheet sync works without them.");
+sheetsFiles ? say("PASS", "Google Sheets credentials present") : say("INFO", "Google Sheets not set up (optional). Everything else works; to use sheets later see .claude/skills/_shared/google-sheets-optional.md");
 
 // ---------- 7. MCP configs ----------
 const entries = { etsy: { type: "stdio", command: "node", args: [built] }, "etsy-docs": { type: "http", url: "https://mcp.api.etsycloud.com/mcp" } };

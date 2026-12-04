@@ -31,7 +31,7 @@ This is a live, buyer-facing action (an actual email lands in a real customer's 
 **ON-DEMAND ONLY (explicit user instruction, 2026-10-23, STRICT): do not read, write, sync or register anything in the "Etsy Order" sheet unless the user explicitly asks for it in that message** ("pull orders to the sheet", "update the sheet", "sheet mein save karo", "register in the order sheet"...). It is never part of a normal request: not after connecting an account, not in order/customer lookups, not in `etsy-ship-assistant`/`etsy-morning-briefing`/`etsy-setup`, not as a "bookkeeping" side step. Use live Etsy tools for orders by default. The automatic-sync wording below applies only once the user has asked. This restriction covers only this sheet (the Ready Products, Rings keyword and supplier-sourcing sheets keep their own rules).
 
 There is a connected Google Sheet, titled **"Etsy Order"**
-(spreadsheet ID `1sKw8DjlHPFxHtlR_0r4JJtWI1KhoSW7EUxXpPMDTEE4`, tabs
+(spreadsheet ID `<sheets.json: etsy_order>`, tabs
 `Orders`/`Index`), reached through the `google-sheets` MCP server (see
 `.mcp.json`). This is the shop's standing order-management and (in the
 absence of any dedicated customer object in Etsy's API) de facto

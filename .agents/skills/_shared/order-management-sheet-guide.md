@@ -1,5 +1,7 @@
 # Order Management Sheet — shared schema & sync mechanics
 
+> **Optional feature.** Only when `data/sheets.json` has its ID: `google-sheets-optional.md`.
+
 Referenced by `etsy-order-sheet-sync` (the skill that owns this workflow) and
 by any other skill that touches orders and should keep the sheet current
 (`etsy-ship-assistant` after a shipment is confirmed, `etsy-morning-briefing`
@@ -13,8 +15,8 @@ through the `google-sheets` MCP server (see `.mcp.json`), not a local
 ## The sheet
 
 - **Title:** "Etsy Order"
-- **Spreadsheet ID:** `1sKw8DjlHPFxHtlR_0r4JJtWI1KhoSW7EUxXpPMDTEE4`
-- **URL:** https://docs.google.com/spreadsheets/d/1sKw8DjlHPFxHtlR_0r4JJtWI1KhoSW7EUxXpPMDTEE4
+- **Spreadsheet ID:** `<sheets.json: etsy_order>`
+- **URL:** https://docs.google.com/spreadsheets/d/<sheets.json: etsy_order>
 - **Tabs:**
   - **`Orders`** — one row per **line item** (per transaction), not per
     receipt — a multi-item order produces multiple consecutive rows sharing

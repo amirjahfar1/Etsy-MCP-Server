@@ -1,12 +1,14 @@
 # "Rings Keyword Research - eRank" Google Sheet — the jewelry keyword source
 
+> **Optional feature.** Only when `data/sheets.json` has its ID: `google-sheets-optional.md`.
+
 Used by every jewelry listing flow (`etsy-create-listing`, `etsy-new-listing-copywriter`, `etsy-optimize-listing`, `etsy-seasonal-keywords`,
 rank-first title work) as **market evidence**, next to `scripts/keyword-stats.mjs`. It is a Google Sheet reached through the `google-sheets` MCP
 server (read and write allowed: it is the owner's own sheet, local-adjacent bookkeeping, not an Etsy write, no confirmation needed).
 It is **not** an Etsy account call, so it is allowed even when the owner has said "no account work".
 
 ## Where it lives
-- Spreadsheet ID: `1wwyTwcAaiGOQ4J3MtbOVBLPnOy08EdcZJz2JEYexVlo` (different from "Etsy Order" and "Ready Products").
+- Spreadsheet ID: `<sheets.json: jewelry_keywords>` (different from "Etsy Order" and "Ready Products").
 - Currently covers **rings** (78 researched keywords with eRank Pro numbers + 73 seed terms to research). Other jewelry types (necklaces, earrings, bracelets) get their own sheet or tabs later; keep the same columns.
 
 ## Tabs
@@ -30,7 +32,7 @@ It is **not** an Etsy account call, so it is allowed even when the owner has sai
 A keyword passes only when Searches, Clicks and CTR are green, Etsy Listings are green, KD < 50 and it is jewellery-relevant. Branded terms on the AVOID list (chrome hearts, oura, pandora, disney, swarovski, david yurman, james avery) are never used.
 
 ## How a listing flow uses it
-1. Read the `Keywords` tab: `get_sheet_data` spreadsheet `1wwyTwcAaiGOQ4J3MtbOVBLPnOy08EdcZJz2JEYexVlo`, sheet `Keywords`, range `A1:S`. (To see only one style or category, read `By Style` / `By Category` instead.)
+1. Read the `Keywords` tab: `get_sheet_data` spreadsheet `<sheets.json: jewelry_keywords>`, sheet `Keywords`, range `A1:S`. (To see only one style or category, read `By Style` / `By Category` instead.)
 2. Drop every row whose Priority is `EXCLUDE`. Treat `TEST` and `BRAND CHECK` rows as "ask the owner first / verify".
 3. Match the product to its **Category** and to the **Primary/Extra Style** found by the aesthetic match (gate A9). Candidates = rows in that category plus rows whose style matches. Order by Priority (`A+ Empty niche`, `A`, `B`, `C`), then Avg Searches.
 4. Use the result as evidence, like a top-40 pull: head term and format in the title's first 40 characters, `Tag-ready = YES` rows as tags (still respecting the 13-tag slot model), `NO` rows as title phrases. Say in the report which keywords came from this sheet and their Searches / Listings / KD, quoted from the sheet, not from memory.

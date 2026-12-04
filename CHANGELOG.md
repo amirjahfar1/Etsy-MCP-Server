@@ -4,6 +4,10 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.8.40] - 2026-12-04
+- Spreadsheet IDs removed from system files; Google Sheets is now optional, with IDs in `data/sheets.json` (`_shared/google-sheets-optional.md`).
+- Migration: if you use the sheets, copy `templates/sheets.example.json` to `data/sheets.json` and paste your own spreadsheet IDs; then `node scripts/setup.mjs --sync-skills`.
+
 ## [2.8.39] - 2026-12-04
 - Fresh-install ready: all account-specific names, IDs and rules removed from system files (including the one-account "no digital listings" rule).
 - Removed a real API key and shared secret that were written in `project-layout.md`.
@@ -203,7 +207,7 @@ anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 - Migration: none (the bank is local data; re-create it from the sheet if wanted).
 
 ## [2.5.0] - 2026-10-21
-- **Jewelry keyword sheet integrated** ("Rings Keyword Research - eRank", id `1wwyTwcAaiGOQ4J3MtbOVBLPnOy08EdcZJz2JEYexVlo`): new guide `_shared/jewelry-keywords-sheet-guide.md`, CLAUDE.md standing rule, gate B1c in `listing-gates.md`. The sheet itself was organised: `Keywords` got Category / Style Group / Primary Style / Extra Styles / Family / Flags / Ratio / Priority / Tag-ready columns, two live tabs `By Category` and `By Style` (with a style explorer) were added, wrong-intent rows are marked EXCLUDE, numbers stored as text were converted to real numbers. 73 seed terms from the `Styles & Types` tab were added to `Keywords` (Status `TO RESEARCH`, no numbers, hidden from the views) so `Keywords` is the one complete list.
+- **Jewelry keyword sheet integrated** ("Rings Keyword Research - eRank", id `<removed>`): new guide `_shared/jewelry-keywords-sheet-guide.md`, CLAUDE.md standing rule, gate B1c in `listing-gates.md`. The sheet itself was organised: `Keywords` got Category / Style Group / Primary Style / Extra Styles / Family / Flags / Ratio / Priority / Tag-ready columns, two live tabs `By Category` and `By Style` (with a style explorer) were added, wrong-intent rows are marked EXCLUDE, numbers stored as text were converted to real numbers. 73 seed terms from the `Styles & Types` tab were added to `Keywords` (Status `TO RESEARCH`, no numbers, hidden from the views) so `Keywords` is the one complete list.
 - Migration: none for the system files. Anyone using their own copy of the sheet must give the `google-sheets` MCP access to it and replace the spreadsheet id in the guide and CLAUDE.md.
 
 ## [2.4.0] - 2026-10-21

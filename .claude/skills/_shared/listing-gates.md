@@ -40,7 +40,7 @@ Not every gate applies to every flow. `C` = create/clone, `O` = optimize/rewrite
 | B0 | **Keyword research first**: full breakdown table, competitor title/description analysis, gaps and a keyword proposal with reasons are shown, and the owner says yes **before** any title/tags/description; the draft passes `keyword-breakdown.mjs check` | C O | `etsy-keyword-research` skill |
 | B1 | **Rank-first title**: top-40 pulled to a file, `node scripts/keyword-stats.mjs` run, pattern table shown (numbers from the script, never counted by eye), title built from it; title uses the full allowed length (target 135-140, max 140) filled with distinct evidenced keywords, never padding | C O S(title edits) | `rank-first-title-guide.md` |
 | B1b | **Tag slot model**: 13 tags by slot, exact head term as a tag, >=10 of 13 evidenced, <=3 labelled "own angle", no expired season, no tag the photo contradicts | C O S | `etsy-seo-standards.md` Tag slot model, `tag-templates.md` |
-| B1c | `J`: read the "Rings Keyword Research - eRank" sheet for the product's category and matched style; use `A+`/`A`/`B` keywords as evidence, skip `EXCLUDE`; quote its numbers | C O S | CLAUDE.md "Rings Keyword Research sheet is the jewelry keyword source"; `jewelry-keywords-sheet-guide.md` |
+| B1c | `J`, only if the sheet is set up (`google-sheets-optional.md`): read the "Rings Keyword Research - eRank" sheet for the product's category and matched style; use `A+`/`A`/`B` keywords as evidence, skip `EXCLUDE`; quote its numbers | C O S | CLAUDE.md "Rings Keyword Research sheet is the jewelry keyword source"; `jewelry-keywords-sheet-guide.md` |
 | B2 | Reference listings pulled -> report their **average list price AND average actual sale price after active promotions** (`get_buyer_prices`), % on sale, median discount, and the same for the listing being analysed. The owner decides the price; the system only reports (rule unchanged, 2026-10-21) | C O | CLAUDE.md step 3b; `etsy-seo-standards.md` Actual sale price |
 | B3 | `taxonomy_id` comes from real reference listings, not memory; `find_taxonomy` finds candidates, validates an id and shows its full path (fallback when no reference listing exists) | C | CLAUDE.md "taxonomy_id is always sourced from real reference listings" |
 | B4 | Copy QA Gate (no em dashes, grade 5-7, no AI-tells, no `AliExpress/dropshipping` words, not copied) — before showing **and** before writing | C O S | `etsy-seo-standards.md` |
@@ -69,7 +69,7 @@ Not every gate applies to every flow. `C` = create/clone, `O` = optimize/rewrite
 | D2 | Every final tag saved to `data/tags-database.json` (no duplicates; increment instead) | `tags-database-guide.md` |
 | D3 | `data/product-registry.json` entry + `sources` propagated to sibling listings of the same `product_id` | `product-registry-guide.md` |
 | D4 | `data/title-patterns.json` updated if a new rank-first pattern was researched | `rank-first-title-guide.md` |
-| D5 | `J`: "Ready Products" sheet row → `Draft` on create, `Published` on activate | `ready-products-sheet-guide.md` |
+| D5 | `J`, only if the sheet is set up (`google-sheets-optional.md`): "Ready Products" sheet row → `Draft` on create, `Published` on activate | `ready-products-sheet-guide.md` |
 | D6 | `J`: rename the product's staging folder with the ` - created` suffix | CLAUDE.md "Add Product/Jewelry Products" |
 | D7 | Replacement of a frozen/deactivated listing collapses to exactly one current record per `product_id` | CLAUDE.md "a deactivated/replaced listing collapses…" |
 

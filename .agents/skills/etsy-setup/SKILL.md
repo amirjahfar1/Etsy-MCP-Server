@@ -83,6 +83,8 @@ Shop on its **own** Etsy Developer App (different keystring/secret) → set the 
 Windows cmd `set ETSY_API_KEY=…&& set ETSY_SHARED_SECRET=…&& node oauth-setup.js …`. Verify with `get_shop` for that `account`, then follow
 CLAUDE.md "Connecting a new account" (registering in the "Etsy Order" sheet, step 5, only if the user asks).
 
+**Google Sheets is optional:** don't ask for sheet files or IDs during setup; set them up only if the user asks (`../_shared/google-sheets-optional.md`).
+
 ## Step 6 — hand off
 
 Finish with: *"Setup done. Say `onboard <account>` and I'll ask whether it's a new or running shop and build its DNA."* → `etsy-shop-onboarding`.

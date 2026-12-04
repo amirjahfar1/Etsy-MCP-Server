@@ -22,7 +22,7 @@ duplicate of the mechanics.
 
 ## The sheet
 
-- Title **"Etsy Order"**, spreadsheet ID `1sKw8DjlHPFxHtlR_0r4JJtWI1KhoSW7EUxXpPMDTEE4`.
+- Title **"Etsy Order"**, spreadsheet ID `<sheets.json: etsy_order>`.
 - `Orders` tab = one row per **line item**, keyed by **(Account, Receipt ID,
   Listing ID)** — never Receipt ID alone, since this sheet spans every
   connected account and receipt IDs are only unique per-shop; and never

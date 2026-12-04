@@ -1,5 +1,7 @@
 # Supplier & Sourcing Sheet — shared schema & mechanics
 
+> **Optional feature.** Only when `data/sheets.json` has its ID: `google-sheets-optional.md`.
+
 Referenced by `etsy-supplier-sourcing` (the skill that owns this workflow).
 This is a **live Google Sheet**, separate from the "Etsy Order" sheet
 (`order-management-sheet-guide.md`) — different spreadsheet, different
@@ -9,8 +11,8 @@ purpose (sourcing/research, not order fulfillment), reached through the same
 ## The spreadsheet
 
 - **Title:** "Etsy Ecommerce"
-- **Spreadsheet ID:** `1AiIjKdxvsne4giYdT6mc266xr8Ly87e2q7SHiU_HpNA`
-- **URL:** https://docs.google.com/spreadsheets/d/1AiIjKdxvsne4giYdT6mc266xr8Ly87e2q7SHiU_HpNA
+- **Spreadsheet ID:** `<sheets.json: supplier_sourcing>`
+- **URL:** https://docs.google.com/spreadsheets/d/<sheets.json: supplier_sourcing>
 - **Tabs in scope for this skill** (added 2026-08-01):
   - **`Suppliers`** (sheet ID `162848423`) — every sourcing option
     (AliExpress/Merchize/other) for products this shop lists, with cost and

@@ -83,6 +83,10 @@ Every new physical listing takes its shipping and processing profile from `.clau
 
 → Read `.claude/skills/_shared/jewelry-rules.md` (section above, verbatim) for ANY jewelry listing: shipping per `shipping-rule.md`, who_made=someone_else + production partner, generic profile naming.
 
+## Standing rule — Google Sheets is optional (owner instruction 2026-12-04)
+
+Every sheet rule below applies only when the user wants it and `data/sheets.json` holds that sheet's ID; otherwise skip it silently, never block a listing. Full rule: `.claude/skills/_shared/google-sheets-optional.md`.
+
 ## Standing rule — every jewelry draft/publish syncs its status to the "Ready Products" Google Sheet
 
 → Read `.claude/skills/_shared/jewelry-rules.md` (section above, verbatim) after a jewelry draft/publish: Ready Products sheet status (google-sheets MCP is disabled in this project; enable it first if the sync is needed).
