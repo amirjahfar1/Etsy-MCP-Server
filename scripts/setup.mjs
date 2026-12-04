@@ -305,7 +305,7 @@ if (!CHECK && !fails) {
   console.log("\nNext:");
   console.log(`  1. Restart ${[wantClaude && "Claude", wantAnti && "Antigravity", wantCodex && "Codex"].filter(Boolean).join(" / ")} so it reloads the MCP servers.`);
   console.log(`  2. Open this folder (${ROOT}) in it.`);
-  if (accounts && Object.keys(accounts).length) console.log('  3. Say: "list accounts" to verify, then say which account to set up.');
+  if (accounts && Object.keys(accounts).length) console.log("  3. Accounts already connected: nothing else to set up. Shop DNA that exists is kept.");
   else {
     console.log("  3. Which account do you want to set up?");
     const name = await ask("     Account name (any short name, e.g. my-shop), or Enter to decide later:", "");

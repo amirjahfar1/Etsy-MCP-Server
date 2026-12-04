@@ -32,6 +32,8 @@ Pass `account` on every Etsy tool call (CLAUDE.md "Session account context").
 
 ## Step 0 — Which account, and is it already onboarded?
 
+An existing `shop-dna.json` means onboarded: never rebuild it unless the owner asks (also after a system update).
+
 1. `list_accounts` → confirm the account is `active`. A deactivated account stops here (tell the user how to reactivate:
    `set_account_status`).
 2. Look for `data/shops/<account>/shop-dna.json`.

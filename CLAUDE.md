@@ -18,6 +18,10 @@ This project is a local MCP-based system for managing Etsy shop(s) through Claud
 
 Task → skill → guide → tool-gotcha file → script: `.claude/skills/_shared/routing-map.md`. File list: `.claude/token-optimisation/ROUTES.md`. Open only the row you need; sharded files open via their parent index.
 
+## Standing rule — an existing install is never set up again (owner instruction 2026-12-05; the only place this rule lives)
+
+An update (`/update-project`, "update my system", the daily check) is **not** a new install. If the project is already built and has connected accounts, do not start `etsy-setup`, do not ask for OS, tool, keys or which account to set up, and do not offer onboarding. A shop with `data/shops/<account>/shop-dna.json` is onboarded: use it, never rebuild or re-ask it unless the owner asks. A missing DNA after an update: first try `node scripts/shop-sync.mjs sync`; if still missing, say so once, and build it only when the owner asks or that shop's work needs it.
+
 ## First run / broken setup — run `etsy-setup` first (explicit user instruction, 2026-10-07)
 
 If any of these is true — no `.mcp.json` (Claude) or no Antigravity MCP config, `etsy-mcp-server/build/index.js` or `node_modules` missing, the `etsy` MCP tools are unavailable/failed to connect, or the project was just copied from another machine/OS — **do not start Etsy work.** Run the **`etsy-setup`** skill (`.claude/skills/etsy-setup/SKILL.md`): it asks **which OS (macOS / Windows / Linux) and which AI tool (Claude / Antigravity / both)**, runs `node scripts/setup.mjs`, verifies with `node scripts/setup.mjs --check`, and then **asks the owner which account to set up**, connects it and onboards it. Never ask the user to paste API secrets into chat — they go in `etsy-mcp-server/.env` (edited by the user, or typed into the setup script's own prompt in their terminal).

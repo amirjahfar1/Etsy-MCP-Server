@@ -65,8 +65,8 @@ with `--force`.
 
 ## Step 5 — ask which account to set up, then connect it
 
-**Always ask after setup: "Konsa account setup karna hai?"** and wait. This system ships with no account: never assume or suggest a name from
-examples or docs. If accounts are already connected, list them and ask which one to work on or whether to connect another.
+**Only on a new install (no connected account): ask "Konsa account setup karna hai?"** and wait. On an existing install (update or repair) ask nothing and skip Steps 5-6 unless the owner asks. This system ships with no account: never assume or suggest a name from
+examples or docs. Never rebuild an existing `shop-dna.json`.
 
 Always the **remote** OAuth flow (the localhost one only works when the browser and Claude share a machine). Two steps, run in
 `etsy-mcp-server/`:

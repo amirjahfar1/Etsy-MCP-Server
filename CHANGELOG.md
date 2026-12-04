@@ -4,6 +4,10 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [2.9.1] - 2026-12-05
+- An update never restarts setup: no OS, key, account or Shop DNA questions on an already set up PC; existing Shop DNA is never rebuilt.
+- Migration: `node scripts/setup.mjs --sync-skills`.
+
 ## [2.9.0] - 2026-12-05
 - `scripts/keyword-research.mjs`: pulls, counts, picks winning listings (reviews, favorites or rank) and saves JSON plus HTML into the product folder, so raw results no longer pass through the model.
 - 5-7 follow-up searches are variations of the given keywords. Chat shows the top 25 keywords.
