@@ -44,5 +44,5 @@ For each review you draft a reply to, present a block in this exact shape:
 
 After all the blocks, close with:
 
-1. **A manual-paste reminder:** these must be copied into Etsy's seller dashboard by hand — there is no API to post them.
+1. **A manual-paste reminder:** these must be copied into Etsy's seller dashboard by hand — there is no API to post them. If the user later says a reply was posted (or none is needed), record it: `node scripts/weekly-review.mjs --account <a> --handled <transaction_id>` (the review's `transaction_id`; run `pull-sales.mjs` first if not found).
 2. **An optional email-follow-up offer:** if a negative review's buyer also emailed the shop and the situation warrants more personal outreach than a public reply, offer to draft a direct follow-up email. Search with `search_emails` and read with `read_email` to find their message, then use `draft_email` to compose it. A draft only saves — it does not send — so it needs no confirmation, but **always show the drafted email content to the user afterward** so they can review before sending it themselves from Gmail. If the user wants it actually sent via `send_email`, that is a send action: **show the full draft and get an explicit "yes/haan/confirm" before calling `send_email`.**

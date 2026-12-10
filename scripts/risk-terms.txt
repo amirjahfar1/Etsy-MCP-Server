@@ -1,4 +1,5 @@
-# One term per line. Matched case-insensitively on whole words/phrases. A hit is a REVIEW flag, not an automatic block:
+# One term per line. Matched case-insensitively on whole words/phrases by findRiskTerms() in _lib.mjs (hyphen, slash,
+# apostrophe and accent differences still match). A hit is a REVIEW flag, not an automatic block:
 # many terms are also ordinary words ("jordan", "coach", "vans"). Claude judges context. Lines starting with # are ignored.
 # Sections are for humans only. Add terms freely; precision matters less than not missing a real franchise/brand.
 

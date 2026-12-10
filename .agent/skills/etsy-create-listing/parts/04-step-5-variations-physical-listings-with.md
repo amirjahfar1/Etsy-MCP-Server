@@ -86,4 +86,6 @@ when the exact value already exists there.
    the listings-record file's `variants`** per
    `../_shared/listings-record-guide.md`.
 
+**Variation photos:** if `VARIANT_PHOTOS` (or the owner) says which photo shows which option, upload the images first (Step 6), then call `update_variation_images` (`property_id`, `value_id` from `get_listing_inventory`, `image_id`), with that mapping shown in the inventory confirmation.
+
 Skip this step entirely for digital listings and no-variant physical ones.

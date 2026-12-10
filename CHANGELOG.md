@@ -4,6 +4,20 @@ Every system change (skills, guides, scripts, server code, rules) bumps `system-
 (`scripts/upgrade.mjs`) prints the entries between the installed version and the new one, so each entry says what changed **and what, if
 anything, must be done by hand** ("Migration"). Format: `## [version] - date`.
 
+## [3.0.0] - 2026-12-11
+- Server: uploads no longer hang after a token refresh; writes need `account` when several shops are active; safer personalization and token handling; broken trending tool removed; tests added (the CI file `etsy-mcp-server/ci.yml` is not active).
+- Measurement: `snapshot.mjs`, `pull-sales.mjs` (no buyer details), `weekly-review.mjs`; run daily at session start.
+- Research: one procedure; separate demand, difficulty and newcomer heuristics replace "opportunity"; shared brand check.
+- Listings: new title rule (about 15 words, 70-125 characters, warnings only), `listing-lint.mjs`, `delivery-footer.mjs`, category attributes, descriptive alt text. Warehouse and custom-order footer lines only when the shop DNA says so.
+- Owner-supplied data is optional everywhere. CLAUDE.md slimmed; detail moved to `_shared/claude-md-*.md`.
+- Claude: setup adds a confirm hook for delete, shipment and shop-settings tools.
+- Migration: `node scripts/setup.mjs` (rebuilds the server, syncs skills, adds the hook), then restart the AI tool. Tell the system when a shop's warehouse or custom-order claim is true (`footer_claims` in its shop DNA).
+
+## [2.10.0] - 2026-12-11
+- New skill `etsy-publish-by-id`: a listing ID with "publish" or "draft" first asks same (light polish) or research (owner picks tags), then copies everything else 100%. No system gates in this flow; one table confirmation.
+- `clone-plan.mjs` takes `--copy` (new title/description/tags, shown old -> new) and `--publish`; `clone-verify.mjs` takes `--copy`.
+- Migration: `node scripts/setup.mjs --sync-skills`; restart the AI tool.
+
 ## [2.9.1] - 2026-12-05
 - An update never restarts setup: no OS, key, account or Shop DNA questions on an already set up PC; existing Shop DNA is never rebuilt.
 - Migration: `node scripts/setup.mjs --sync-skills`.

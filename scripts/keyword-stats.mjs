@@ -14,14 +14,14 @@
 //   --exclude  drop noise titles before any statistic (e.g. "dish|holder|box|tray|decor|trinket" for rings)
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, flag, arg, readJson } from "./_lib.mjs";
+import { flag, arg, readJson, findRiskTerms, PRECIOUS } from "./_lib.mjs";
 
 const VALUE_FLAGS = new Set(["--exclude", "--own", "--map", "--out"]);
 const pos = []; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (VALUE_FLAGS.has(a)) i++; else if (!a.startsWith("--")) pos.push(a); }
 const dir = pos[0];
 if (!dir) { console.error('Usage: node scripts/keyword-stats.mjs <folder> [--exclude "<regex>"] [--own file] [--map file] [--json] [--md] [--out file]'); process.exit(2); }
 const exclude = arg("--exclude") ? new RegExp(arg("--exclude"), "i") : null;
-const ownName = arg("--own") || (fs.existsSync(path.join(dir, "own.json")) ? "own.json" : "anas-own.json");
+const ownName = arg("--own") || "own.json";
 const ownFile = path.join(dir, ownName);
 const NOW = Date.now() / 1000;
 
@@ -37,7 +37,6 @@ const top = (map, n, min = 1) => [...map].filter(([, c]) => c >= min).sort((a, b
 const contains = (hay, needle) => (" " + hay + " ").includes(" " + needle + " ");
 function ngrams(tokens, n) { const out = []; for (let i = 0; i + n <= tokens.length; i++) { const g = tokens.slice(i, i + n); if (STOP.has(g[0]) || STOP.has(g[n - 1])) continue; out.push(g.join(" ")); } return out; }
 
-const PRECIOUS = /sterling|925|solid gold|\b(10|14|18|22)\s?k\b|tungsten|moissanite|diamond|gemstone|platinum/i;
 const SLOTS = [
   ["audience", /\b(for her|for him|for men|for women|mens|men's|womens|unisex|boyfriend|girlfriend)\b/],
   ["gift", /\bgift/],
@@ -49,10 +48,8 @@ const SLOTS = [
 const slotOf = (tag) => { const t = tag.toLowerCase(); for (const [name, re] of SLOTS) if (re.test(t)) return name; return "motif"; };
 const tier = (p) => (p >= 50 ? "core" : p >= 10 ? "standard" : p >= 5 ? "niche" : "noise");
 
-// brand/franchise terms must never be offered as tag suggestions
-const brands = (() => { try { return fs.readFileSync(path.join(ROOT, "scripts", "risk-terms.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith("#")); } catch { return []; } })();
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const brandRe = brands.length ? new RegExp(`(?<![a-z0-9])(${brands.map(esc).join("|")})(?![a-z0-9])`) : null;
+// brand/franchise names are never offered as tag or phrase suggestions
+const clean = (m) => new Map([...m].filter(([k]) => !findRiskTerms(k).length));
 
 // ---------- per-term statistics ----------
 const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== ownName && f !== "stats.json" && f !== "map.json").sort();
@@ -88,7 +85,7 @@ for (const f of files) {
     for (const t of r.tags || []) {
       const k = t.toLowerCase().trim();
       if (seen.has(k)) continue; seen.add(k);
-      if (brandRe && brandRe.test(k)) { brandDropped.add(k); continue; }
+      if (findRiskTerms(k).length) { brandDropped.add(k); continue; }
       inc(tagc, k);
       for (const w of new Set(tok(k))) if (!STOP.has(w)) inc(tagWords, w);
     }
@@ -118,9 +115,9 @@ for (const f of files) {
     price_usd: { n: pAll.length, dropped_non_usd: N - pAll.length, min: q(pAll, 0), p25: q(pAll, 0.25), median: q(pAll, 0.5), p75: q(pAll, 0.75), max: q(pAll, 1) },
     price_sale: eff.length ? { note: "what buyers pay: sale price when a promotion is active, else list price (needs merge-buyer-prices.mjs)", n: eff.length, pct_on_sale: pct(onSale.length, eff.length), median_discount_pct: q(discPcts, 0.5), p25: q(effAll, 0.25), median: q(effAll, 0.5), p75: q(effAll, 0.75), like_for_like: { n: effLfl.length, p25: q(effLfl, 0.25), median: q(effLfl, 0.5), p75: q(effLfl, 0.75) } } : null,
     price_like_for_like: { note: "excludes sterling/925/solid gold/gemstone/tungsten/diamond/platinum listings", n: pLfl.length, p25: q(pLfl, 0.25), median: q(pLfl, 0.5), p75: q(pLfl, 0.75) },
-    title: { median_len: q(tl, 0.5), len_hist_pct: { under60: hist(0, 59), "60_99": hist(60, 99), "100_129": hist(100, 129), "130_140": hist(130, 140) }, pct_repeating_a_4plus_letter_word: pct(repeatWord, N), separators_pct: { comma: pct(sep.comma, N), pipe: pct(sep.pipe, N), dash: pct(sep.dash, N) } },
-    lead_phrases_first40: { top3word: top(leads, 6, 2), top2gram: top(lead2, 10, 3), top3gram: top(lead3, 8, 2) },
-    title_phrases_anywhere: top(gramAny, 15, Math.max(4, Math.round(N * 0.12))),
+    title: { median_len: q(tl, 0.5), len_hist_pct: { under60: hist(0, 59), "60_99": hist(60, 99), "100_129": hist(100, 129), "130_140": hist(130, 140), "target_70_125": hist(70, 125) }, pct_repeating_a_4plus_letter_word: pct(repeatWord, N), separators_pct: { comma: pct(sep.comma, N), pipe: pct(sep.pipe, N), dash: pct(sep.dash, N) } },
+    lead_phrases_first40: { top3word: top(clean(leads), 6, 2), top2gram: top(clean(lead2), 10, 3), top3gram: top(clean(lead3), 8, 2) },
+    title_phrases_anywhere: top(clean(gramAny), 15, Math.max(4, Math.round(N * 0.12))),
     tags: { median_count: q(R.map((r) => (r.tags || []).length), 0.5), pct_using_13: pct(R.filter((r) => (r.tags || []).length === 13).length, N), pct_with_uppercase: pct(R.filter((r) => (r.tags || []).some((t) => t !== t.toLowerCase())).length, N), top_tags: tagRows, top_tag_words: top(tagWords, 15, 3), brand_tags_removed: [...brandDropped].slice(0, 10), tiers_rule: "core >=50%, standard 10-49%, niche 5-9%, noise <5% (of usable sample)" },
     rank_gradient: { top10: grad(slice(1, 10)), ranks_31_40: grad(slice(31, 40)) },
     listing_age_days: { field: ageField, median: q(ages, 0.5), pct_last_30d: pct(ages.filter((a) => a <= 30).length, N), pct_last_90d: pct(ages.filter((a) => a <= 90).length, N), warning: ageField === "created_or_renewed" ? "created_timestamp probably resets on renewal/sale: treat as a demand proxy, not newness" : undefined },
@@ -182,7 +179,7 @@ else if (flag("--md")) {
     console.log(`| Term type | ${t.term_type} |`);
     console.log(`| Top lead 2-grams (count) | ${t.lead_phrases_first40.top2gram.slice(0, 4).map(([g, c]) => `${g} (${c})`).join(", ")} |`);
     console.log(`| Exact head term used as a tag | ${t.exact_head_tag_pct}% |`);
-    console.log(`| Title length: median / share 130-140 | ${t.title.median_len} / ${t.title.len_hist_pct["130_140"]}% |`);
+    console.log(`| Title length: median / share inside 70-125 (context only) | ${t.title.median_len} / ${t.title.len_hist_pct["target_70_125"]}% |`);
     if (t.price_sale) console.log(`| Buyer price after active promotions: % on sale / median discount / effective median / like-for-like effective median | ${t.price_sale.pct_on_sale}% / ${t.price_sale.median_discount_pct}% / $${t.price_sale.median} / $${t.price_sale.like_for_like.median} |`);
     console.log(`| Like-for-like LIST price p25 / median / p75 (n) | $${t.price_like_for_like.p25} / $${t.price_like_for_like.median} / $${t.price_like_for_like.p75} (${t.price_like_for_like.n}) |`);
   }

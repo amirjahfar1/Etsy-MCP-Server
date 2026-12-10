@@ -74,7 +74,7 @@ instead run `etsy-storefront-audit` / `etsy-audit-account` afterward and offer t
 ## Step 2 — Write `shop-dna.json`
 
 Create/update `data/shops/<account>/shop-dna.json` per the schema. Local bookkeeping — no confirmation. Unknown = `null`.
-Then run `node scripts/shop-sync.mjs sync` if `data/shop-sync.json` exists. Tell the user one line: where it was saved and which three fields most affect future listings.
+For a running shop also take the baseline: `node scripts/snapshot.mjs --account <a>` and `node scripts/pull-sales.mjs --account <a>`. Then run `node scripts/shop-sync.mjs sync` if `data/shop-sync.json` exists. Tell the user one line: where it was saved and which three fields most affect future listings.
 
 ## Step 3 — NEW shop: the Setup Kit
 
@@ -107,6 +107,6 @@ Then run `node scripts/shop-sync.mjs sync` if `data/shop-sync.json` exists. Tell
 ## Honest limits
 
 - No traffic/conversion API: the DNA captures *what the shop is*, not what is working. Per-listing `views`/`num_favorers`
-  snapshots (via `etsy-sync-check`) and the owner's Etsy Stats CSV are the only performance signal.
+  snapshots (`scripts/snapshot.mjs`), stored sales and any Stats screenshots the owner chooses to share are the only performance signal.
 - DNA built from a live shop is an inference — it is shown, corrected, then saved; it is never saved unreviewed.
 - Banner/logo/About/policies cannot be written by this system; the skill drafts, the owner pastes.

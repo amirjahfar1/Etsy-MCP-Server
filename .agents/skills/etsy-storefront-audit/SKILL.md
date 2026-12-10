@@ -156,3 +156,5 @@ fields, old → new values), and you must wait for an explicit "yes/haan/confirm
 Never batch multiple writes behind one "yes." One confirmed change, one call.
 State this at the end of the audit so the user knows nothing here has been — or
 will be — changed until they sign off on each step.
+
+For sales, coupons and ads (Shop Manager steps only), hand over the checklist in `../_shared/measurement-guide.md` ("Promotions and ads") and log what the owner did.

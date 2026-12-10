@@ -9,6 +9,8 @@ the checklist — never present or write copy that hasn't passed. This is a hard
 a suggestion: no title/tag/description text reaches the user's screen or Etsy's API
 without clearing every item below.
 
+**Run `node scripts/listing-lint.mjs <draft.json>` first** (`{title, tags, description, materials, styles}`): it checks the mechanical items (title rule, tags, em dashes, supplier and origin words, AI phrases, placeholders, brand terms, footer). Fix every ✘ and decide each warning; the list below is for what a script cannot judge.
+
 1. **No em dashes (—).** Rewrite with a period (new sentence), a comma, or a plain word
    like "and"/"but" instead. Em dashes are one of the most obvious AI-writing tells to
    buyers and a listing that reads as AI-generated loses trust before the sale.
@@ -20,11 +22,7 @@ without clearing every item below.
    "In today's world/fast-paced life", rhetorical-question openers, and rule-of-three
    adjective stacks ("beautiful, elegant, timeless"). These read as templated, not
    written by a real shop owner.
-4. **Field limits re-verified, not assumed.** Title ≤140 chars (and the `% : & +`
-   once-each rule); exactly 13 tags, each ≤20 chars, valid characters only, all
-   lowercase, no exact duplicates; description hook ≤~160 chars. Re-count after any
-   QA-driven rewrite — fixing one check can silently break another (e.g. splitting a
-   long sentence to fix reading level can push the title over 140 chars).
+4. **Field limits re-verified after every rewrite** (rerun the lint: title ≤140, `% : & +` once each, 13 lowercase tags of ≤20 characters).
 5. **No misleading or unverifiable claims** — no fake urgency ("only 1 left!" unless
    true), no unverifiable safety/medical claims (relevant for kids' products), no
    "as seen on TV" or similar unearned authority claims.
@@ -59,22 +57,7 @@ without clearing every item below.
     `product-details.txt`, and `data/product-registry.json` still name the real supplier/
     URL exactly as required elsewhere; this rule only bans the name from anything Etsy
     or a buyer actually sees.
-10. **No branded, trademarked, or licensed franchise/character names anywhere in the
-    title, tags, or description** (standing rule, 2026-08-06, explicit user instruction
-    — see root `CLAUDE.md`). Scan for: franchise/show/movie/game titles ("Avatar: The
-    Last Airbender", "Harry Potter", "Pokemon"), licensed character names, sports team/
-    league names, celebrity names, and third-party brand/logo names ("Nike", "Disney").
-    A generic style/aesthetic word inspired by a franchise ("gothic", "kawaii",
-    "streetwear") is fine — a literal franchise/character/brand name is not. **This is a
-    hard fail, not a style nitpick**: if the draft contains one, do not rewrite around it
-    and keep going — stop, flag the exact term to the user, and do not present or write
-    that copy until it's removed or the user explicitly overrides. Reason this exists:
-    two listings titled "Appa Hoodie, Avatar The Last Airbender..." (listing
-    ids 4542392204, 4542411318) were confirmed frozen by Etsy — `state` stuck on `edit`,
-    can't be flipped back to `active` via the API — for exactly this violation, the same
-    class of issue that gets accounts permanently suspended (see
-    `../_shared/etsy-production-partners-guide.md` and the "Official Etsy policy
-    reference library" section of root `CLAUDE.md`).
+10. **No branded, trademarked or licensed franchise/character/celebrity/team names** in title, tags or description (generic style words such as "gothic" are fine). On a hit, name the term and the risk (frozen listing, account suspension) and ask once, "list it anyway?" (gate A7). Yes is final for that product; no means remove the product or the term.
 
 State in the report that this checklist was run (a one-line "QA: passed" note is
 enough) — don't just apply it silently.

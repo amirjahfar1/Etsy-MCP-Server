@@ -13,48 +13,36 @@ Answer one question honestly: is this niche worth entering, and if so, where's t
 
 Every tool here is **read-only** (`search_*` / `get_*`). No confirmation gate applies.
 
-## The core honesty caveat — read this first
+## The core honesty caveat
 
-Etsy's API gives you **no real search-volume data**, no views, no favorites, no traffic funnel, and no Ads API. So when this skill talks about "search volume," it means a **proxy inferred from result density** — how many listings come back for a keyword, and how homogeneous they are. Say this out loud in the report. A keyword returning tens of thousands of near-identical listings is clearly a big, crowded space; one returning a few hundred varied listings is smaller or more fragmented. But you cannot report actual monthly searches, and you must not pretend to.
-
-Likewise, you can't see any other shop's real sales. Review counts on individual listings are a rough sales *proxy* only — label them as such.
+Etsy gives **no search volume**, no sales per listing and no ad data. Result counts, favorites, recent reviews and newcomer success are
+public signals used as heuristics. Say this in the report. Owner data (Etsy Stats) is optional and never blocks.
 
 ## Workflow
 
-1. **Cast the net — `search_listings`.** Run the target keyword plus a handful of close variants and adjacent phrasings (e.g. "personalized dog tag", "custom dog tag", "pet id tag"). Variants matter: one phrasing may look saturated while a neighbor is wide open. Note the result count for each — that's your density proxy.
+All pulling and counting is done by the research script, following `../etsy-keyword-research/SKILL.md` (the only research procedure;
+never route raw search results through the model).
 
-2. **Sample the top results — `get_listing_details`.** Pull details on a representative sample of the strongest results (roughly the top 20-30 across your searches; batch with `get_listings_by_ids` where possible to respect the 5 req/s, 5,000/day limit). From this sample build:
-   - **Price distribution** — min, max, and where the bulk clusters into tiers (budget / mid / premium). Note the boundaries roughly, not to the cent.
-   - **Title & tag pattern census** — which words, hooks, and structures recur in the top listings. Heavy repetition = a crowded, convention-locked space; variety = room to differentiate.
-   - **Concentration read** — are a few shop names showing up again and again across the top results (shop-dominated), or is every listing a different seller (fragmented)? This is the single most important saturation signal.
+1. `node scripts/keyword-research.mjs start --seeds "<niche term>|<variant>" --type "<niche>" [--reject "<other products>"]`
+2. `node scripts/keyword-research.mjs expand <folder> --terms "<variations>" --adjacent "<up to 6 synonym or audience terms>"`
+3. Read from its output: result count, difficulty, demand, new reviews on the leaders, newcomers with favorites, shop concentration
+   (share of the 5 biggest shops), like-for-like price band, and the winners' offer (images, video, variations, personalization).
 
-3. **Check momentum — `get_trending_listings`.** See whether the niche or an adjacent niche is currently rising. A crowded space that's also trending up may still be worth entering; a crowded space that's flat is a harder sell. Trending is a directional signal, not a guarantee.
-
-4. **Fall back to etsy-docs if needed.** If you're unsure of an exact response field, look it up with the **etsy-docs** MCP (`search_etsy_api` / `get_endpoint`). Don't hardcode guessed field names.
+There is no trending endpoint. Momentum can only be read from new reviews in 90 days, rising newer listings, and, if an older pull
+exists in the keyword bank, how counts and top listings changed since then. With one pull, say "momentum unknown".
 
 ## Reading saturation
 
-- **Fragmented** (many different shops, varied titles/prices, no clear dominators) → generally *enterable*. New sellers can rank and differentiate.
-- **Shop-dominated** (the same 2-4 shops own the top results, high review counts, tight price banding) → *hard to crack head-on*. Look for a flanking sub-niche or price tier the incumbents ignore rather than competing directly.
-- **Thin** (few results, low variety) → either a real untapped gap or a dead niche with no demand. Distinguish these using the trend signal and whether the existing listings show any review activity at all.
+- **Fragmented** (many shops, low top-5 share, newcomers collecting favorites): enterable.
+- **Shop-dominated** (few shops hold a large share, leaders with high shop sales, no newcomers): hard head-on; find a flank (sub-niche,
+  price tier, format).
+- **Thin** (few results): a gap or no demand. Without recent reviews or favorites, say it cannot be told apart.
 
 ## Report structure
 
-Produce this every time, in this order.
-
-### Niche Snapshot
-- **Result density (search-volume proxy)** — result counts per keyword/variant, with the explicit reminder that this is inferred density, not real Etsy search volume.
-- **Price tiers** — rough tier boundaries (budget / mid / premium) with the price band for each and where most listings sit.
-- **Dominant title & tag patterns** — the recurring words, hooks, and structures in top listings; note how homogeneous vs. varied they are. Right after presenting this, automatically save these tags to the tags database — no need to ask — see `../_shared/tags-database-guide.md` for the schema and save workflow.
-
-### Saturation Verdict
-One clear call: **fragmented**, **shop-dominated**, or **thin** — with the evidence (concentration of shop names, review counts, price banding) that led there. State how hard it is for a new entrant to rank.
-
-### Trend Signal
-Whether the niche or an adjacent niche appears to be rising, flat, or unreadable from `get_trending_listings`. Directional only.
-
-### Gap Opportunities
-2-4 specific, underserved openings — a sub-niche, style, personalization angle, or price tier the incumbents leave uncovered — each with a one-line rationale tying it to something you observed (a missing price band, an untapped variant keyword, a trend the crowd hasn't caught up to). Rank them by how enterable they look.
-
-### Bottom line
-One or two sentences: worth entering or not, and if so, through which gap. Be willing to say "skip it" when the data says so — a clear no-go is more valuable than a hedged maybe.
+1. **Niche snapshot:** the script's tables unchanged, price band, concentration, and the heuristics warning.
+2. **Title and tag patterns:** from the script (`keyword-stats.mjs <folder> --md` for structure). Save the tags per
+   `../_shared/tags-database-guide.md`.
+3. **Verdict:** fragmented, shop-dominated or thin, with the numbers behind it.
+4. **Gap opportunities:** 2-4, each tied to something observed and screened for brand names.
+5. **Bottom line:** enter or skip, and through which gap. A clear "skip" is a good answer.

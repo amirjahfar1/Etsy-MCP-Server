@@ -11,19 +11,17 @@
 //               diagnosis for every current tag (probable reasons from observable facts, never proof) and a suggested action
 //
 // Columns
-//   etsy_listings  total live listings for the term (search_listings `count`)
-//   own_rank       position of the listing in the sampled results (score order), or "-" if it is not in them
-//   top10_fav_med  median num_favorers of ranks 1-10: how entrenched the leaders are (higher = harder)
-//   fresh_90d_%    share of the sample updated/sold/renewed in the last 90 days (low = leaders are stale = easier)
-//   fav_sum        total favorites across the sample: DEMAND PROXY only (the API has no search volume)
-//   med_price      median price of the sample
-//   competition    log10(etsy_listings+1) * (1 + log10(1 + top10_fav_med))   (relative index, not a real-world unit)
-//   opportunity    log10(1 + fav_sum) / competition   (only for COMPARING terms within one run; higher = better)
-// Honest limits: `score` order approximates Etsy relevance but is not the personalised, ad-mixed page a buyer sees; the keyword filter
-// forces every result to contain the term; favorites are a weak proxy for searches; no sales/conversion data exists in the API.
+//   etsy_listings  total live listings for the term
+//   own_rank       position of the listing in the saved results (score order), or "-" if not in them
+//   difficulty     HEURISTIC low/medium/high from result count, favorites and shop sales of ranks 1-10
+//   demand         HEURISTIC median favorites per day of listings under 180 days old
+//   newcomers %    share of the sample under 90 days old that already has favorites or reviews
+//   pulled         date of the saved search (a listing published or edited later cannot show up in it)
+// Honest limits: `score` order approximates Etsy relevance but is not the page a buyer sees; the API has no search volume
+// and no sales per listing. No column here is a reason on its own to drop a tag.
 import fs from "node:fs";
 import path from "node:path";
-import { flag, arg, readJson, listDir, writeJson, termMetrics } from "./_lib.mjs";
+import { flag, arg, readJson, listDir, writeJson, termMetrics, readSearch, normKey, findRiskTerms, DEMAND_NOTE } from "./_lib.mjs";
 
 const pos = []; for (let i = 2; i < process.argv.length; i++) { const a = process.argv[i]; if (["--listing-id", "--own-tags", "--exclude", "--out", "--listing"].includes(a)) i++; else if (!a.startsWith("--")) pos.push(a); }
 const dir = pos[0];
@@ -34,22 +32,21 @@ const ownTags = new Set((arg("--own-tags") || "").split("|").map((s) => s.trim()
 const rows = [], samples = {};
 for (const f of listDir(dir)) {
   if (!f.endsWith(".json") || ["own.json", "stats.json", "tag-audit.json"].includes(f)) continue;
-  let d; try { d = readJson(path.join(dir, f)); } catch { continue; }
-  if (!d || !Array.isArray(d.results) || d.total_count == null) continue;
+  const d = readSearch(path.join(dir, f));
+  if (!d || d.total_count == null) continue;
   const m = termMetrics(d, { excludeRe: exclude, listingId });
-  const term = d.term || f.replace(/\.json$/, "");
+  const term = d.term;
   samples[term] = d.results.filter((r) => !exclude || !exclude.test(r.title || ""));
-  rows.push({ term, kind: ownTags.size ? (ownTags.has(term.toLowerCase()) ? "current" : "candidate") : "-", ...m });
+  rows.push({ term, kind: ownTags.size ? (ownTags.has(term.toLowerCase()) ? "current" : "candidate") : "-", brand: findRiskTerms(term), ...m });
 }
 if (!rows.length) { console.error("no per-term files with total_count found in " + dir); process.exit(1); }
-rows.sort((a, b) => (b.opportunity ?? -1) - (a.opportunity ?? -1) || a.competition - b.competition);
-rows.forEach((r, i) => { r.opportunity_rank = i + 1; });
+rows.sort((a, b) => (b.demand_fav_day ?? -1) - (a.demand_fav_day ?? -1) || a.etsy_listings - b.etsy_listings);
 
 const listing = arg("--listing") ? readJson(arg("--listing")) : null;
 const diagnosis = listing ? rows.filter((r) => r.kind !== "candidate").map(diagnose) : [];
 
 function diagnose(r) {
-  const norm = (t) => " " + String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+  const norm = (t) => " " + normKey(t) + " ";
   const p = norm(r.term), title = norm(listing.title), desc = String(listing.description || "");
   const all = samples[r.term].filter((x) => String(x.listing_id) !== String(listingId)), top = all.slice(0, 10);
   const inTitle = title.includes(p) ? (norm(String(listing.title).slice(0, 40)).includes(p.trimEnd()) ? "first 40" : "later") : p.trim().split(" ").every((w) => title.includes(" " + w + " ")) ? "words only" : "no";
@@ -58,28 +55,27 @@ function diagnose(r) {
   const cats = {}; for (const x of all) cats[x.taxonomy_id] = (cats[x.taxonomy_id] || 0) + 1;
   const mainCat = Object.entries(cats).sort((a, b) => b[1] - a[1])[0] || [];
   const reasons = [], fixes = [];
-  if (inTitle === "no" || inTitle === "words only") { reasons.push(`exact phrase not in title (${topTitle}/${top.length} leaders have it)`); fixes.push("put the exact phrase in the title"); }
-  else if (inTitle === "later") fixes.push("move the phrase nearer the start of the title");
+  if (inTitle === "no") { reasons.push(`phrase not in title (${topTitle}/${top.length} leaders have it)`); fixes.push("use it in the title only if it reads as part of the product name"); }
   if (inDesc === "no") { reasons.push("not in description"); fixes.push("use it naturally in the description"); }
   else if (inDesc === "lower") fixes.push("use it in the first 160 characters");
   if (listing.taxonomy_id && mainCat[0] && String(listing.taxonomy_id) !== mainCat[0] && mainCat[1] > all.length / 2) { reasons.push(`category ${listing.taxonomy_id}, most results are ${mainCat[0]}`); fixes.push("check the category"); }
   if (listing.num_favorers != null && r.top10_fav_med != null && r.top10_fav_med >= Math.max(5, listing.num_favorers * 2)) reasons.push(`leaders have more favorites (${r.top10_fav_med} vs ${listing.num_favorers})`);
   if (listing.price && r.med_price && listing.price / r.med_price > 1.25) reasons.push(`price ${listing.price} vs median ${r.med_price}`);
   if (r.etsy_listings > 100000) reasons.push(`very crowded (${r.etsy_listings.toLocaleString("en-US")} listings)`);
-  const upper = r.opportunity_rank <= Math.ceil(rows.length / 2);
-  const action = r.own_rank ? "Ranked: keep, improve" : r.etsy_listings > 100000 || !upper ? "Replace with a new tag" : "Keep, optimize";
-  return { term: r.term, own_rank: r.own_rank ?? null, in_title: inTitle, in_description: inDesc, reasons, fixes: action.startsWith("Replace") ? ["research a replacement"] : fixes, action };
+  const action = r.brand.length ? "Brand term: raise with the owner" : r.own_rank ? "Ranked: keep" : fixes.length ? "Keep, improve the text" : "Review fit with the product; replace only if it does not describe it";
+  return { term: r.term, own_rank: r.own_rank ?? null, in_title: inTitle, in_description: inDesc, reasons, fixes, action };
 }
 
 const out = { diagnosis, listing_id: String(listingId), folder: dir, generated: new Date().toISOString().slice(0, 10), thin_sample_terms: rows.filter((r) => r.thin).map((r) => r.term), rows };
 if (arg("--out")) writeJson(arg("--out"), out);
 if (flag("--md") || !arg("--out")) {
-  console.log("| # | Term | Type | Etsy listings | Own rank | Top-10 fav (median) | Fresh 90d % | Fav sum (demand proxy) | Median price | Competition | Opportunity |");
-  console.log("|---|---|---|---|---|---|---|---|---|---|---|");
-  for (const r of rows) console.log(`| ${r.opportunity_rank} | ${r.term} | ${r.kind} | ${r.etsy_listings.toLocaleString("en-US")} | ${r.own_rank ?? "-"} | ${r.top10_fav_med ?? "-"} | ${r.fresh_90d_pct ?? "-"} | ${r.fav_sum ?? "n/a"} | ${r.med_price ?? "-"} | ${r.competition} | ${r.opportunity ?? "n/a"} |`);
-  if (rows.some((r) => r.fav_sum == null)) console.log("\nn/a = the saved search results have no num_favorers (older pulls): re-pull that term to get a demand proxy.");
+  console.log("| Term | Type | Etsy listings | Own rank | Difficulty (heuristic) | Demand fav/day (heuristic) | Newcomers % | Top-10 fav | Median price | Pulled |");
+  console.log("|---|---|---|---|---|---|---|---|---|---|");
+  for (const r of rows) console.log(`| ${r.term} | ${r.kind} | ${r.etsy_listings.toLocaleString("en-US")} | ${r.own_rank ?? "-"} | ${r.difficulty ?? "-"} | ${r.demand_fav_day ?? "-"} | ${r.newcomer_pct ?? "-"} | ${r.top10_fav_med ?? "-"} | ${r.med_price ?? "-"} | ${String(r.pulled_at || "unknown").slice(0, 10)} |`);
+  console.log("\n" + DEMAND_NOTE);
+  if (rows.some((r) => r.fav_sum == null)) console.log("Some saved searches have no favorite counts (older pulls): pull those terms again.");
   if (diagnosis.length) {
-    console.log("\n| Tag | Own rank (top 40) | In title | In description | Why it ranks low or not (probable) | What to do | Suggested action |\n|---|---|---|---|---|---|---|");
+    console.log("\n| Tag | Own rank (top 40) | In title | In description | Possible reasons (not proof) | What to do | Suggested action |\n|---|---|---|---|---|---|---|");
     for (const d of diagnosis) console.log(`| ${d.term} | ${d.own_rank ?? "-"} | ${d.in_title} | ${d.in_description} | ${d.own_rank ? "ranking" : d.reasons.join("; ") || "no visible gap: likely age, sales history or too few favorites"} | ${d.fixes.join("; ") || "no text gap: wait for sales and favorites, check featured image"} | ${d.action} |`);
   }
   if (out.thin_sample_terms.length) console.log(`\nThin sample (<25 usable results, treat as weak evidence): ${out.thin_sample_terms.join(", ")}`);

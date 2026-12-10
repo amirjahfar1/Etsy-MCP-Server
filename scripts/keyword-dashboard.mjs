@@ -31,7 +31,7 @@ input[type=number]{width:90px}input[type=checkbox]{padding:0}.text{flex:1;min-wi
 .wrap{background:var(--card);border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%}
 td{height:34px;white-space:nowrap}td button{width:26px;height:24px;padding:0;line-height:1}th,td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mute);font-weight:600;cursor:pointer;position:sticky;top:0;background:var(--card)}td{font-variant-numeric:tabular-nums}
 .grp table{table-layout:fixed}.grp th:nth-child(1){width:34px}.grp th:nth-child(2){width:24%}details summary{cursor:pointer;color:var(--mute);margin:12px 0}
-</style></head><body><main><h1>Keyword research</h1><p>Etsy gives no search volume; favorites are a proxy. "-" means not measured. A range on a column hides rows not measured in it.</p>
+</style></head><body><main><h1>Keyword research</h1><p>Etsy gives no search volume. Difficulty, demand (favorites per day on newer listings) and newcomers are heuristics. "-" means not measured. A range on a column hides rows not measured in it.</p>
 <div class="bar"><select id="type"></select><input id="q" class="text" placeholder="Keyword contains (comma = any of these)"><input id="not" class="text" placeholder="Exclude words (comma separated)"></div>
 <div class="ranges" id="ranges"></div>
 <div class="bar"><fieldset id="groups"><legend>Group</legend></fieldset><fieldset id="comps"><legend>Competition</legend></fieldset><fieldset><legend>More</legend><label><input type="checkbox" id="measured"> only with favorites data</label><label><input type="checkbox" id="fits"> fits a tag (20 characters or less)</label></fieldset></div>
@@ -44,8 +44,8 @@ td{height:34px;white-space:nowrap}td button{width:26px;height:24px;padding:0;lin
 const D=${data};
 const $=(i)=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
 const num=(s)=>{const n=parseFloat(String(s).replace(/,/g,""));return Number.isNaN(n)?null:n};
-const COLS=[["k","Keyword"],["g","Group"],["len","Chars"],["use","Used as tag"],["listings","Etsy listings"],["comp","Competition"],["fav","Favorites, top 40"],["opp","Opportunity"]];
-const RANGES=[["use","Used as tag"],["listings","Etsy listings"],["fav","Favorites, top 40"],["opp","Opportunity (0 to 1)"],["len","Characters"]];
+const COLS=[["k","Keyword"],["g","Group"],["len","Chars"],["use","Used as tag"],["listings","Etsy listings"],["comp","Competition"],["diff","Difficulty (heuristic)"],["demand","Demand fav/day (heuristic)"],["newc","Newcomers %"],["fav","Favorites, top 40"]];
+const RANGES=[["use","Used as tag"],["listings","Etsy listings"],["demand","Demand fav/day"],["newc","Newcomers %"],["fav","Favorites, top 40"],["len","Characters"]];
 let rows=[],shown=[],picked=[],sort=["use",-1];
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const key=()=>"shortlist:"+D[$("type").value].type;
@@ -55,8 +55,8 @@ const checked=(id)=>[...$(id).querySelectorAll("input:checked")].map(c=>c.value)
 for(const [id,label] of RANGES){const f=el("fieldset");f.append(el("legend",label));for(const side of ["min","max"]){const i=el("input");i.type="number";i.step="any";i.id=side+"_"+id;i.placeholder=side;i.setAttribute("aria-label",label+" "+side);i.oninput=draw;f.append(i)}$("ranges").append(f)}
 function load(){const d=D[$("type").value];rows=[];$("summary").replaceChildren();
 for(const s of d.sections){if(s.title.startsWith("Research summary")){$("summary").append(table(s.head,s.rows.map(r=>r.map(c=>el("td",c)))));if(s.note)$("summary").append(el("p",s.note));continue}
-const g=s.title.startsWith("Specific")?"Specific":s.title.startsWith("Related")?"Style":s.title.startsWith("High")?"High competition":"General",at=(n)=>s.head.findIndex(h=>h.startsWith(n));
-for(const r of s.rows){const k=r[at("Keyword")];rows.push({k,g,title:s.title.replace(/ *\\(.*$/,""),len:k.length,use:r[at("Used")],listings:r[at("Etsy")],comp:r[at("Competition")],fav:r[at("Favorites")],opp:r[at("Opportunity")]})}}
+const g=s.title.startsWith("Specific")?"Specific":s.title.startsWith("Related")?"Style":s.title.startsWith("High")?"High competition":"General",at=(n)=>s.head.findIndex(h=>h.startsWith(n)),val=(r,n)=>r[at(n)]??"-";
+for(const r of s.rows){const k=r[at("Keyword")];rows.push({k,g,title:s.title.replace(/ *\\(.*$/,""),len:k.length,use:r[at("Used")],listings:r[at("Etsy")],comp:r[at("Competition")],diff:val(r,"Difficulty"),demand:val(r,"Demand"),newc:val(r,"Newcomers"),fav:val(r,"Favorites")})}}
 checks($("groups"),[...new Set(rows.map(r=>r.g))]);checks($("comps"),[...new Set(rows.map(r=>r.comp))]);
 picked=store.get(key()).filter(k=>rows.some(r=>r.k===k));draw();drawShort()}
 function table(head,body,onSort){const t=el("table"),h=el("tr"),th=el("thead"),tb=el("tbody");head.forEach((c,i)=>{const x=el("th",c);if(onSort)x.onclick=()=>onSort(i);h.append(x)});th.append(h);for(const cells of body){const tr=el("tr");tr.append(...cells);tb.append(tr)}t.append(th,tb);return t}

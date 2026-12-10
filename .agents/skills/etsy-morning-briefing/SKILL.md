@@ -19,11 +19,13 @@ Running a live shop means small time-sensitive things (an order quietly sliding 
 
 ## Pairs with scheduling
 
-This skill only *produces* one snapshot when invoked — it does not schedule itself. It pairs naturally with Claude Code's own `/schedule` capability: set up a recurring task (e.g. every morning at 8am) that invokes this skill, and you get a hands-free daily briefing. If the user wants that recurring behavior, point them at `/schedule`; this skill is the thing that gets run.
+This skill only *produces* one snapshot when invoked — it does not schedule itself. It pairs naturally with Claude Code's own `/schedule` capability: a recurring task can invoke this skill. It must run on this computer: the shop tokens and `data/` are local, so a cloud agent cannot see them.
 
 ## Workflow
 
 Work through these in order. Batch reads where possible — the API budget is 5 requests/second, 5,000/day.
+
+First refresh the local numbers: `node scripts/snapshot.mjs --auto` and `node scripts/pull-sales.mjs --auto` (silent if already done today; report only what they print). They flag listings that left active and new low reviews. Live order checks below still come from the API.
 
 1. **New orders since last check.** Call `get_shop_receipts` filtered to recent activity (unshipped and/or created in the lookback window — default to the last 24 hours, or since the last briefing if the user indicates one). This is the spine of the briefing.
 

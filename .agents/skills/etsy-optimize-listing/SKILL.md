@@ -31,8 +31,8 @@ All the research steps below use read-only tools (`get_*`, `search_*`) and need 
 ## Mandatory gates (single checklist — do not restate rules here)
 
 Run every gate in `../_shared/listing-gates.md` that applies to this flow, in order A → B → C → D → E: shop-DNA read,
-`sources` hard-block, trademark screen, photo verification, jewelry style-match, **rank-first title**
-(`../_shared/rank-first-title-guide.md`), Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
+`sources` hard-block, trademark screen, photo verification, jewelry style-match, **keyword research and title**
+(title rule in `../_shared/etsy-seo-standards.md`), `listing-lint.mjs`, Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
 listings-record / tags-bank / registry bookkeeping, final verification. The steps below add flow-specific detail only;
 they never override a gate. If this file ever disagrees with that checklist or CLAUDE.md, the checklist wins — report the
 contradiction to the user instead of choosing silently.

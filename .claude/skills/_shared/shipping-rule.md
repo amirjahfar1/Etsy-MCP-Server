@@ -46,4 +46,4 @@ Criterion: free where the order costs the owner no extra import duty/VAT; 5 wher
 `create_shop_shipping_profile` needs `title`, `origin_country_iso`, `origin_postal_code`, `primary_cost`, `secondary_cost`, one real `destination_country_iso` (US), `min_delivery_days`, `max_delivery_days`. Then one `create_shipping_profile_destination` per remaining row, catch-all last. `secondary_cost` can never exceed `primary_cost`. Errors: `api-gotchas-shop-orders.md`. Read the profile back and compare with the table. Not yet tried live: the `non_eu` region next to the separate GB entry.
 
 ## Not covered
-Digital listings; `etsy-clone-exact` (copies the source "as it is"); listings already live (changed only when the owner asks); a one-off exception written in a product's `NOTES`.
+Digital listings; `etsy-clone-exact` and `etsy-publish-by-id` (copy the source "as it is"); listings already live (changed only when the owner asks); a one-off exception written in a product's `NOTES`.

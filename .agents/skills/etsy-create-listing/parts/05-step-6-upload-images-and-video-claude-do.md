@@ -10,9 +10,6 @@ image and the video now without asking per file**: for each image in order call 
 successful upload, append it to the listings-record file's `images`** per
 `../_shared/listings-record-guide.md`.
 
-If there's a video: same pattern with `upload_listing_video` (`listing_id`,
-`video_path`, optional `name`) — its own confirmation.
-
 ### Step 7 — Attach the digital deliverable (digital listings only)
 
 Call `upload_listing_file` with the `listing_id` and the absolute
@@ -35,7 +32,7 @@ buyer-visible until published), what was attached, and what still needs
 manual action (e.g. "no images yet — required before it can go active", or
 "publish when ready: that's an `update_listing` setting `state: active`, its
 own confirmed write whenever you ask"). Confirm the listings-record file
-(`data/listings/<account>/<listing_id>.json`) is current — it should already be, from
+(path in `../_shared/listings-record-guide.md`) is current — it should already be, from
 the incremental writes in Steps 4-6, but this is the last checkpoint before
 handing off to the user. If a later `update_listing` sets `state: active`,
 update that file's `state` too at that point.

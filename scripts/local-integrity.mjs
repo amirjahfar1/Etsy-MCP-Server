@@ -5,6 +5,7 @@
 // Usage: node scripts/local-integrity.mjs [--verbose] [--json]
 import path from "node:path";
 import { ROOT, tryJson, exists, isDir, listDir, flag, sevRank } from "./_lib.mjs";
+import { readLines } from "./_api.mjs";
 
 const issues = [];
 const add = (severity, account, listing_id, code, message) => issues.push({ severity, account, listing_id, code, message });
@@ -17,6 +18,22 @@ for (const p of regProducts) for (const l of p.listings || []) {
   const key = `${l.account}\u0000${l.listing_id}`;
   if (regIndex.has(key) && regIndex.get(key) !== p.product_id) add("high", l.account, String(l.listing_id), "registry-dup", `listed under two product_ids: ${regIndex.get(key)} and ${p.product_id}`);
   regIndex.set(key, p.product_id);
+}
+
+const byShopId = new Map();
+for (const [name, a] of Object.entries(accounts)) {
+  if (!a.status) add("low", name, "-", "no-status", 'account has no status (set "active" or "deactivated" with set_account_status)');
+  if (a.status !== "deactivated" && a.shop_id) byShopId.set(String(a.shop_id), [...(byShopId.get(String(a.shop_id)) || []), name]);
+}
+for (const [shop, names] of byShopId) if (names.length > 1) add("med", names[0], "-", "same-shop-twice", `shop ${shop} is connected as: ${names.join(", ")}`);
+// metric files must never carry buyer data
+for (const acct of listDir(path.join(ROOT, "data", "metrics"))) {
+  const mdir = path.join(ROOT, "data", "metrics", acct);
+  if (!isDir(mdir)) continue;
+  for (const f of listDir(mdir).filter((n) => n.endsWith(".jsonl"))) {
+    const keys = readLines(path.join(mdir, f)).flatMap((r) => Object.keys(r)).filter((k) => /^(name|first_line|second_line|city|zip|state|formatted_address|buyer_|payment_email|message_)/.test(k));
+    if (keys.length) add("high", acct, "-", "buyer-data", `${f} holds buyer fields: ${[...new Set(keys)].join(", ")}`);
+  }
 }
 
 const records = new Map();

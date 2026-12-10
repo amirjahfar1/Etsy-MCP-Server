@@ -145,7 +145,6 @@ All 7 tools below only need the API key (`x-api-key` header) — none of them to
 | `get_shop_by_name` | `GET /application/shops/{shop_name}` | Look up a shop's public profile (title, currency, listing count) by its shop slug |
 | `get_shop_listings` | `GET /application/shops/{shop_id}/listings` | List all active products from one specific shop, once you know its numeric shop ID |
 | `search_shops` | `GET /application/shops` | Find shops by name/keyword when you don't already know the shop ID |
-| `get_trending_listings` | `GET /application/listings/trending` | Discover currently popular items across all of Etsy (market research, inspiration) |
 | `get_shop_reviews` | `GET /application/shops/{shop_id}/reviews` | Read a shop's customer reviews/ratings, optionally filtered by date range |
 
 Typical lookup chain: `search_shops` → get a `shop_id` → `get_shop_listings` / `get_shop_reviews`. Or: `search_listings` → get a `listing_id` → `get_listing_details` for the full picture.
@@ -221,19 +220,6 @@ Search for shops by name.
 **Example:**
 ```
 Search for Etsy shops with "pottery" in their name
-```
-
-### get_trending_listings
-
-Get currently trending listings on Etsy.
-
-**Parameters:**
-- `limit` (optional): Number of results (1-100, default: 25)
-- `offset` (optional): Pagination offset
-
-**Example:**
-```
-Show me trending items on Etsy
 ```
 
 ### get_shop_reviews

@@ -25,157 +25,15 @@ on a new account, re-check that nothing in it references the account it was
 originally written for either — copy should match whichever account it's
 being published to now, never a prior one.
 
-### Step 2 — Research first? Then get the copy
+### Step 2 — Research, then the copy
 
-Ask whether the user wants **research done first**.
+Run `../etsy-keyword-research/SKILL.md` (the only research procedure), including its proposal and the owner's yes. Do not skip it on your own and do not ask "research or not?". Only if the owner says to skip: draft from the brief with `../_shared/etsy-seo-standards.md`, label the copy "not researched", and still run the lint and Copy QA Gate.
 
-- **Yes:** ask the same benchmark-sourcing question used across this skill
-  set: "Do you already have preferred keywords/tags you want used, do you
-  want to give me 2-3 top-ranking listings so I can analyze their tags into
-  common vs unique and we decide together, or should I search myself?" Then
-  execute `etsy-new-listing-copywriter`'s **Phase 1 (Research)** and
-  **Phase 2 (Generation)** exactly as documented in that
-  file — its product brief, benchmark selection, tag frequency analysis,
-  internal-benchmark check, pre-flight validation, and mandatory Copy QA Gate
-  all apply unchanged. When that skill's copy-paste report exists (title,
-  full 13 tags, description), return here to Step 3. Do not stop at that
-  skill's "want me to create a draft?" offer — this skill owns the creation
-  flow from here.
-- **No:** collect a minimal brief directly (what the product is, materials/
-  files included, intended price, who it's for) and draft the title, 13 tags,
-  and description against `../_shared/etsy-seo-standards.md`'s field rules.
-  **Still run the Copy QA Gate from that shared file before presenting any
-  copy** — skipping research never means skipping the gate. Label the copy as
-  un-researched so the user knows it's theory-grounded, not market-grounded.
-
-Either way, nothing proceeds to Step 3 until the user is happy with the copy.
-If they tweak it, re-run the Copy QA Gate against the tweaked text.
+Then draft with `etsy-new-listing-copywriter`'s Phase 2 (title, 13 tags, description) and return here; do not stop at that skill's draft offer. If the owner tweaks the copy, rerun lint and QA.
 
 ### Step 3 — Collect the operational fields (branch on Step 1)
 
-**Supplier SKU/pricing sheet — mandatory first, when sourced from Merchize (or any supplier that ships one)**
-
-Before asking anything else in this step: if the product came from Merchize
-(or the user names another supplier that provides a per-product SKU/pricing
-spreadsheet), **that sheet is a hard requirement, not optional** — never
-build variants, a price, or a shipping profile from memory, estimation, or
-a prior listing's numbers. Ask for the absolute local path to the file (or
-the pasted data) and read it before continuing with anything else in this
-step.
-
-Merchize's sheet format (confirmed from the shop's real files):
-
-- Columns: `SKU product`, `Printing method`, `SIZES`, `SKU variant` — one row
-  per variant combination.
-- **Tier-wise pricing** — Merchize prices vary by order-volume tier; **this
-  shop always uses Tier 1** pricing. Confirm the sheet's Tier 1 column/section
-  before reading any cost — never pull a different tier's numbers by mistake.
-- Per-product, also unique and required reading: **base cost**, **shipping
-  cost** (varies by destination country/region — read every row/column
-  Merchize provides, don't assume one flat worldwide rate), **minimum/maximum
-  production time**, and **extra item cost** (the marginal cost for each
-  additional unit in the same order — this maps to the Etsy shipping
-  profile's `secondary_cost`, distinct from the first-item `primary_cost`).
-
-**Also check the supplier's own product page for what it needs to actually
-personalize the item** — separate from pricing/shipping. Look for the
-supplier's own "customizable"/"design template"/"mockup" instructions (e.g.
-Merchize product pages link a "Download Mockup & Template" file and note
-whether printing is DTF/DTG, and whether it's produced per-order or from a
-design prepared once). This tells you whether a buyer's Etsy
-personalization-box text (a name, initials, a date) actually flows through
-to production automatically, or whether the shop has to manually build each
-order's artwork from the template before sending it to the supplier — **don't
-assume either way.** If the supplier's page doesn't say and it isn't
-obvious, flag this as an open question for the user before promising a
-personalization box the shop can't actually service unattended.
-
-Once the sheet is read, **before building any price payload, ask for the base price markup** (exact flat amount or percentage; never assume one), compute `price = base_cost + markup` or `base_cost * (1 + pct)` per SKU and state the formula in the confirmation payload. **Shipping is never taken from the sheet or marked up: it follows `../../_shared/shipping-rule.md`.**
-
-**AliExpress — sourcing rules (parallel to the Merchize section above, but this supplier has no formal SKU/pricing sheet)**
-
-When the product came from an AliExpress product page, there is no
-spreadsheet to read — and unlike Merchize/other suppliers, **do not attempt
-to scrape images, variations, pricing, or shipping/delivery time off the
-AliExpress page.** The shop owner supplies all of that directly (confirmed
-standing instruction, since automated scraping of AliExpress proved
-unreliable in practice — heavy client-side rendering, geo-localized
-pricing/currency, and this project's browser tooling repeatedly timing out
-trying to screenshot/read the page). This narrows this skill's own job on
-the AliExpress page down to one thing: **read the product description/
-specifications text** (via a plain text fetch of the page, not screenshots)
-to inform Step 2's research/copy — the same way any other research source
-feeds the copywriter, nothing more.
-
-Per-field split of responsibility for AliExpress-sourced listings. The
-`product-details.txt` form (groups LISTING, PRICE AND OPTIONS, PRODUCT FACTS, RESEARCH, RISK, NOTES) is the standard intake
-format for this — read the whole folder's text files, not just the fixed
-template fields, since the owner may add extra detail outside the template.
-
-- **Product core name** — the user states it directly (Step 0a still always
-  asks/confirms it explicitly, per the standing rule above).
-- **Reference listing research (optional, `RESEARCH` field in the template)**
-  — if the owner gives one or more reference listing IDs/URLs (their own or a
-  competitor's), fetch each via `get_listing_details`/`get_listing` before
-  drafting copy and read its title, tags, and description for what's already
-  working — feed this into Step 2's research/copy phase as an additional
-  input alongside the normal keyword research, don't treat it as a
-  replacement for that research.
-- **Tags bank check — mandatory, every AliExpress product, no exceptions.**
-  Per the strict standing rule in the root `CLAUDE.md` ("every new draft
-  checks the bank first"), look up `tags-database.json` by the product's
-  name/type **before** finalizing tags, and if a matching category exists,
-  show the owner the saved tags before proceeding. This runs regardless of
-  whether reference listings were also given — the two research inputs are
-  additive, not either/or.
-- **Variations** — the user provides the option sets directly (e.g. which
-  color/design numbers or names, which sizes) — do not scrape swatches or
-  dropdowns off the page. Still follows the normal Step 1b/Step 5 flow (max
-  2 variation properties) once the user's option sets are in hand.
-- **Media, including the size chart and the featured image** — the user
-  provides the image URLs or local paths directly, **including the size
-  chart image for clothing/apparel items** — do not pull images from the
-  AliExpress page automatically. Add the size chart to the listing's image
-  set (a normal `upload_listing_image` call, its own confirmation) — treat
-  "size chart provided and uploaded" as a required item on the Step 3b
-  Completeness Gate check for any AliExpress-sourced clothing listing, don't
-  let one reach Step 4 without it. **Identify the featured/thumbnail image
-  by filename, not just numeric rank** — the template asks the owner to
-  confirm the featured file's name contains the word "Featured" (e.g.
-  `1-Featured-hoodie.jpg`); use that file as `rank: 1` / the primary image
-  when both a number prefix and the "Featured" marker are present, and flag
-  it to the owner if the template says "yes" but no filename in `images/`
-  actually contains "Featured" — don't silently guess which file that is.
-- **Pricing — support either a single flat cost or a per-variant cost table,
-  read from whatever the template's `PRICING` section actually contains.**
-  The template asks the owner to state which model applies (`single` or
-  `variant-wise`) before listing numbers — **always** derive the model from
-  that answer plus the actual data given, not from an assumption: a single
-  number under "Per-variant base cost" means every variant/offering uses that
-  one cost; a per-variant list means each offering gets its own cost in the
-  `update_listing_inventory` payload (`price_on_property` must then include
-  the controlling property, per the price-on-property gotcha documented in
-  the root `CLAUDE.md`). The user provides the actual base cost directly
-  either way (never compute it from a geo-localized/converted page price).
-  Base price markup still follows the universal standing rule below (always
-  ask, every time).
-- **Stock quantity — read from the template's `PRICING` section
-  (`Per-variant stock quantity`), same single-vs-variant-wise logic as cost
-  above.** A single number applies to every offering; a per-variant
-  breakdown needs its own `quantity_on_property` entry in
-  `update_listing_inventory`. Don't confuse this with `create_draft_listing`'s
-  create-time `quantity` field, which is always capped at 999 regardless
-  (see the root `CLAUDE.md`'s `quantity` gotcha) — this field is the real
-  per-offering stock set afterward via `update_listing_inventory`.
-- **Shipping, processing and delivery days:** follow `../../_shared/shipping-rule.md` (country list, 3-4 day processing, 8-12 day delivery, reuse a matching profile, else create one). Do not ask the owner for them or read them off the supplier page.
-- **Customization — always ask explicitly, never infer.** Confirm directly
-  with the user whether this AliExpress product is a **customizable/
-  personalized item** (buyer submits a name, photo, text, or size at
-  checkout) or a **normal, non-personalized item** — AliExpress listings
-  don't reliably state this the way a Merchize product page does. This
-  answer decides whether Step 4b's `update_listing_personalization` step runs
-  at all, and feeds the `when_made: made_to_order` standing rule below for
-  personalized items.
+**Supplier-specific rules:** read `supplier-merchize.md` (supplier ships a SKU/pricing sheet: mandatory before any price) or `supplier-aliexpress.md` (AliExpress source), only the one that applies.
 
 **Standing rule — always ask for the exact price to set, every single
 listing, no exceptions.** Never silently reuse a previous listing's markup
@@ -308,21 +166,10 @@ reusing them, since markup strategy can change between runs.
 
 **Images and video (both types) — a first-class step, not an afterthought:**
 
-- **Standing rule — try the source first:** when the product came from a
-  source URL (Merchize or any supplier page), attempt to pull product images
-  straight from that page/link before asking the user for anything. Only
-  fall back to asking the user for an absolute local path or an image link
-  when the source page has no usable images (none found or broken). Never
-  skip straight to asking the user without trying the source link first
-  when one exists.
 - Ask for the **absolute local path(s)** of the image file(s) to attach, and
   the order they should appear in (rank 1 = first/leftmost, the thumbnail).
-  `alt_text` is derived automatically, not asked about (hard rule, 2026-08-19,
-  see `../_shared/etsy-seo-standards.md` "Image alt text"): rename each gallery
-  image locally to a keyword-rich hyphenated name first, then set `alt_text` to
-  that filename with the extension stripped and hyphens turned into spaces; the
-  featured image uses the product's core name; a size chart uses `size chart`.
-  Always send `alt_text` and `rank` together on in-place updates.
+  Rename gallery files to readable hyphenated names, and write each `alt_text` as one sentence describing what is visible in that photo
+  (`../../_shared/etsy-seo-standards.md` "Image alt text"). Send `alt_text` and `rank` together. Warn, never block: no unedited real photo, AI images without a disclosure line.
 - Ask whether they have a listing video (Etsy allows one) and its local path.
 - **Hard block, no exceptions: do not call `create_draft_listing` until at
   least one real image path has been collected.** Per the Listing

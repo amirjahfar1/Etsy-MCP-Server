@@ -4,7 +4,7 @@
 //   node scripts/image-plan.mjs init   <base> [--category clothing|jewelry|home-decor|print-on-demand|personalized|accessories|digital|other] [--style "<one sentence that opens EVERY prompt of this listing>"]
 //   node scripts/image-plan.mjs show   <base>
 //   node scripts/image-plan.mjs slot   <base> --n 2 --role detail [--from "a.jpg,b.jpg"] [--prompt "..."] [--alt "..."]   plan/update a slot to be GENERATED (refs = --from raw files)
-//   node scripts/image-plan.mjs use    <base> --n 1 --file "Black Featured.png" [--role featured] [--alt "..."]            slot that uses an existing image as it is (no generation)
+//   node scripts/image-plan.mjs use    <base> --n 1 --file "Black Featured.png" [--role featured] [--alt "..."] [--real]            slot that uses an existing image (--real = unedited photo of the actual item) as it is (no generation)
 //   node scripts/image-plan.mjs review <base> --n 2 --verdict ok|fix|reject --note "what I saw"                           Claude's own check of the latest version
 //   node scripts/image-plan.mjs approve|reject <base> --n 2 [--file generated/x.png]                                       ONLY after the owner has looked at it and said so
 //   node scripts/image-plan.mjs check  <base>                                                                              Etsy rules on the chosen files
@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { ROOT, isDir, exists, arg } from "./_lib.mjs";
+import { ROOT, isDir, exists, arg, flag } from "./_lib.mjs";
 import { readManifest, writeManifest, scanRaw, classifyRole, imageInfo, ETSY_TYPES } from "./_images.mjs";
 
 const die = (m, c = 1) => { console.error("✘ " + m); process.exit(c); };
@@ -60,7 +60,7 @@ if (cmd === "use") {
   if (!exists(path.join(base, f))) die(`File not found in the folder: ${f}`, 2);
   let s = m.slots.find((x) => x.n === n);
   if (!s) { s = { n, versions: [], reviews: [] }; m.slots.push(s); m.slots.sort((a, b) => a.n - b.n); }
-  Object.assign(s, { role: arg("--role") || classifyRole(f), origin: "raw", file: f, derived_from: [], prompt: "", alt_text: arg("--alt") ?? s.alt_text ?? "", status: "approved" });
+  Object.assign(s, { role: arg("--role") || classifyRole(f), origin: "raw", file: f, derived_from: [], prompt: "", alt_text: arg("--alt") ?? s.alt_text ?? "", status: "approved", ...(flag("--real") ? { real: true } : {}) });
   save(); console.log(`✔ slot ${n} uses raw image as it is: ${f}`);
 }
 
@@ -110,6 +110,9 @@ function check() {
     if (s.origin === "generated" && s.status === "approved" && s.reviews.at(-1)?.verdict === "reject") W.push(`slot ${s.n}: approved by the owner although Claude's last verdict was "reject"`);
     if (s.origin === "generated" && s.status === "approved" && !s.reviews.length) W.push(`slot ${s.n}: approved without a recorded Claude review`);
   }
+  if (!m.slots.some((s) => s.real && s.origin === "raw")) W.push('no unedited real photo of the actual item is marked (slot "use ... --real"); Etsy asks for one for most items');
+  if (m.slots.some((s) => s.origin === "generated")) W.push("AI images are used: add the AI disclosure line to the description");
+  if (m.slots.some((s) => s.alt_text && s.alt_text.length > 250)) W.push("an alt_text is over 250 characters");
   return { E, W };
 }
 if (cmd === "check") { table(); const { E, W } = check(); console.log(""); E.forEach((x) => console.log("✘ " + x)); W.forEach((x) => console.log("⚠ " + x)); if (!E.length && !W.length) console.log("✔ all Etsy image checks pass"); process.exit(E.length ? 1 : 0); }
@@ -122,6 +125,4 @@ if (cmd === "final") {
   console.log("Upload order (rank → file → alt_text → origin):");
   m.slots.forEach((s, i) => console.log(`${i + 1}\t${path.join(base, chosenFile(s))}\t${s.alt_text}\t${s.origin}`));
   W.forEach((x) => console.log("⚠ " + x));
-  const gen = m.slots.filter((s) => s.origin === "generated").length;
-  if (gen) console.log(`\nNote: ${gen} generated image(s): consider the AI-edit line in the description (Etsy best practice) and tell the owner.`);
 }

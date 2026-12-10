@@ -38,7 +38,7 @@ Owners tend to optimize the listing they happened to click on, which is rarely t
 ## What to check on each listing
 
 - **Sellability first** — `state` and `quantity`. A listing that's inactive or out of stock isn't a "needs better tags" problem, it's a "can't be bought" problem — flag it separately and with higher urgency than SEO issues.
-- **Title** — length (Etsy allows up to 140 chars; very short titles waste SEO real estate), and keyword stuffing / repetition that reads as spam rather than natural front-loaded keywords.
+- **Title** — against the title rule (`_shared/etsy-seo-standards.md`); repetition and keyword stuffing matter more than length (length outside target is Low).
 - **Tags** — whether all **13 tag slots** are used, and whether any used tag exceeds **20 characters** (Etsy will reject it) or contains an **uppercase character** (shop style rule, not an API rejection, but flag it). Unused tag slots are the single most common free SEO win. Flag any listing under 13.
 - **Attributes** — missing or thin attributes (via `get_listing_properties`), including `materials`/`who_made`/`when_made`; incomplete attributes hurt filtered-search visibility.
 - **Variations, personalization & category fit** — flag listings missing variants/personalization that are common for their product type, and any that look miscategorized (`taxonomy_id` mismatched to the actual product — check `etsy-docs` if unsure).

@@ -55,6 +55,9 @@ otherwise `unique`. A tag the shop merely *wrote* on its own listing is saved wi
 `source: "own"` and increments `own_uses` only; it never counts as market evidence
 (otherwise a self-written tag reads as 100% "common").
 
+Research follows `../etsy-keyword-research/SKILL.md` (the only procedure; it feeds the keyword bank itself). This database stores
+tags, not search volume: Etsy gives none, and `times_seen` only says how often a tag was seen in samples.
+
 ## When to save (research/audit skills) — always, no confirmation needed
 
 Any skill that produces a tag frequency table, tag frequency analysis, or a

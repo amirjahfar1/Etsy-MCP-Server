@@ -85,6 +85,7 @@ omitted, even though these aren't hard `create_draft_listing` blockers:**
   the description (see `../_shared/etsy-ai-disclosure-guide.md`). Ask whenever the
   product's source material is AI-generated art; doesn't apply to Claude drafting the
   listing text itself.
+- Category attributes — proposed from photo/spec and shown in the create table (gate C-attr); an attribute with no evidence stays empty.
 - `materials` — get at least 1 real material for every physical listing (a genuine
   filtered-search field; a listing that skips it is quietly less discoverable).
 - `styles` (physical, **create-time only** — `update_listing` has no `style`/`styles`

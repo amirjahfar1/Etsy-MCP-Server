@@ -2,8 +2,11 @@
 
 Built 2026-10-21 from a 16-term / 640-listing sample of Etsy's top-40 search results (`sort_on=score`), then analysed with
 `scripts/keyword-stats.mjs`. Slots and rules: "Tag slot model" in `etsy-seo-standards.md`. **These are starting points, not
-answers:** swap the motif words per product, then re-check against a fresh pull for that exact product (`rank-first-title-guide.md`).
-Each template is dated; templates older than **30 days** are re-validated before reuse (search results drift weekly).
+answers (no search-volume data stands behind them):** swap the motif words per product, then re-check against a fresh pull for that exact product (`rank-first-title-guide.md`).
+Each template is dated; templates older than **30 days** are re-validated before reuse (search results drift weekly). All three below are older than that: re-check each before use.
+
+Whatever the template says: use all 13, keep multi-word phrases of 20 characters or less, do not spend tags repeating the category or
+attribute words, and never keep a season that is over.
 
 Every tag is <=20 characters, lowercase, unique within the set. The percentage is the share of the researched term's top 40
 that used that exact tag (sample date 2026-10-20/21). `own angle` tags have no evidence and count against the max of 3.

@@ -25,6 +25,9 @@ holiday, and reason about the exact lead from the holiday's gift-buying pattern
 (Christmas pulls earlier — 8+ weeks; a smaller occasion may only need 4). State
 your reasoning for the chosen start date rather than applying a flat rule.
 
+**Delivery reality check first.** Add the shop's real processing days and shipping days (`shipping-rule.md`) to today. If an order
+placed now cannot arrive before the holiday, do not rotate that holiday in: say so and prepare the next one.
+
 Set an explicit **revert date** for shortly after the holiday (typically within a
 week after), so the seasonal terms don't linger and dilute evergreen SEO for the
 other ~11 months.
@@ -62,14 +65,18 @@ Don't blanket-apply seasonal terms to the whole shop — that's exactly the nois
 this skill exists to avoid. When a listing is borderline, include it but say why
 it's marginal.
 
-### 3. Propose specific insertions
+### 3. Research, then propose specific insertions
+
+Seasonal terms are researched before they are proposed, with `../etsy-keyword-research/SKILL.md` (the only procedure; use
+`--refresh` inside a seasonal window). Etsy gives no search volume: use result count, difficulty, demand, new reviews and
+newcomers as heuristics, and Etsy Stats search terms from last season if the owner has them (optional).
 
 For each qualifying listing, propose concrete seasonal phrasing to add — e.g.
 insert "valentines day gift" or "gift for her" into an available tag slot, and
 optionally weave a seasonal phrase into the title. Respect Etsy limits: **max 13
 tags, each ≤ 20 characters, all lowercase** (see `../_shared/etsy-seo-standards.md`
 — lowercase is the shop's own style rule, not an API rejection, but every
-inserted tag must still follow it). If all 13 tag slots are full, name which
+inserted tag must still follow it). Use all 13 slots with multi-word phrases, and never leave or add a season that is over. If all 13 tag slots are full, name which
 weakest tag the seasonal term temporarily displaces — and record that displaced
 tag so the revert can restore it exactly.
 
@@ -83,7 +90,8 @@ a first-class deliverable, not an afterthought.
 
 Tag insertions are short keywords and rarely trigger the reading-level/em-dash
 checks, but any listing where a seasonal phrase gets woven into the **title**
-must pass the full checklist in `../_shared/etsy-seo-standards.md` (no em
+must pass `node scripts/keyword-breakdown.mjs check` (title rule: item name first, about 15 words or fewer, no repeated
+words, 70-125 characters target, never above 140, no sale or shipping words) and the full checklist in `../_shared/etsy-seo-standards.md` (no em
 dashes, grade 5-7 phrasing, no AI-tell filler, field limits re-verified) before
 it's shown in section 3 below. This is a hard gate, same as the copywriter and
 optimizer skills — do not present or apply a title insertion that hasn't

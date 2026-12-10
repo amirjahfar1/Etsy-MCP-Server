@@ -19,6 +19,8 @@ You will be handling real buyer order data. Stick to **product and order facts**
 
 ## Workflow
 
+The local `data/metrics/<account>/sales.jsonl` has no buyer identity by design: use its `receipt_id` for bought-together pairs, and live receipts (never saved with buyer details) for repeat buyers.
+
 1. **Pull the order history.** Call `get_shop_receipts` across a meaningful lookback window — wide enough that repeat purchases have had time to happen (a few months to a year, depending on volume). Page through the results; don't judge repeat behavior off one page. Mind the rate budget (5 req/s, 5,000/day) — page deliberately, don't hammer.
 
 2. **Group by buyer to find repeats.** Group receipts by buyer to find anyone with **more than one receipt**. Those are your repeat purchasers. Note how many there are relative to total distinct buyers — that ratio is your repeat-purchase rate.

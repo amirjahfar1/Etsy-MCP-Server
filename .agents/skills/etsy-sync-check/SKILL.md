@@ -27,7 +27,8 @@ node scripts/local-integrity.mjs --verbose  # every listing
 ```
 Checks every record against the registry and `accounts.json`: `product_id` present and matching, **`sources` non-empty** (hard rule),
 registry ↔ record orphans, unknown account folders, bad JSON, id/account mismatches, tag rules (13 tags, ≤20 chars, lowercase, no
-duplicates), title ≤140, missing state, media files referenced but missing. Exit code 1 when any *high* issue exists.
+duplicates), title ≤140, missing state, media files referenced but missing, accounts with no status, one shop connected twice,
+buyer fields in metric files. Exit code 1 when any *high* issue exists.
 Group the results for the user: **active accounts first**; legacy findings on deactivated accounts are
 reported as a separate "legacy debt" line, not mixed into current problems.
 
@@ -42,7 +43,7 @@ reported as a separate "legacy debt" line, not mixed into current problems.
 3. Compare (deterministic):
 ```
 node scripts/sync-diff.mjs <account> <scratchpad>/<account>-live.json            # report only
-node scripts/sync-diff.mjs <account> <live.json> --snapshot                      # also append views/favorites snapshot
+node scripts/sync-diff.mjs <account> <live.json> --snapshot                      # also save these numbers into today's snapshot
 node scripts/sync-diff.mjs <account> <live.json> --apply                         # write live values into local records
 ```
 Finding kinds: **live-only** (on Etsy, no record — create one from live state per the listings-record rule, don't just flag it),
@@ -78,13 +79,16 @@ image and the video as files, the shipping profile (destinations, costs, deliver
 | `image_count(unverified)` / `video(unverified)` | sub-agents get these wrong (a live video was once reported missing) | **never apply**; confirm with `get_listing_images` / `get_listing_videos` on that one listing first; media files are not auto-downloaded |
 | `draft` vs `inactive` | Etsy's API reports an unpublished draft as `inactive` (verified live) | not drift — the script treats them as equal |
 
-## Weekly performance snapshot (the only trend data this system can get)
-`getListing` returns cumulative `views` and `num_favorers` for active listings (a snapshot, directional, not exact — `views` can read 0 for
-reasons unrelated to traffic). `--snapshot` appends one row per listing to `data/metrics/<account>.jsonl` each run. Run it **weekly** (or
-via `/schedule`). Each snapshot row also stores `title_hash` / `tags_hash`, so an edit nobody logged is detectable (reconcile it against `data/metrics/<account>-changes.jsonl`). How to judge whether a change worked (control arm, 14-day wait, 28-day read, signal threshold): `../_shared/measurement-guide.md`. After 2+ snapshots, compute per-listing view/favorite **deltas** and report the movers: top 3 gaining, top 3 stalled with
-age > 14 days. This is the feedback loop for the rank-first title test (compare the delta before vs after a title/thumbnail change; note the
-date of every change so effects aren't misread). Say plainly it is a small, noisy signal and not conversion data; the owner's Etsy Stats CSV
-is the richer source.
+## Performance snapshot and weekly review
+Numbers are collected by scripts, not by this skill's sub-agent:
+```
+node scripts/snapshot.mjs --account <account>        # views, favorites, price, quantity, state, title/tag fingerprint
+node scripts/pull-sales.mjs --account <account>      # order lines, Etsy charges, review ratings (no buyer data)
+node scripts/weekly-review.mjs --account <account>   # movers, dead, expiring, ship risk, change results, next actions
+```
+Without `--account` every usable shop is done. Quote the report; do not recompute it. History starts at the first snapshot, so there is no
+comparison until a second day exists. Views are cumulative, tabulated by Etsy about once a day and can read 0; they are not conversion data.
+How to judge a change: `../_shared/measurement-guide.md`.
 
 ## Report shape
 ```

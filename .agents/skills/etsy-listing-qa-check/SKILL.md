@@ -1,11 +1,11 @@
 ---
 name: etsy-listing-qa-check
-description: "Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — title length & front-loading. Triggers: does this listing follow OUR standards | how does it compare to competitors | is this good strategy | QA check this listing."
+description: "Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — the title rule. Triggers: does this listing follow OUR standards | how does it compare to competitors | is this good strategy | QA check this listing."
 ---
 
 ## When to use (full trigger description, loaded with the skill)
 
-Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — title length & front-loading, exactly 13 tags each ≤20 chars with no duplicates/near-duplicates/uppercase, description hook length, materials/styles format, plus the Copy QA Gate (no em dashes, no AI-tell phrasing, no placeholders). This is a rules-compliance checker, not a competitive benchmark — it answers "does this listing follow OUR standards", not "how does it compare to competitors" (that's etsy-optimize-listing) or "is this good strategy" (that's etsy-audit-listing/etsy-audit-listings). Works on ONE listing (give an id/URL) or the WHOLE catalog (omit one — checks every active listing). Trigger this whenever the user asks to "QA check this listing", "does this follow our rules", "validate against our standards", "check my listing/listings for rule violations", "run a compliance check", "benchmark my tags/title against our rules", or wants a fast rules pass/fail rather than a strategic critique or competitive rewrite.
+Mechanically validates listing(s) against the shop's own hard-coded field rules in ../_shared/etsy-seo-standards.md — the title rule, exactly 13 tags each ≤20 chars with no duplicates/near-duplicates/uppercase, description hook length, materials/styles format, plus the Copy QA Gate (no em dashes, no AI-tell phrasing, no placeholders). This is a rules-compliance checker, not a competitive benchmark — it answers "does this listing follow OUR standards", not "how does it compare to competitors" (that's etsy-optimize-listing) or "is this good strategy" (that's etsy-audit-listing/etsy-audit-listings). Works on ONE listing (give an id/URL) or the WHOLE catalog (omit one — checks every active listing). Trigger this whenever the user asks to "QA check this listing", "does this follow our rules", "validate against our standards", "check my listing/listings for rule violations", "run a compliance check", "benchmark my tags/title against our rules", or wants a fast rules pass/fail rather than a strategic critique or competitive rewrite.
 
 # Etsy Listing QA / Compliance Check
 
@@ -43,33 +43,14 @@ No subjective quality judgment (is the title compelling, are images well-compose
 ```
 # QA Compliance Check — "<title>" (id <listing_id>)
 
-## Title
-✓/✗ Length (<N>/140 chars)
-✓/✗ Front-loaded keyword (first ~40 chars)
-✓/✗ % : & + each used at most once
-✓/✗ No spammy repetition
-
-## Tags (<X>/13 used)
-✓/✗ All 13 slots filled
-✓/✗ Each ≤20 chars (list any violators)
-✓/✗ Valid characters only
-✓/✗ No exact duplicates
-✓/✗ No near-duplicates
-✓/✗ All lowercase (list any violators)
-✓/✗ Buyer-intent spread (≥4 intent buckets covered, no bucket >4 tags)
-
-## Description
-✓/✗ Strong standalone opening hook (≤~160 chars)
-✓/✗ Length in the 150-400 word band
-
-## Materials / Styles
-✓/✗ materials format
-✓/✗ styles format (count & length)
-
-## Copy quality
-✓/✗ No em dashes
-✓/✗ No AI-tell phrasing
-✓/✗ No placeholders/template artifacts
+## Lint (listing-lint.mjs)
+<its verdict and findings>
+## Judgment checks
+✓/✗ tag intent spread and near-duplicates
+✓/✗ first sentence says what the item is
+✓/✗ alt text describes each photo
+✓/✗ attributes filled
+✓/✗ footer matches profiles and return policy
 
 ## Listing Completeness Gate
 ✓/✗ price > 0 and quantity set
@@ -87,7 +68,7 @@ No subjective quality judgment (is the title compelling, are images well-compose
 ⚠️/✓ Price within recorded research band (only if a research record exists)
 
 ## Listings-record file
-✓/✗ data/listings/<account>/<listing_id>.json exists
+✓/✗ listing record exists (path in listings-record-guide.md)
 ✓/✗ Fields in sync with live listing (fixed automatically if not — see note)
 
 ## Violations found — exact fixes

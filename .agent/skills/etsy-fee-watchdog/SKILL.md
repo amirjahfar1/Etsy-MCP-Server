@@ -38,6 +38,8 @@ drowning in normal traffic.
    ~90 days — long enough to establish a baseline and catch periodic charges,
    short enough to stay relevant. State the exact window used.
 
+`data/metrics/<a>/fees.jsonl` (from `node scripts/pull-sales.mjs --account <a>`) already holds up to a year of ledger lines for the baseline; call the API for detail on flagged entries or if the file is missing.
+
 2. **Pull the ledger.** Call `get_payment_ledger_entries` across the window.
    Group entries by type (fee type / entry type). Respect the 5 req/s, 5,000/day
    rate limit if the window requires pagination.

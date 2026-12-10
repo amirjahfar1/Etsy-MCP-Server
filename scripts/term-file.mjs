@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 // Convert the raw output of one `search_listings` call into the per-term file that scripts/keyword-stats.mjs reads.
 // No API calls. Node >= 18, identical on macOS, Windows and Linux.
-//   node scripts/term-file.mjs <raw-result-file> "<search term>" <out-file.json>
+//   node scripts/term-file.mjs <raw-result-file> "<search term>" <out-file.json> [date pulled, YYYY-MM-DD; default today]
 // <raw-result-file> may be: the JSON the tool returned, the JSON wrapped as [{"type":"text","text":"..."}] (how Claude saves an
 // oversized tool result to disk), or text containing that JSON after some preamble. Prefer calling search_listings with
 // include_description:false (+ currency:"USD") so the result does not overflow in the first place.
 import fs from "node:fs";
 import path from "node:path";
 
-const [, , rawPath, term, outPath] = process.argv;
+const [, , rawPath, term, outPath, pulled] = process.argv;
 if (!rawPath || !term || !outPath) { console.error('Usage: node scripts/term-file.mjs <raw-result-file> "<term>" <out-file.json>'); process.exit(2); }
 
 function extract(text) {
@@ -30,5 +30,5 @@ const results = data.results.map((r, i) => {
   };
 });
 fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
-fs.writeFileSync(outPath, JSON.stringify({ term, total_count: data.count, results }, null, 2));
+fs.writeFileSync(outPath, JSON.stringify({ term, total_count: data.count, pulled_at: pulled || new Date().toISOString(), results }, null, 2));
 console.log(`${term}: ${results.length} results -> ${outPath}`);

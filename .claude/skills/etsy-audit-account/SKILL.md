@@ -31,7 +31,7 @@ Work through these in order. All are read-only, so no confirmation is needed. Ba
 
 4. **Review Sentiment** — call `get_shop_reviews`. **Separate volume from sentiment before grading.** If the shop has too few reviews to read a trend from (roughly under 10), say the signal is "N/A — insufficient review volume" rather than assigning a low grade to a shop that's simply new or low-volume; a thin review count is a different problem (visibility/traffic) than bad reviews, and this audit shouldn't conflate them. When there is enough volume, take a snapshot of recent ratings: overall average, the mix of 5-star vs 1–3-star, and any recurring theme in low reviews (shipping speed, item-not-as-described, file/format complaints for digital).
 
-5. **Financial Health** — call `get_payment_ledger_entries` and `get_receipt_transactions_by_shop`. Compare the **trailing 90 days against the prior 90 days**, and against the same period last year if enough history exists, rather than eyeballing "recent trend" — a single before/after pair is too easily thrown off by seasonality (e.g. a post-holiday January will always look like a decline compared to December; that's not a real problem). Get a pulse on net revenue direction, order volume direction, and whether fees/refunds are eating an unusual share, explicitly caveating any apparent dip that lines up with a known seasonal lull. This is a pulse-check, not a full P&L — point to etsy-financial-report for the deep money view.
+5. **Financial Health** — first run `node scripts/snapshot.mjs --account <a>`, `node scripts/pull-sales.mjs --account <a>` and `node scripts/weekly-review.mjs --account <a>` and use their numbers (dead listings, expiring, late orders, margin if unit costs were ever saved; never ask for costs). Then, where those files are not enough, call `get_payment_ledger_entries` and `get_receipt_transactions_by_shop`. Compare the **trailing 90 days against the prior 90 days**, and against the same period last year if enough history exists, rather than eyeballing "recent trend" — a single before/after pair is too easily thrown off by seasonality (e.g. a post-holiday January will always look like a decline compared to December; that's not a real problem). Get a pulse on net revenue direction, order volume direction, and whether fees/refunds are eating an unusual share, explicitly caveating any apparent dip that lines up with a known seasonal lull. This is a pulse-check, not a full P&L — point to etsy-financial-report for the deep money view.
 
 Also check today's date against upcoming major gift-buying windows (Christmas, Valentine's, Mother's Day, etc.) — if one is within ~8 weeks, note whether the shop looks ready for it (relevant listings exist, no seasonal keyword work started yet) as part of the overall picture; point to etsy-seasonal-keywords if it looks like nothing has been done yet.
 
@@ -81,8 +81,8 @@ _As of <date> · <N> active listings_
 (ordered by impact × ease, not by area order)
 
 ## Blind spots
-- No analytics/traffic/Ads data is available via the API, so this audit can't
-  speak to views, click-through, or ad performance.
+- The API gives cumulative views and favorites only (trend from local snapshots);
+  no traffic sources, click-through, conversion or Ads data.
 - <any area you couldn't fully assess and why>
 ```
 

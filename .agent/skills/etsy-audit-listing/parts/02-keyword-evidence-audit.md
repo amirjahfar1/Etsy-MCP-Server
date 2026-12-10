@@ -34,6 +34,7 @@ Verdict per current tag (the model's judgment, using the table):
 **Ranking diagnosis (mandatory):** run the same script with `--listing` and follow `../_shared/audit-framework.md` section B2.
 
 ### K3. Find replacement keywords (only for tags marked Replace/Rewrite and for empty slots)
+New research follows `../etsy-keyword-research/SKILL.md`, the only research procedure; K2 above is the diagnosis of current tags.
 Candidates come from evidence, never from imagination. Look in the bank first (`node scripts/keyword-bank.mjs related "<words>"`, `list --cluster <slug>`); only candidates the bank does not have, or has stale, get a `search_listings` pull (then ingest). Each candidate gets a row in the same table:
 1. Phrases the top 40 results of the listing's head term use repeatedly in titles/tags (`keyword-stats.mjs` lead 2/3-grams and tag tiers).
 2. The buyer words K1 identified (material, style, finish, recipient, occasion, motif synonyms), one term each.
@@ -45,7 +46,7 @@ candidates the product can honestly claim. Cap at roughly 15 candidates per list
 
 ### K4. Build the proposal as one coherent set (title, tags, description together)
 - **Tags**: 13 slots by the slot model (`etsy-seo-standards.md` Tag slot model, `tag-templates.md`): kept tags first, then replacements; lowercase, each 20 characters or fewer, no duplicates, >=10 of 13 evidenced, at most 3 labelled "own angle".
-- **Title**: the rank-first title formula (`rank-first-title-guide.md`): the head term in the first 40 characters, length per the title rule in `etsy-seo-standards.md`, every later segment an evidenced phrase that is also supported by the tags. Do not repeat a word three times.
+- **Title**: the title rule in `etsy-seo-standards.md` (item name first), words from the evidence and supported by the tags. Do not repeat a word three times.
 - **Description**: first 160 characters carry the head term and the main buyer benefit (this is what shows in search snippets and the top of the page), then scannable sections, the keywords used naturally (not stuffed), and the computed DELIVERY TIME FRAME block (`listing-rules.md`). Be honest that description text has a small ranking effect; its main job is conversion.
 - Run the **Copy QA Gate** (`etsy-seo-standards.md`) and the trademark screen on the proposal before showing it.
 

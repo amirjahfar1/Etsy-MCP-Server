@@ -16,13 +16,17 @@ One page answering "what must exist before this listing can be created?". The ga
 | Price | YOU | The owner decides the price; the agent only reports the market's list and actual sale prices |
 | Personalized? | YOU | Yes/no, and what the buyer enters (name/date/photo...). Never inherited from another listing |
 | Variants (sizes/colors/...) | YOU | Each option with its price and quantity, if any |
-| Title, 13 tags, description | SYSTEM | Rank-first research (`node scripts/keyword-stats.mjs`), tag slot model, Copy QA Gate, meaningful 90-125 character title, DELIVERY TIME FRAME block (computed from the real profiles) |
+| Title, 13 tags, description | SYSTEM | Research by `etsy-keyword-research`, tag slot model (13 tags), `listing-lint.mjs` + Copy QA Gate. Title: item name first, a clear readable product name; about 15 words or fewer; no repeated words; target 70-125 characters, never above 140; no sale or shipping words; 1-2 target terms; outside the target is a warning only. Footer from `delivery-footer.mjs` |
 | `taxonomy_id` | SYSTEM | Taken from real reference listings, never guessed; `find_taxonomy` searches Etsy's category tree for candidates and checks the id |
 | `materials`, `styles` (max 2, **create-time only**) | SYSTEM + YOU | Materials from the spec; styles from the matched aesthetic |
+| Category attributes | SYSTEM | Proposed from photo/spec only (`attributes-plan.mjs`), shown in the create table |
+| Real (unedited) photo, claim lines, cost, partner details | YOU (optional) | Never blocks; a missing real photo is a warning. `footer_claims` in `shop-dna.json` adds the warehouse / custom-on-request lines |
 | Shop section, return policy | SYSTEM | Picked from the account's existing ones (or "none") |
 | Shipping profile + processing profile (`readiness_state_id`) | SYSTEM | Per `shipping-rule.md` for every physical listing |
 | `who_made` + production partner | SYSTEM | `get_shop_production_partners` first: any partner on file -> `someone_else` + that partner id; jewelry always |
 | AI-art disclosure | YOU | If the artwork itself is AI-generated it must be disclosed in the description |
+
+`etsy-publish-by-id` and `etsy-clone-exact` copy an existing listing and are **exempt** from this checklist; only Etsy's own requirements (section 4) apply.
 
 ## 2. By product type
 

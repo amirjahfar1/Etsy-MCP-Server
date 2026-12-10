@@ -44,9 +44,11 @@ read comparables, not just compare headline numbers.
    *justified* later. Batch reads where possible and respect the 5 req/s, 5,000/day
    rate limit — don't hammer the API on a big catalog.
 
-3. **Sample the market for each listing's core keyword.** Extract the listing's
-   core keyword(s) from its title/tags and call `search_listings` on them to pull
-   a market sample. This gives you the price spread for comparable items.
+3. **Sample the market for each listing's core keyword.** Extract the core keyword(s)
+   from its title/tags and research them with `../etsy-keyword-research/SKILL.md` (the
+   only research procedure; fresh pulls are reused from the keyword bank). It searches
+   with buyer country US and prices in USD, and its price band leaves out precious-metal
+   and gemstone listings unless the product is one. Etsy gives no sales or search volume.
 
 4. **Confirm comparables are actually comparable.** Don't trust the search snippet
    alone. Call `get_listing_details` on a handful of the search results to verify
@@ -54,9 +56,12 @@ read comparables, not just compare headline numbers.
    similar materials — not a wildly different variant that would poison the band.
    Discard the non-comparable ones before computing the band.
 
-5. **Compute the market band.** From the confirmed comparables, derive a sensible
-   band (e.g. the interquartile range, or a low/typical/high). This is what the
-   listing's price gets judged against.
+5. **Compute the market band.** From the confirmed comparables, derive the
+   interquartile range and median. Compare like with like: same material class, same
+   pack size, same currency (convert or drop, never mix), and say whether shipping is
+   free or charged, because buyers see the total. Fewer than 15 comparables: report
+   the band as weak and give no firm verdict. Product cost, if the owner has it, is
+   optional and only used to warn about a thin margin; it never blocks the audit.
 
 6. **Verdict + reasoning per listing.** Classify each:
    - **Underpriced** — notably below the band with no reason to be cheaper.

@@ -5,7 +5,7 @@ description: "Diagnoses WHY sales dropped over a period — comparing order velo
 
 ## When to use (full trigger description, loaded with the skill)
 
-Diagnoses WHY sales dropped over a period — comparing order velocity between a recent window and a baseline, broken down by listing, then hunting for concrete causes (delisted/expired items, price changes, a cluster of negative reviews, new aggressive competitors in the same keyword space). Trigger whenever the user says "why did my sales drop", "sales are down, what happened", "diagnose a slow month/week", "why did this listing stop selling", "my revenue fell off", "figure out why I'm not selling", or any request to explain a decline in sales or orders. This skill is read-only. It is explicit about a hard limitation: Etsy's API exposes no traffic/views/favorites data, so it can rule causes IN with evidence but cannot definitively rule out a pure search-visibility/traffic drop — it frames conclusions as "most likely explanation given available signals," never as certainty.
+Diagnoses WHY sales dropped over a period — comparing order velocity between a recent window and a baseline, broken down by listing, then hunting for concrete causes (delisted/expired items, price changes, a cluster of negative reviews, new aggressive competitors in the same keyword space). Trigger whenever the user says "why did my sales drop", "sales are down, what happened", "diagnose a slow month/week", "why did this listing stop selling", "my revenue fell off", "figure out why I'm not selling", or any request to explain a decline in sales or orders. This skill is read-only. It is explicit about a hard limitation: Etsy's API exposes only cumulative views and favorites (no traffic sources or conversion), so it can rule causes IN with evidence but can rule on a visibility drop only as far as local snapshots reach back — it frames conclusions as "most likely explanation given available signals," never as certainty.
 
 # Etsy Sales Forensics
 
@@ -15,7 +15,7 @@ This skill is read-only — it never mutates the shop.
 
 ## The hard limitation — state this up front, every time
 
-**Etsy's API gives no traffic, views, or favorites data.** That means you cannot directly distinguish "fewer people are looking at my listings" from "the same people are looking but not buying." You can prove specific causes *in* (a listing went inactive; a price jumped; a run of bad reviews landed; a cheaper competitor appeared). You **cannot** definitively rule *out* a pure traffic / search-visibility decline, because you can't see the traffic.
+**Etsy's API gives only cumulative views and favorites per listing, with no history, traffic source or conversion.** History exists only from the local snapshots (`data/metrics/<account>/<date>.json`, `scripts/snapshot.mjs`). Where snapshots cover both windows, compare views gained per day; where they do not, you cannot distinguish "fewer people are looking" from "the same people are looking but not buying." You can prove specific causes *in* (a listing went inactive; a price jumped; a run of bad reviews landed; a cheaper competitor appeared). You **cannot** definitively rule *out* a pure traffic / search-visibility decline, because you can't see the traffic.
 
 So frame every conclusion as **"most likely explanation given the available signals,"** not as certainty — and always include an explicit "Unable to rule out" section. Overclaiming here sends the owner chasing the wrong fix.
 
@@ -25,7 +25,7 @@ So frame every conclusion as **"most likely explanation given the available sign
 Establish the **recent period** (where the drop is) and a comparable **baseline period** before it (same length; account for seasonality where you can). If the user didn't specify, propose sensible windows and confirm.
 
 ### 2. Quantify and localize the drop
-Pull order/receipt velocity for both windows via `get_shop_receipts` and `get_receipt_transactions_by_shop`, and break it down **by listing**. The key question: is the drop **shop-wide** (roughly proportional across everything) or **concentrated** on a few specific listings? That split drives everything downstream — a concentrated drop points at listing-specific causes; a broad drop points at shop-wide or market causes.
+Run `node scripts/pull-sales.mjs --account <a>`; `data/metrics/<a>/sales.jsonl` has order lines by listing and date, so use it first. Otherwise pull order/receipt velocity for both windows via `get_shop_receipts` and `get_receipt_transactions_by_shop`, and break it down **by listing**. The key question: is the drop **shop-wide** (roughly proportional across everything) or **concentrated** on a few specific listings? That split drives everything downstream — a concentrated drop points at listing-specific causes; a broad drop points at shop-wide or market causes.
 
 ### 3. Check for delisted / expired / deactivated listings
 Compare current `find_all_active_listings_by_shop` against the set of listings that were selling in the baseline. A previously-active earner that is now missing/inactive/expired is often the entire story — an expired listing sells zero. Use `get_listings_by_ids` (batch) rather than looping to check status efficiently.
@@ -61,8 +61,8 @@ Respect the rate limit (5 req/s, 5,000/day) — batch listing reads with `get_li
   (Omit any factor you found no evidence for. Don't pad.)
 
 ## Unable to Rule Out
-- A pure traffic / search-visibility drop CANNOT be confirmed or denied —
-  Etsy's API exposes no views/favorites/traffic data. If none of the ruled-in
+- A traffic / search-visibility drop CANNOT be confirmed or denied for any period
+  without local snapshots covering it. If none of the ruled-in
   factors fully account for the decline, a visibility drop is the leading
   remaining suspect, but it is unprovable from available data.
 

@@ -6,7 +6,7 @@ non-US sellers see local-currency equivalents and may have different payment-pro
 rates (see the Etsy Payments Policy's per-country table for those specifics — not
 reproduced here). Reference this for `etsy-financial-report`, `etsy-pricing-audit`, and
 `etsy-fee-watchdog` when explaining *why* a ledger line exists, and for
-`etsy-listing-qa-check`/pricing skills when reasoning about true landed cost per sale.
+`etsy-listing-qa-check`/pricing skills when reasoning about true landed cost per sale. For a shop's real charges and margin per listing (when unit costs were saved), use `scripts/weekly-review.mjs`.
 
 ## Set-up fee
 One-time fee, charged during shop onboarding once the shop can receive orders.

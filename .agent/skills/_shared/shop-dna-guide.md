@@ -10,6 +10,8 @@ Shop text assets and generated graphics live beside it: `data/shops/<account>/sh
 
 On another PC or an employee install the DNA arrives through `shop-sync-guide.md`; after writing DNA run `node scripts/shop-sync.mjs sync` (does nothing harmful if sync is not set up: it says so).
 
+Performance history is not part of the DNA: it lives in `data/metrics/<account>/` (see `measurement-guide.md`). Unit costs are optional and live on the product in `data/product-registry.json`.
+
 Companion file: `data/shops/<account>/launch-plan.json` (the 7-day plan state — see `launch-7day-playbook.md`).
 
 ## Who reads it

@@ -6,11 +6,11 @@
 //   has_video, views, num_favorers, url }. No API calls here. Default is report-only.
 // Usage: node scripts/sync-diff.mjs <account> <live.json> [--apply] [--snapshot] [--json]
 //   --apply     write live values into the local record for drifted fields (+ a sync_log entry). Local bookkeeping only.
-//   --snapshot  append today's views/num_favorers/price/state per listing to data/metrics/<account>.jsonl
+//   --snapshot  save these live numbers into today's data/metrics/<account>/<date>.json (scripts/snapshot.mjs does this itself)
 import fs from "node:fs";
-import crypto from "node:crypto";
 import path from "node:path";
 import { ROOT, readJson, exists, isDir, listDir, flag } from "./_lib.mjs";
+import { listingRow, writeSnapshot } from "./_api.mjs";
 
 const pos = process.argv.slice(2).filter((x) => !x.startsWith("--"));
 if (pos.length !== 2) { console.error("Usage: node scripts/sync-diff.mjs <account> <live.json> [--apply] [--snapshot] [--json]"); process.exit(2); }
@@ -64,12 +64,13 @@ for (const [lid, [p, rec]] of records) {
 for (const [lid, lv] of live) if (!records.has(lid)) findings.push({ listing_id: lid, kind: "live-only", detail: `on Etsy (state=${lv.state}) '${(lv.title || "").slice(0, 60)}' but no local record` });
 
 if (snapshot) {
-  const mdir = path.join(ROOT, "data", "metrics");
-  fs.mkdirSync(mdir, { recursive: true });
-  // title_hash / tags_hash let a later run detect an edit that was never logged (see _shared/measurement-guide.md).
-  const h = (v) => crypto.createHash("sha1").update(JSON.stringify(v ?? null)).digest("hex").slice(0, 10);
-  const lines = [...live].map(([lid, lv]) => JSON.stringify({ date: today, listing_id: lid, state: lv.state, views: lv.views, num_favorers: lv.num_favorers, price: lv.price, title_hash: h(lv.title), tags_hash: h((lv.tags || []).map((t) => String(t).toLowerCase())) }));
-  fs.appendFileSync(path.join(mdir, `${account}.jsonl`), lines.join("\n") + "\n");
+  // same file and same fingerprints as scripts/snapshot.mjs; values the live file does not carry stay as they are
+  writeSnapshot(account, [...live.values()].map((lv) => {
+    const row = listingRow(lv);
+    if (!("tags" in lv)) delete row.tags_hash;
+    if (!("title" in lv)) { delete row.title; delete row.title_hash; }
+    return row;
+  }));
 }
 
 if (flag("--json")) console.log(JSON.stringify({ account, live: live.size, records: records.size, findings, applied: apply }, null, 2));

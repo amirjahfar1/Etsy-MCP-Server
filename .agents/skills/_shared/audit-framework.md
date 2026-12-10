@@ -22,11 +22,11 @@ Name the problem type, with its evidence: **not found** (few views: tags, title,
 ## B. Checks per area
 - **Product:** open every image; write what it really is; any claim a photo contradicts is High.
 - **Tags:** per-tag report card (`etsy-audit-listing/parts/02-keyword-evidence-audit.md`, K2): own rank, live listings, strength, demand; verdict Keep / Keep low priority / Replace / Rewrite. Also unused slots, over 20 characters, duplicates.
-- **Title:** primary keyword complete in the first 40; length against the title rule (`etsy-seo-standards.md`); reads like a product name; repetition; matches kept tags and the photos; difference from the strongest competitors.
+- **Title:** primary keyword complete in the first 40; the title rule (`etsy-seo-standards.md`: readable item name, about 15 words, 70-125 characters, no repeats; outside is Low severity); run `listing-lint.mjs --warn-only`; matches kept tags and the photos; difference from the strongest competitors.
 - **Description:** first 160 characters; what it is, size, material, use, care, what is included, delivery block; buyer questions competitors answer and this one does not; keywords used naturally.
 - **Featured image:** download and **open it**, then open the featured images of 5-8 strong competitors for the primary keyword. Compare in a table: product clearly the subject, fills the square crop, still readable at thumbnail size, sharp and well lit, true color, background contrast, scale or on-model context, text/collage/watermark clutter, stands out in the row. Verdict Strong / Weak / Poor with the concrete reshoot or reorder instruction. This is visual judgment, not measured data.
 - **Gallery and video:** count, order, missing angles (size, detail, in use, packaging), video present.
-- **Other:** price plus shipping and actual sale price against competitors, attributes, category, variations, personalization, shipping and processing, auto-renew.
+- **Other:** price plus shipping and actual sale price against competitors, attributes (`get_listing_properties`, empty ones via `attributes-plan.mjs`), category (most specific), unedited real photo, AI disclosure, footer claims, variations, personalization, shipping and processing, auto-renew.
 
 ## B2. Tag ranking diagnosis (mandatory in every audit, owner instruction 2026-12-03)
 Save the listing as JSON `{title, description, price (what the buyer pays), num_favorers, taxonomy_id}` and run

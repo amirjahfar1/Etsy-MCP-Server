@@ -37,14 +37,15 @@ Not every gate applies to every flow. `C` = create/clone, `O` = optimize/rewrite
 | # | Gate | Flows | Authority |
 |---|---|---|---|
 | B00 | **Audit before optimizing**: findings table and score from `audit-framework.md`; every proposed change cites a finding | O | `audit-framework.md` |
-| B0 | **Keyword research first**: full breakdown table, competitor title/description analysis, gaps and a keyword proposal with reasons are shown, and the owner says yes **before** any title/tags/description; the draft passes `keyword-breakdown.mjs check` | C O | `etsy-keyword-research` skill |
-| B1 | **Rank-first title**: top-40 pulled to a file, `node scripts/keyword-stats.mjs` run, pattern table shown (numbers from the script, never counted by eye), title built from it; title follows the title rule: 90-125 characters (never above 140), 1-2 target terms plus general phrases, reads as a product name | C O S(title edits) | `rank-first-title-guide.md` |
+| B0 | **Keyword research first**, by `etsy-keyword-research` (the only research procedure): numbers, competitor title/description analysis, gaps and a keyword proposal are shown and the owner says yes **before** any title/tags/description; the draft passes `keyword-breakdown.mjs check`. Never skipped silently: only when the owner says skip, and the copy is then labelled "not researched" | C O | `etsy-keyword-research` skill |
+| B1 | **Title rule**: item name first, a clear readable product name; about 15 words or fewer; no repeated words; target 70-125 characters, never above 140; no sale or shipping words; 1-2 target terms. Outside the target is a warning, never a block. Words come from the B0 research | C O S(title edits) | `etsy-seo-standards.md` Title |
 | B1b | **Tag slot model**: 13 tags by slot, exact head term as a tag, >=10 of 13 evidenced, <=3 labelled "own angle", no expired season, no tag the photo contradicts | C O S | `etsy-seo-standards.md` Tag slot model, `tag-templates.md` |
 | B1c | `J`, only if the sheet is set up (`google-sheets-optional.md`): read the "Rings Keyword Research - eRank" sheet for the product's category and matched style; use `A+`/`A`/`B` keywords as evidence, skip `EXCLUDE`; quote its numbers | C O S | CLAUDE.md "Rings Keyword Research sheet is the jewelry keyword source"; `jewelry-keywords-sheet-guide.md` |
+| B1d | **Description**: first sentence says plainly what the item is, then details, specs/size, use, footer | C O | `etsy-seo-standards.md` Description |
 | B2 | Reference listings pulled -> report their **average list price AND average actual sale price after active promotions** (`get_buyer_prices`), % on sale, median discount, and the same for the listing being analysed. The owner decides the price; the system only reports (rule unchanged, 2026-10-21) | C O | CLAUDE.md step 3b; `etsy-seo-standards.md` Actual sale price |
-| B3 | `taxonomy_id` comes from real reference listings, not memory; `find_taxonomy` finds candidates, validates an id and shows its full path (fallback when no reference listing exists) | C | CLAUDE.md "taxonomy_id is always sourced from real reference listings" |
-| B4 | Copy QA Gate (no em dashes, grade 5-7, no AI-tells, no `AliExpress/dropshipping` words, not copied) — before showing **and** before writing | C O S | `etsy-seo-standards.md` |
-| B5 | `P`: **DELIVERY TIME FRAME** block, numbers computed from this listing's real processing + shipping profile; check the return policy doesn't contradict "no returns" | C O(description) | CLAUDE.md "every listing description carries a computed DELIVERY TIME FRAME block" |
+| B3 | Most specific category: `taxonomy_id` comes from real reference listings, not memory; `find_taxonomy` finds candidates, validates an id and shows its full path (fallback when no reference listing exists) | C | CLAUDE.md "taxonomy_id is always sourced from real reference listings" |
+| B4 | `node scripts/listing-lint.mjs` (title, tags, description, brand terms, supplier words, em dashes, footer) then the Copy QA Gate — before showing **and** before writing | C O S | `etsy-seo-standards.md` |
+| B5 | `P`: **DELIVERY TIME FRAME** block from `node scripts/delivery-footer.mjs` (real profiles and return policy; claim lines only if `shop-dna.json` `footer_claims` says true). Live listings are never changed automatically | C O(description) | `etsy-seo-standards.md` footer |
 | B6 | `J`: description states what the piece is **and** its size/dimensions (or "adjustable, fits most") | C O | CLAUDE.md jewelry rule |
 
 ## C. The write (every Etsy write is table-confirmed first)
@@ -52,13 +53,16 @@ Not every gate applies to every flow. `C` = create/clone, `O` = optimize/rewrite
 | # | Gate | Flows | Authority |
 |---|---|---|---|
 | C1 | One markdown table of **every** field (`Field \| Value` on create, `Field \| Old \| New` on update); wait for explicit yes | C O S | CLAUDE.md "show the full write payload as a table" |
+| C1a | **Preview with the table**: first 40 title characters, first sentence, and the main photo seen as a square beside competitor main photos (judgment, say so) | C O | — |
+| C-attr | **Attributes**: save `get_taxonomy_properties`, run `node scripts/attributes-plan.mjs` with values proposed from photo/spec only; rows go in the same table; `update_listing_property` after create; read back with `get_listing_properties` and `attributes-plan.mjs --verify` (saves to the record). A failed attribute is reported, it does not stop the listing | C O | `listings-record-guide.md` |
+| C-var | Variation photos given (`VARIANT_PHOTOS`): link them after inventory and upload with `update_variation_images`, mapping shown in the table | C | `api-gotchas-inventory.md` |
 | C2 | `create_draft_listing`: `quantity` ≤ 999, `styles` (plural, create-only), `readiness_state_id` | C | CLAUDE.md `create_draft_listing` gotchas |
 | C3 | Price changes after creation go through `update_listing_inventory` only; re-fetch to confirm | O | CLAUDE.md gotchas |
 | C4 | `P`: shipping profile and processing profile per the one shipping rule (country list, 3-4 + 8-12 days; reuse a match, else create, never edit an existing one) | C | `shipping-rule.md` |
 | C5 | `J`: generic profile name, `who_made: someone_else` + production partner | C | `jewelry-rules.md` |
 | C0 | **Media is part of the create table** (every image in rank order + alt_text, video, size chart). One approval covers the draft **and** all image/video uploads — Claude uploads them itself from the staging folder, no per-file confirmation | C | CLAUDE.md "images and video are uploaded by Claude" |
 | C0b | With a manifest, the table's media rows are the output of `image-plan.mjs final` (rank, file, alt, raw/generated); generated images are never uploaded unapproved; if any image was AI-generated or AI-edited, offer the AI-edit line for the description (Etsy best practice, `etsy-ai-disclosure-guide.md`) | C | `listing-image-system-guide.md` |
-| C6 | Images: rename gallery images (keyword + style, sequential); `alt_text` = renamed filename with hyphens→spaces; featured = product core name; size chart = `size chart`; **always pass `alt_text` and `rank` together** on in-place updates | C | `etsy-seo-standards.md` "Image alt text" |
+| C6 | Images: rename gallery files; **alt text describes what is visible in that photo**; always pass `alt_text` and `rank` together on in-place updates. Warn (never block): no unedited real photo, no video; AI images used -> AI disclosure line | C | `etsy-seo-standards.md` Image alt text |
 | C7 | When an API call errors in a way the project didn't know: diagnose via `etsy-docs`, fix, **document it in the right place** | C O S | CLAUDE.md "when a live API call errors, fix it AND document it" |
 
 ## D. Bookkeeping — same turn as the Etsy write, no confirmation needed
@@ -84,9 +88,15 @@ Not every gate applies to every flow. `C` = create/clone, `O` = optimize/rewrite
 
 ## Exact clone (`etsy-clone-exact`) uses a reduced set
 
-A mechanical, field-for-field copy of a live listing to another account does **not** run the research/rewrite/ask gates (A5-A9, A11, B1-B6 are warnings at most, never stops). It keeps:
+A mechanical, field-for-field copy of a live listing to another account does **not** run the research/rewrite/ask gates (A5-A9, A11, B1-B6 are warnings at most, never stops; `listing-lint` only warns). The source's attributes are copied like every other field. It keeps:
 A2 (target account active), A10 (production partner: Etsy-hard), C0/C1 (one table covering the draft and all media), C2 (create-time limits), C7 (document new API errors),
 D1-D3 and D5 (record, registry under the same `product_id`, sources copied, sheet), E1 (verify with `clone-verify.mjs`). Details: `.claude/skills/etsy-clone-exact/SKILL.md`.
+
+## Publish / draft by listing ID (`etsy-publish-by-id`) has no system gates
+
+The owner's listings from their other shops (2026-12-11). Nothing above stops it, including A6 `sources`, A7 trademark question, A0, A8b and B0.
+It adds no question for lint, brand terms, footer, photos or attributes: those are warning lines inside the same table, and attributes are copied from the source. It keeps only: the same-or-research question, tag selection (research), C0/C1 one table, Etsy's own limits, and D1-D3, D5, E1 bookkeeping and
+verification. Details: `.claude/skills/etsy-publish-by-id/SKILL.md`.
 
 ## How skills use this file
 

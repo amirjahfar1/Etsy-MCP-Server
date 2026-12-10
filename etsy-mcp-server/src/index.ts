@@ -6,6 +6,7 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
   Tool,
+  ToolAnnotations,
 } from "@modelcontextprotocol/sdk/types.js";
 import axios, { AxiosInstance } from "axios";
 import FormData from "form-data";
@@ -15,6 +16,18 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ENV_PATH = path.join(__dirname, "..", ".env");
+
+// Test-only overrides (see test/): point the server at a local mock Etsy and a
+// throwaway accounts file. Honored only together and only for a loopback URL,
+// so real tokens can never be redirected to another host.
+const TEST_BASE_URL = process.env.ETSY_TEST_BASE_URL;
+const TEST_ACCOUNTS_PATH = process.env.ETSY_TEST_ACCOUNTS_PATH;
+if (TEST_BASE_URL || TEST_ACCOUNTS_PATH) {
+  if (!TEST_BASE_URL || !TEST_ACCOUNTS_PATH || !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/|$)/.test(TEST_BASE_URL)) {
+    console.error("Error: ETSY_TEST_BASE_URL (loopback http only) and ETSY_TEST_ACCOUNTS_PATH must be set together.");
+    process.exit(1);
+  }
+}
 
 // Load etsy-mcp-server/.env for values not already set by the MCP host
 // (the host's .mcp.json only wires up ETSY_API_KEY/ETSY_SHARED_SECRET).
@@ -30,10 +43,17 @@ function loadDotEnvIfPresent() {
     if (process.env[key] === undefined) process.env[key] = value;
   }
 }
-loadDotEnvIfPresent();
+if (!TEST_BASE_URL) loadDotEnvIfPresent();
 
 // Etsy API configuration
-const ETSY_API_BASE = "https://openapi.etsy.com/v3";
+const ETSY_API_BASE = TEST_BASE_URL || "https://openapi.etsy.com/v3";
+const ETSY_TOKEN_URL = TEST_BASE_URL
+  ? `${TEST_BASE_URL}/public/oauth/token`
+  : "https://api.etsy.com/v3/public/oauth/token";
+
+// No request may hang forever. Uploads get longer (videos on a slow uplink).
+const REQUEST_TIMEOUT_MS = Number(TEST_BASE_URL && process.env.ETSY_TEST_TIMEOUT_MS) || 60_000;
+const UPLOAD_TIMEOUT_MS = Number(TEST_BASE_URL && process.env.ETSY_TEST_TIMEOUT_MS) || 300_000;
 const API_KEY = process.env.ETSY_API_KEY;
 const SHARED_SECRET = process.env.ETSY_SHARED_SECRET;
 
@@ -48,6 +68,7 @@ if (!API_KEY) {
 // per-account-key-aware version used by the actual tool handlers.
 const etsyClient: AxiosInstance = axios.create({
   baseURL: ETSY_API_BASE,
+  timeout: REQUEST_TIMEOUT_MS,
   headers: {
     "x-api-key": SHARED_SECRET ? `${API_KEY}:${SHARED_SECRET}` : API_KEY,
   },
@@ -62,7 +83,7 @@ const etsyClient: AxiosInstance = axios.create({
 // live here too, so connecting another Etsy account never requires
 // touching the generic dispatcher below — just add an entry and
 // (optionally) call set_default_account.
-const ACCOUNTS_PATH = path.join(__dirname, "..", "accounts.json");
+const ACCOUNTS_PATH = TEST_ACCOUNTS_PATH || path.join(__dirname, "..", "accounts.json");
 
 interface Account {
   shop_id: string;
@@ -90,11 +111,40 @@ function loadAccounts(): AccountsFile {
   if (!fs.existsSync(ACCOUNTS_PATH)) {
     return { default_account: "", accounts: {} };
   }
-  return JSON.parse(fs.readFileSync(ACCOUNTS_PATH, "utf8"));
+  const text = fs.readFileSync(ACCOUNTS_PATH, "utf8");
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Never surface the parser message: it quotes file content (tokens).
+    throw new Error(`accounts.json is not valid JSON: ${ACCOUNTS_PATH}`);
+  }
 }
 
+// Atomic: write a temp file, then rename over accounts.json, keeping its mode.
+// The temp file lives in the gitignored .oauth-pending/ folder (same volume).
 function saveAccounts(data: AccountsFile) {
-  fs.writeFileSync(ACCOUNTS_PATH, JSON.stringify(data, null, 2) + "\n");
+  const exists = fs.existsSync(ACCOUNTS_PATH);
+  const target = exists ? fs.realpathSync(ACCOUNTS_PATH) : ACCOUNTS_PATH;
+  const mode = exists ? fs.statSync(target).mode & 0o777 : 0o600;
+  const tmpDir = path.join(path.dirname(target), ".oauth-pending");
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const tmp = path.join(tmpDir, `accounts.${process.pid}.${Date.now()}.tmp`);
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", { mode });
+    fs.chmodSync(tmp, mode); // the umask may have narrowed it
+    for (let attempt = 1; ; attempt++) {
+      try {
+        fs.renameSync(tmp, target);
+        break;
+      } catch (e: any) {
+        // Windows refuses the rename while another process has the file open.
+        if (attempt >= 10 || !["EPERM", "EACCES", "EBUSY"].includes(e.code)) throw e;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * attempt);
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
 }
 
 // `accountsData` is kept fresh by reloading from disk (reloadAccounts) at
@@ -138,6 +188,29 @@ function getAccount(name: string): Account {
   return account;
 }
 
+// Writes never guess: with 2+ usable accounts the caller must name one.
+function resolveWriteAccountName(explicit?: string): string {
+  reloadAccounts();
+  if (explicit) return explicit;
+  const active = Object.entries(accountsData.accounts).filter(([, a]) => a.status !== "deactivated");
+  if (active.length > 1) {
+    const list = active.map(([n, a]) => (a.shop_name ? `"${n}" (shop ${a.shop_name})` : `"${n}"`)).join(", ");
+    throw new Error(
+      `This is a write and ${active.length} accounts are connected: ${list}. Nothing was sent. Pass \`account\` to say which shop to change.`
+    );
+  }
+  return active.length === 1 ? active[0][0] : resolveAccountName();
+}
+
+function writeResult(accountName: string, shopId: string | number, data: any) {
+  const who = {
+    _account: accountName,
+    _shop: { shop_id: String(shopId), shop_name: getAccount(accountName).shop_name ?? null },
+  };
+  if (data && typeof data === "object" && !Array.isArray(data)) return { ...data, ...who };
+  return data === "" || data === undefined || data === null ? { success: true, ...who } : { data, ...who };
+}
+
 // Public (no-OAuth) endpoints still need a valid x-api-key header, which is
 // just the app keystring — no access token involved. If the default .env
 // app key is dead/inactive, callers can pass `account` on any public tool
@@ -167,25 +240,79 @@ function getPublicClient(accountName?: string): AxiosInstance {
 
   const client = axios.create({
     baseURL: ETSY_API_BASE,
+    timeout: REQUEST_TIMEOUT_MS,
     headers: {
       "x-api-key": sharedSecret ? `${apiKey}:${sharedSecret}` : apiKey,
     },
+  });
+  client.interceptors.response.use(undefined, (error) => {
+    error.etsyAccount = accountName;
+    return Promise.reject(error);
   });
   publicClients.set(accountName, client);
   return client;
 }
 
-async function refreshAccessToken(accountName: string) {
+// Single flight: Etsy rotates the refresh token, so parallel 401s must share one
+// refresh. `staleAccessToken` is the token the failed request used; if the file
+// already holds a different one (another process refreshed), just reuse it.
+const refreshing = new Map<string, Promise<void>>();
+
+function refreshAccessToken(accountName: string, staleAccessToken?: string): Promise<void> {
+  let pending = refreshing.get(accountName);
+  if (!pending) {
+    pending = withTokenLock(() => doRefresh(accountName, staleAccessToken)).finally(() => refreshing.delete(accountName));
+    refreshing.set(accountName, pending);
+  }
+  return pending;
+}
+
+// Same lock file as scripts/_api.mjs: refresh tokens rotate, so only one process may spend one at a time.
+async function withTokenLock(fn: () => Promise<void>) {
+  const dir = path.join(path.dirname(ACCOUNTS_PATH), ".oauth-pending");
+  const lock = path.join(dir, "accounts.lock");
+  fs.mkdirSync(dir, { recursive: true });
+  for (let waited = 0; ; waited += 100) {
+    try {
+      fs.closeSync(fs.openSync(lock, "wx"));
+      break;
+    } catch (e: any) {
+      if (!["EEXIST", "EPERM"].includes(e.code)) throw e;
+      try {
+        if (Date.now() - fs.statSync(lock).mtimeMs > 60000) fs.unlinkSync(lock);
+      } catch { /* already gone */ }
+      if (waited > 45000) throw new Error("Token lock is busy (etsy-mcp-server/.oauth-pending/accounts.lock)");
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  }
+  try {
+    await fn();
+  } finally {
+    try { fs.unlinkSync(lock); } catch { /* already gone */ }
+  }
+}
+
+async function doRefresh(accountName: string, staleAccessToken?: string) {
   const account = getAccount(accountName);
-  const res = await axios.post(
-    "https://api.etsy.com/v3/public/oauth/token",
-    new URLSearchParams({
-      grant_type: "refresh_token",
-      client_id: account.api_key || API_KEY!,
-      refresh_token: account.refresh_token,
-    }),
-    { headers: { "Content-Type": "application/x-www-form-urlencoded" } }
-  );
+  if (staleAccessToken && account.access_token !== staleAccessToken) return;
+  let res;
+  try {
+    res = await axios.post(
+      ETSY_TOKEN_URL,
+      new URLSearchParams({
+        grant_type: "refresh_token",
+        client_id: account.api_key || API_KEY!,
+        refresh_token: account.refresh_token,
+      }),
+      { headers: { "Content-Type": "application/x-www-form-urlencoded" }, timeout: REQUEST_TIMEOUT_MS }
+    );
+  } catch (error: any) {
+    // Another process may have spent this refresh token a moment ago.
+    if (getAccount(accountName).refresh_token !== account.refresh_token) return;
+    throw new Error(
+      `Token refresh failed for account "${accountName}": ${describeError(error)}. If this repeats, reconnect it: node oauth-setup.js ${accountName}`
+    );
+  }
   // Reload immediately before writing so this refresh can never clobber an
   // account another process added to accounts.json since this server started.
   reloadAccounts();
@@ -214,6 +341,7 @@ function getOauthClient(accountName: string): AxiosInstance {
 
   const client: AxiosInstance = axios.create({
     baseURL: ETSY_API_BASE,
+    timeout: REQUEST_TIMEOUT_MS,
     headers: {
       "x-api-key": sharedSecret ? `${apiKey}:${sharedSecret}` : apiKey,
     },
@@ -231,11 +359,13 @@ function getOauthClient(accountName: string): AxiosInstance {
       const original = error.config;
       if (error.response?.status === 401 && original && !original._retried) {
         original._retried = true;
-        await refreshAccessToken(accountName);
+        const used = String(original.headers?.Authorization || "").replace(/^Bearer /, "");
+        await refreshAccessToken(accountName, used || undefined);
         original.headers = original.headers ?? {};
         original.headers.Authorization = `Bearer ${getAccount(accountName).access_token}`;
         return client.request(original);
       }
+      error.etsyAccount = accountName;
       return Promise.reject(error);
     }
   );
@@ -506,31 +636,6 @@ const TOOLS: Tool[] = [
     },
   },
   {
-    name: "get_trending_listings",
-    description:
-      "Get trending listings on Etsy. Returns currently popular items.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        account: {
-          type: "string",
-          description: "Which connected Etsy account's API key to use for this public call (see list_accounts). Defaults to the default account's key.",
-        },
-        limit: {
-          type: "number",
-          description: "Number of results to return (1-100, default: 25)",
-          minimum: 1,
-          maximum: 100,
-        },
-        offset: {
-          type: "number",
-          description: "Pagination offset (default: 0)",
-          minimum: 0,
-        },
-      },
-    },
-  },
-  {
     name: "get_shop_reviews",
     description: "Get reviews for a specific Etsy shop.",
     inputSchema: {
@@ -723,7 +828,7 @@ const WRITE_ENDPOINTS: EndpointSpec[] = [
   { name: "get_holiday_preferences", method: "GET", path: "/application/shops/:shop_id/holiday-preferences", description: "List holidays and whether the shop processes orders on each." },
   { name: "update_holiday_preferences", method: "PUT", path: "/application/shops/:shop_id/holiday-preferences/:holiday_id", description: "Set whether the shop processes orders on a specific holiday. Body needs is_working." },
   { name: "get_processing_profiles", method: "GET", path: "/application/shops/:shop_id/readiness-state-definitions", description: "List a shop's order processing/readiness profiles." },
-  { name: "create_processing_profile", method: "POST", path: "/application/shops/:shop_id/readiness-state-definitions", description: "Create a processing profile (min/max processing days)." },
+  { name: "create_processing_profile", method: "POST", path: "/application/shops/:shop_id/readiness-state-definitions", description: "Create a processing profile. Body needs readiness_state, min_processing_time, max_processing_time." },
   { name: "get_processing_profile", method: "GET", path: "/application/shops/:shop_id/readiness-state-definitions/:readiness_state_definition_id", description: "Get one processing profile." },
   { name: "update_processing_profile", method: "PUT", path: "/application/shops/:shop_id/readiness-state-definitions/:readiness_state_definition_id", description: "Update a processing profile's min/max processing days." },
   { name: "delete_processing_profile", method: "DELETE", path: "/application/shops/:shop_id/readiness-state-definitions/:readiness_state_definition_id", description: "Delete a processing profile." },
@@ -767,6 +872,15 @@ function pathParamNames(template: string): string[] {
   return Array.from(template.matchAll(/:([a-zA-Z_]+)/g)).map((m) => m[1]);
 }
 
+// MCP annotations: clients use these to decide what needs an approval prompt.
+const READ_ONLY: ToolAnnotations = { readOnlyHint: true };
+
+function writeAnnotations(name: string): ToolAnnotations {
+  // Purely additive writes; everything else deletes, overwrites or emails.
+  const additive = /^create_/.test(name) && name !== "create_receipt_shipment";
+  return { readOnlyHint: false, destructiveHint: !additive };
+}
+
 function buildToolFromSpec(spec: EndpointSpec): Tool {
   const params = pathParamNames(spec.path);
   const properties: Record<string, any> = {
@@ -785,15 +899,23 @@ function buildToolFromSpec(spec: EndpointSpec): Tool {
           : `Path parameter: ${p}`,
     };
   }
+  const required = params.filter((p) => p !== "shop_id");
+  if (spec.name === "update_listing_property") {
+    properties.value_ids = { type: "array", items: { type: "number" }, description: "Property value ids (from get_taxonomy_properties possible_values)." };
+    properties.values = { type: "array", items: { type: "string" }, description: "Value names, same order as value_ids. No commas or parentheses." };
+    properties.scale_id = { type: "number", description: "Measurement scale id, only for scaled properties such as sizes." };
+    required.push("value_ids", "values");
+  }
   return {
     name: spec.name,
+    annotations: spec.method === "GET" ? READ_ONLY : writeAnnotations(spec.name),
     description: `${spec.description} Requires OAuth (this endpoint accesses/modifies private shop data). Extra arguments become ${
       spec.method === "GET" || spec.method === "DELETE" ? "query params" : "JSON body fields"
     } — use the etsy-docs MCP's get_endpoint tool (operationId) for exact field names.`,
     inputSchema: {
       type: "object",
       properties,
-      required: params.filter((p) => p !== "shop_id"),
+      required,
       additionalProperties: true,
     },
   };
@@ -849,36 +971,72 @@ function coerceJsonLikeStrings(obj: any): any {
   return out;
 }
 
-// Etsy's updateListingPersonalization endpoint has been observed to reject a
-// fresh POST containing 2+ brand-new questions (none carrying a question_id
-// yet) with an opaque 400 and no error detail in the response body, even
-// though every individual question shape is valid on its own — the exact
-// same questions succeed when submitted one at a time (each call including
-// the prior questions' just-returned question_id, since this endpoint fully
-// replaces personalization on every call). Root cause unconfirmed since
-// Etsy never explains the 400; this is a defensive workaround, not a fix for
-// a bug in our own code. Try the full batch first (fast path — this is not
-// guaranteed to fail, and often doesn't), and only fall back to incremental
-// one-at-a-time submission if the batch attempt errors.
-async function updatePersonalizationWithFallback(client: AxiosInstance, method: string, url: string, questions: any[]) {
+// Etsy's updateListingPersonalization has been observed to reject a fresh POST of
+// 2+ brand-new questions with an unexplained 400, while the same questions succeed
+// one at a time. Because every POST REPLACES all personalization, the one-by-one
+// retry runs only when it cannot destroy anything: HTTP 400, no question carries a
+// question_id, and the listing has no personalization today.
+async function updatePersonalizationWithFallback(
+  client: AxiosInstance,
+  method: string,
+  url: string,
+  listingId: string | number,
+  questions: any[]
+) {
+  const send = (qs: any[]) => client.request({ method, url, data: { personalization_questions: qs } });
   try {
-    const response = await client.request({ method, url, data: { personalization_questions: questions } });
-    return response.data;
-  } catch {
+    return (await send(questions)).data;
+  } catch (error: any) {
+    if (error.response?.status !== 400 || questions.some((q) => q?.question_id)) throw error;
+
+    let existing: any[];
+    try {
+      const current = await client.get(`/application/listings/${encodeURIComponent(String(listingId))}/personalization`);
+      existing = current.data?.personalization_questions || [];
+    } catch (readError: any) {
+      if (readError.response?.status !== 404) throw error; // unknown state: do not touch it
+      existing = [];
+    }
+    if (existing.length) throw error;
+
     let accumulated: any[] = [];
     let last: any = null;
-    for (const question of questions) {
-      const body = [...accumulated, question];
-      const response = await client.request({ method, url, data: { personalization_questions: body } });
-      last = response.data;
+    for (const [index, question] of questions.entries()) {
+      try {
+        last = (await send([...accumulated, question])).data;
+      } catch (stepError: any) {
+        if (!index) throw stepError;
+        throw new Error(
+          `Personalization only partly saved: ${index} of ${questions.length} questions are now on the listing, question ${index + 1} failed. ${describeError(stepError)}`
+        );
+      }
       accumulated = last.personalization_questions;
     }
     return last;
   }
 }
 
+// updateListingProperty takes application/x-www-form-urlencoded, not JSON.
+// Arrays go comma-separated, the form Etsy's own listing examples use.
+function propertyForm(body: any): URLSearchParams {
+  const list = (v: any): string[] =>
+    (Array.isArray(v) ? v : v === undefined || v === null || v === "" ? [] : String(v).split(",")).map((x) => String(x).trim());
+  const valueIds = list(body.value_ids);
+  const values = list(body.values);
+  if (!valueIds.length || valueIds.length !== values.length) {
+    throw new Error("update_listing_property needs value_ids and values as arrays of the same, non-zero length.");
+  }
+  if (values.some((v) => v.includes(","))) {
+    throw new Error("update_listing_property: a value cannot contain a comma (it would be split into two values).");
+  }
+  const form = new URLSearchParams({ value_ids: valueIds.join(","), values: values.join(",") });
+  if (body.scale_id !== undefined && body.scale_id !== null && body.scale_id !== "") form.set("scale_id", String(body.scale_id));
+  return form;
+}
+
 async function callWriteEndpoint(spec: EndpointSpec, args: any) {
-  const accountName = resolveAccountName(args.account);
+  const isWrite = spec.method !== "GET";
+  const accountName = isWrite ? resolveWriteAccountName(args.account) : resolveAccountName(args.account);
   const account = getAccount(accountName);
   const client = getOauthClient(accountName);
 
@@ -890,21 +1048,23 @@ async function callWriteEndpoint(spec: EndpointSpec, args: any) {
 
   const isBodyMethod = spec.method === "POST" || spec.method === "PUT" || spec.method === "PATCH";
 
+  let data: any;
   if (
     spec.name === "update_listing_personalization" &&
     Array.isArray(rest.personalization_questions) &&
     rest.personalization_questions.length > 1
   ) {
-    return await updatePersonalizationWithFallback(client, spec.method, url, rest.personalization_questions);
+    data = await updatePersonalizationWithFallback(client, spec.method, url, args.listing_id, rest.personalization_questions);
+  } else {
+    const response = await client.request({
+      method: spec.method,
+      url,
+      params: isBodyMethod ? undefined : rest,
+      data: spec.name === "update_listing_property" ? propertyForm(rest) : isBodyMethod ? rest : undefined,
+    });
+    data = response.data;
   }
-
-  const response = await client.request({
-    method: spec.method,
-    url,
-    params: isBodyMethod ? undefined : rest,
-    data: isBodyMethod ? rest : undefined,
-  });
-  return response.data;
+  return isWrite ? writeResult(accountName, args.shop_id ?? account.shop_id, data) : data;
 }
 
 async function listAccounts() {
@@ -1221,8 +1381,9 @@ async function getListingSnapshot(args: any) {
     const returnPolicy = L.return_policy_id ? await once(`rp${L.return_policy_id}`, () => client.get(`/application/shops/${shopId}/policies/return/${L.return_policy_id}`)) : null;
     const processingProfile = readinessId ? await once(`pr${readinessId}`, () => client.get(`/application/shops/${shopId}/readiness-state-definitions/${readinessId}`)) : null;
     const section = L.shop_section_id ? await once(`sec${L.shop_section_id}`, () => client.get(`/application/shops/${shopId}/sections/${L.shop_section_id}`)) : null;
+    const properties = await safe(() => client.get(`/application/shops/${shopId}/listings/${id}/properties`));
     const bp = (buyerPrices as any).ok ? ((buyerPrices as any).data.results || []).find((r: any) => r.listing_id === id)?.buyer_price ?? null : null;
-    listings.push({ listing_id: id, listing, inventory, variation_images: variationImages, shipping_profile: shippingProfile, return_policy: returnPolicy, processing_profile: processingProfile, processing_profile_id: readinessId, shop_section: section, buyer_price: bp });
+    listings.push({ listing_id: id, listing, inventory, variation_images: variationImages, shipping_profile: shippingProfile, return_policy: returnPolicy, processing_profile: processingProfile, processing_profile_id: readinessId, shop_section: section, buyer_price: bp, properties });
     await pause(150);
   }
   const productionPartners = await once("pps", () => client.get(`/application/shops/${shopId}/production-partners`));
@@ -1262,31 +1423,6 @@ async function getBuyerPrices(args: any) {
         shipping_cost: money(bp.shipping_cost),
       };
     }),
-  };
-}
-
-async function getTrendingListings(args: any) {
-  const params: any = {
-    limit: args.limit || 25,
-    offset: args.offset || 0,
-  };
-
-  const response = await getPublicClient(args.account).get("/application/listings/trending", {
-    params,
-  });
-
-  return {
-    count: response.data.count,
-    results: response.data.results.map((listing: any) => ({
-      listing_id: listing.listing_id,
-      title: listing.title,
-      price: listing.price?.amount
-        ? `${listing.price.amount / listing.price.divisor} ${listing.price.currency_code}`
-        : "N/A",
-      url: listing.url,
-      shop_id: listing.shop_id,
-      tags: listing.tags,
-    })),
   };
 }
 
@@ -1490,7 +1626,7 @@ const MEDIA_TOOLS: Tool[] = [
 ];
 
 async function uploadListingImage(args: any) {
-  const accountName = resolveAccountName(args.account);
+  const accountName = resolveWriteAccountName(args.account);
   const account = getAccount(accountName);
   const shopId = args.shop_id || account.shop_id;
   if (!args.listing_id) throw new Error("Missing required parameter: listing_id");
@@ -1508,20 +1644,21 @@ async function uploadListingImage(args: any) {
   if (args.rank !== undefined) form.append("rank", String(args.rank));
   if (args.overwrite !== undefined) form.append("overwrite", String(args.overwrite));
   if (args.is_watermarked !== undefined) form.append("is_watermarked", String(args.is_watermarked));
-  if (args.alt_text) form.append("alt_text", args.alt_text);
+  if (args.alt_text) form.append("alt_text", String(args.alt_text));
 
   const client = getOauthClient(accountName);
   const response = await client.request({
     method: "POST",
     url: `/application/shops/${shopId}/listings/${args.listing_id}/images`,
-    data: form,
+    data: form.getBuffer(),
     headers: form.getHeaders(),
+    timeout: UPLOAD_TIMEOUT_MS,
   });
-  return response.data;
+  return writeResult(accountName, shopId, response.data);
 }
 
 async function uploadListingVideo(args: any) {
-  const accountName = resolveAccountName(args.account);
+  const accountName = resolveWriteAccountName(args.account);
   const account = getAccount(accountName);
   const shopId = args.shop_id || account.shop_id;
   if (!args.listing_id) throw new Error("Missing required parameter: listing_id");
@@ -1533,7 +1670,7 @@ async function uploadListingVideo(args: any) {
   if (args.video_path) {
     const buffer = fs.readFileSync(args.video_path);
     form.append("video", buffer, path.basename(args.video_path));
-    form.append("name", args.name || path.basename(args.video_path));
+    form.append("name", String(args.name || path.basename(args.video_path)));
   } else {
     form.append("video_id", String(args.video_id));
   }
@@ -1542,14 +1679,15 @@ async function uploadListingVideo(args: any) {
   const response = await client.request({
     method: "POST",
     url: `/application/shops/${shopId}/listings/${args.listing_id}/videos`,
-    data: form,
+    data: form.getBuffer(),
     headers: form.getHeaders(),
+    timeout: UPLOAD_TIMEOUT_MS,
   });
-  return response.data;
+  return writeResult(accountName, shopId, response.data);
 }
 
 async function uploadListingFile(args: any) {
-  const accountName = resolveAccountName(args.account);
+  const accountName = resolveWriteAccountName(args.account);
   const account = getAccount(accountName);
   const shopId = args.shop_id || account.shop_id;
   if (!args.listing_id) throw new Error("Missing required parameter: listing_id");
@@ -1573,7 +1711,7 @@ async function uploadListingFile(args: any) {
   if (args.file_path) {
     const buffer = fs.readFileSync(args.file_path);
     form.append("file", buffer, path.basename(args.file_path));
-    form.append("name", args.name || path.basename(args.file_path));
+    form.append("name", String(args.name || path.basename(args.file_path)));
   } else {
     form.append("listing_file_id", String(args.listing_file_id));
   }
@@ -1582,10 +1720,46 @@ async function uploadListingFile(args: any) {
   const response = await client.request({
     method: "POST",
     url: `/application/shops/${shopId}/listings/${args.listing_id}/files`,
-    data: form,
+    data: form.getBuffer(),
     headers: form.getHeaders(),
+    timeout: UPLOAD_TIMEOUT_MS,
   });
-  return response.data;
+  return writeResult(accountName, shopId, response.data);
+}
+
+// "HTTP <status> <METHOD> <path> [account x]: <Etsy message>", with any key or
+// token scrubbed. Never includes request headers or bodies.
+function describeError(error: any): string {
+  let message: string;
+  if (!error?.isAxiosError) {
+    message = String(error?.message ?? error);
+  } else {
+    const status = error.response?.status;
+    const method = String(error.config?.method || "").toUpperCase();
+    const endpoint = String(error.config?.url || "").replace(ETSY_TOKEN_URL, "/public/oauth/token").replace(ETSY_API_BASE, "");
+    const data = error.response?.data;
+    const detail = data?.error
+      ? [data.error, data.error_description].filter(Boolean).join(": ")
+      : data
+        ? (typeof data === "string" ? data : JSON.stringify(data)).slice(0, 500)
+        : error.message;
+    message = `${status ? `HTTP ${status}` : error.code || "Network error"} ${method} ${endpoint}${error.etsyAccount ? ` [account ${error.etsyAccount}]` : ""}: ${detail}`;
+    const retryAfter = error.response?.headers?.["retry-after"];
+    if (retryAfter) message += ` (retry after ${retryAfter}s)`;
+    if (!status && method !== "GET") message += " (no reply: the write may still have reached Etsy, check before retrying)";
+  }
+  return redact(message);
+}
+
+function redact(text: string): string {
+  const secrets = [API_KEY, SHARED_SECRET];
+  for (const a of Object.values(accountsData.accounts || {})) {
+    secrets.push(a.access_token, a.refresh_token, a.api_key, a.shared_secret);
+  }
+  for (const secret of secrets) {
+    if (secret && secret.length >= 8) text = text.split(secret).join("[redacted]");
+  }
+  return text;
 }
 
 // Create and configure MCP server
@@ -1601,9 +1775,20 @@ const server = new Server(
   }
 );
 
+// The two hand-written tools that change local state (accounts.json).
+const LOCAL_TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
+  set_default_account: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+  set_account_status: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+};
+
 // Register tool handlers
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: [...TOOLS, ...WRITE_TOOLS, ...MEDIA_TOOLS],
+  tools: [
+    ...TOOLS.map((t) => ({ ...t, annotations: LOCAL_TOOL_ANNOTATIONS[t.name] ?? READ_ONLY })),
+    ...WRITE_TOOLS,
+    // Uploads can overwrite an image/video or convert a listing to digital.
+    ...MEDIA_TOOLS.map((t) => ({ ...t, annotations: { readOnlyHint: false, destructiveHint: true } })),
+  ],
 }));
 
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -1638,8 +1823,6 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         return { content: [{ type: "text", text: JSON.stringify(await getBuyerPrices(args), null, 2) }] };
       case "find_taxonomy":
         return { content: [{ type: "text", text: JSON.stringify(await findTaxonomy(args), null, 2) }] };
-      case "get_trending_listings":
-        return { content: [{ type: "text", text: JSON.stringify(await getTrendingListings(args), null, 2) }] };
       case "get_shop_reviews":
         return { content: [{ type: "text", text: JSON.stringify(await getShopReviews(args), null, 2) }] };
       case "list_accounts":
@@ -1658,9 +1841,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         throw new Error(`Unknown tool: ${name}`);
     }
   } catch (error: any) {
-    const errorMessage = error.response?.data?.error || error.message;
     return {
-      content: [{ type: "text", text: `Error: ${errorMessage}` }],
+      content: [{ type: "text", text: `Error: ${describeError(error)}` }],
       isError: true,
     };
   }

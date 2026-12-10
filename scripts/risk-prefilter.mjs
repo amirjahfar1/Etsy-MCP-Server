@@ -5,12 +5,9 @@
 // Usage: node scripts/risk-prefilter.mjs [--account NAME] [--staging] [--json]
 import fs from "node:fs";
 import path from "node:path";
-import { ROOT, tryJson, exists, isDir, listDir, arg, flag } from "./_lib.mjs";
+import { ROOT, tryJson, exists, isDir, listDir, arg, flag, findRiskTerms } from "./_lib.mjs";
 
 const only = arg("--account");
-const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const terms = fs.readFileSync(path.join(ROOT, "scripts", "risk-terms.txt"), "utf8").split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith("#")).map((t) => t.toLowerCase());
-const pats = terms.map((t) => [t, new RegExp(`(?<![a-z0-9])${esc(t)}(?![a-z0-9])`)]);
 const BUYER_BANNED = /(?<![a-z0-9])(aliexpress|alibaba|1688|dropship\w*|temu|dhgate)(?![a-z0-9])/;
 const HANDMADE = /(?<![a-z0-9])(hand[- ]?made|handcrafted|hand[- ]crafted|made by hand|i make|we make|made by me)(?![a-z0-9])/;
 const AI_FILE = /chatgpt|dall[- ]?e|midjourney|gemini_generated|firefly/i;
@@ -19,7 +16,7 @@ const hits = [];
 const hit = (kind, where, ref, detail) => hits.push({ kind, where, ref, detail });
 function scanText(text, where, ref) {
   const low = (text || "").toLowerCase();
-  for (const [t, p] of pats) if (p.test(low)) hit("brand-term", where, ref, t);
+  for (const t of findRiskTerms(text)) hit("brand-term", where, ref, t);
   const m = low.match(BUYER_BANNED);
   if (m) hit("sourcing-word-buyer-visible", where, ref, m[0]);
 }
@@ -54,10 +51,10 @@ if (flag("--staging")) {
       const low = n.toLowerCase();
       const skip = n === "_template" || (n.endsWith(".txt") && !low.startsWith("product-details"));
       if (!skip) {
-        for (const [t, p] of pats) if (p.test(low)) hit("brand-term", "staging-name", rel, t);
+        for (const t of findRiskTerms(n)) hit("brand-term", "staging-name", rel, t);
         if (AI_FILE.test(n)) hit("ai-generated-image-filename", "staging-image", rel, "check AI-disclosure + image-requirements guides");
         if (low === "product-details.txt") {
-          try { const txt = fs.readFileSync(full, "utf8").toLowerCase(); for (const [t, p] of pats) if (p.test(txt)) hit("brand-term", "staging-details", rel, t); } catch { /* unreadable */ }
+          try { for (const t of findRiskTerms(fs.readFileSync(full, "utf8"))) hit("brand-term", "staging-details", rel, t); } catch { /* unreadable */ }
         }
       }
       if (isDir(full)) walk(full);

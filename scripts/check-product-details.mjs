@@ -60,6 +60,10 @@ if (images.length && !images.some((f) => /featured/i.test(f)) && lower("FEATURED
 if (images.some((f) => /chatgpt|dall[- ]?e|midjourney|gemini_generated|firefly/i.test(f))) warnings.push("Image filenames look AI-generated: the description needs an AI disclosure if the artwork is AI-made.");
 if (/hoodie|shirt|sweat|apparel|clothing|dress|jacket|pants/.test(category) && !/^yes/.test(lower("SIZE_CHART")) && !images.some((f) => /size.?chart/i.test(f))) warnings.push("Clothing needs a size chart image (it is always rank 2 in the gallery).");
 
+if (/^(yes|y)\b/.test(lower("AI_IMAGES"))) warnings.push("AI_IMAGES is yes: add an AI disclosure line to the description.");
+if (!digital && !/^(yes|y)\b/.test(lower("REAL_PHOTO"))) warnings.push("No unedited real photo of the item is noted (REAL_PHOTO): optional, but Etsy's image policy asks for one for most items.");
+if (!videos.length) notes.push("No video in the folder (optional).");
+
 // ---- account
 try {
   const accounts = tryJson(path.join(ROOT, "etsy-mcp-server", "accounts.json")).accounts || {};
@@ -72,7 +76,7 @@ try {
 
 // ---- consistency
 const ret = (val("RETURN_POLICY") + " " + val("NOTES")).toLowerCase();
-if (/return/.test(ret) && /(\d+\s*day return|accept(s)? returns|returns? (ok|allowed|accepted))/.test(ret) && !/no return|not accept/.test(ret)) warnings.push("Returns are requested, but the description's DELIVERY TIME FRAME footer says 'we do not accept returns or exchanges': they cannot disagree.");
+if (/return/.test(ret) && /(\d+\s*day return|accept(s)? returns|returns? (ok|allowed|accepted))/.test(ret) && !/no return|not accept/.test(ret)) warnings.push("Returns are requested: use a return policy that accepts them, and build the footer with delivery-footer.mjs so the returns line matches.");
 if (/925|sterling|solid gold|\b1[048]k\b/.test(lower("MATERIAL")) && !/925|sterling|solid gold|\b1[048]k\b/.test(lower("SPEC_PASTE")) /* v3: confirm on the supplier page */) warnings.push("MATERIAL claims 925/sterling/solid gold verify it on the supplier page before using the claim.");
 if (has("SHIPPING_EXCEPTION") || /shipping/.test(lower("NOTES"))) notes.push("A shipping exception is written: it overrides the standard rule  for this product.");
 if (/^(yes|y)$/.test(lower("PERSONALIZATION"))) warnings.push("PERSONALIZATION is yes but the buyer question is not written.");

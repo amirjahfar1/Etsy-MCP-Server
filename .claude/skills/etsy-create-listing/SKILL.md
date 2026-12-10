@@ -37,15 +37,15 @@ below are verified against the live Etsy API schema (`etsy-docs` MCP,
 uncertain at payload-build time, confirm via `etsy-docs` (`get_endpoint`,
 `search_etsy_api`), never guess.
 
-**Intake check (product folders, 2026-10-21):** before anything else run `node scripts/check-product-details.mjs "<product folder>"`. It lists the REQUIRED fields still missing (no draft until they are filled; `SOURCE` is a hard blocker), the conflicts to fix or confirm (returns vs the no-returns footer, a 925 claim the spec does not support, AI-looking filenames, too few images, wrong/deactivated account) and the margin (reported only: the price stays the owner's). An old-format `product-details.txt` is still read by you, but suggest `node scripts/new-product.mjs --refresh-templates` and offer to migrate it. The template: `templates/product-details/product-details.txt`.
+**Intake check (product folders, 2026-10-21):** before anything else run `node scripts/check-product-details.mjs "<product folder>"`. It lists the REQUIRED fields still missing (no draft until they are filled; `SOURCE` is a hard blocker), the conflicts to fix or confirm (returns vs the no-returns footer, a 925 claim the spec does not support, AI images, no real photo, too few images, wrong/deactivated account). The price stays the owner's. An old-format `product-details.txt` is still read by you, but suggest `node scripts/new-product.mjs --refresh-templates` and offer to migrate it. The template: `templates/product-details/product-details.txt`.
 
 **What the owner has to provide for a new listing** (one page, by product type): `../_shared/new-listing-requirements.md`.
 
 ## Mandatory gates (single checklist — do not restate rules here)
 
 Run every gate in `../_shared/listing-gates.md` that applies to this flow, in order A → B → C → D → E: shop-DNA read,
-`sources` hard-block, trademark screen, photo verification, jewelry style-match, **rank-first title**
-(`../_shared/rank-first-title-guide.md`), Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
+`sources` hard-block, trademark screen, photo verification, jewelry style-match, **keyword research and title**
+(title rule in `../_shared/etsy-seo-standards.md`), `listing-lint.mjs`, Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
 listings-record / tags-bank / registry bookkeeping, final verification. The steps below add flow-specific detail only;
 they never override a gate. If this file ever disagrees with that checklist or CLAUDE.md, the checklist wins — report the
 contradiction to the user instead of choosing silently.
@@ -63,23 +63,17 @@ For every new listing ask once, right after the folder summary: **"images alread
 
 ## Workflow
 
-**Batching note:** Steps 0a, 1, 1b, and 1c below are four separate
-questions (core name, physical/digital, variants, personalization) with no
-ordering dependency between them — ask them together in one intake message
-rather than as four separate round trips, and collect at least one image
-path in the same message too (see the batching note at the end of Step 1c
-for the full reasoning). Each still needs its own explicit answer; batching
-the *asking* is what's being optimized here, not the *confirming*.
+**One order:** 0 folder path and intake check; 0a-1c one intake message (core name, physical/digital, variants, personalization; each still answered explicitly); 0b template check; 2 research and copy; 3 operational fields; 3b completeness; 4 create; 4b-7 personalization, attributes, variations, media, file; 8 summary.
 
-→ `parts/01-step-0a-get-the-product-s-core-name-firs.md` (5 KB) covers: Step 0a — Get the product's core name first; Step 0b — Check for a reusable product template; Step 1 — Physical or digital?; Step 1b — Single product, or does it have variants?; Step 1c — Personalization: always confirm when the data sugg
+→ `parts/01-step-0a-get-the-product-s-core-name-firs.md`: Steps 0a, 0b (template), 1, 1b, 1c.
 
-→ `parts/02-standing-rule-batch-the-intake-questions.md` (25 KB) covers: Standing rule — batch the intake questions, and pull the ima; Standing rule — reused templates across accounts; Step 2 — Research first? Then get the copy; Step 3 — Collect the operational fields (branch on Step 1)
+→ `parts/02-standing-rule-batch-the-intake-questions.md`: Step 2 (research and copy) and Step 3 (operational fields). Supplier files, read only when that supplier applies: `parts/supplier-merchize.md`, `parts/supplier-aliexpress.md`.
 
-→ `parts/03-step-3b-completeness-gate-check-mandator.md` (6 KB) covers: Step 3b — Completeness Gate check (mandatory, before any wri; Step 4 — Create the draft (confirmed write #1); Step 4b — Personalization (only if the product takes buyer c
+→ `parts/03-step-3b-completeness-gate-check-mandator.md`: Step 3b, Step 4 (create), 4a (attributes), 4b (personalization).
 
-→ `parts/04-step-5-variations-physical-listings-with.md` (5 KB) covers: Step 5 — Variations (physical listings with variants only)
+→ `parts/04-step-5-variations-physical-listings-with.md`: Step 5 (variations and variation photos).
 
-→ `parts/05-step-6-upload-images-and-video-claude-do.md` (2 KB) covers: Step 6 — Upload images and video (Claude does this; covered ; Step 7 — Attach the digital deliverable (digital listings on; Step 8 — Final summary
+→ `parts/05-step-6-upload-images-and-video-claude-do.md`: Steps 6-8.
 
 ## Safety — every write confirmed individually, no bundling
 
@@ -93,6 +87,7 @@ calls in sequence** — treat each as its own gate:
 - `update_listing_personalization` — its own confirmation, if the product is personalizable (Step 4b).
 - `create_shop_shipping_profile` — its own confirmation, if needed (Step 3).
 - `create_processing_profile` — its own confirmation, if needed (Step 3).
+- `update_listing_property` (attributes) — **no separate confirmation**: the rows are in the Step-4 create table (Step 4a).
 - `update_listing_inventory` — its own confirmation (Step 5).
 - `upload_listing_image` / `upload_listing_video` — **no separate confirmation**: covered by the Step-4 create table (Step 6).
 - `upload_listing_file` — its own confirmation (Step 7).
@@ -136,9 +131,12 @@ Listing: <listing_id or "new draft">
 | type | physical / download / both |
 | shipping_profile_id | <id — profile name> (physical only) |
 | readiness_state_id | <id — processing profile label> (physical only) |
+| attributes | <name: value (photo/spec), from attributes-plan.mjs> |
+| media | <rank, file, alt text; video or "no video"> |
 | <any other field being sent> | <value> |
 
-QA: passed (Copy QA Gate, ../_shared/etsy-seo-standards.md) — for writes carrying copy
+Preview: <first 40 title characters> | <first sentence> | main photo square vs competitors: <Strong/Weak, judgment>
+Lint: PASS/WARN (listing-lint.mjs). QA: passed (Copy QA Gate) — for writes carrying copy
 Nothing is written until you reply "yes / confirm" to THIS call. Later steps
 (images, variants, files) will each get their own confirmation.
 ```
@@ -171,7 +169,7 @@ Type: physical / download / both
 
 ## Next step
 
-- **The listings-record file already exists** — `data/listings/<account>/<listing_id>.json`
+- **The listings-record file already exists** — the listing record (path in `../_shared/listings-record-guide.md`)
   was written incrementally through Steps 4-6 per
   `../_shared/listings-record-guide.md`; no extra action needed here, it's
   automatic for every listing this skill creates.

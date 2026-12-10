@@ -69,11 +69,39 @@ function loadAccounts() {
   if (!fs.existsSync(ACCOUNTS_PATH)) {
     return { default_account: '', accounts: {} };
   }
-  return JSON.parse(fs.readFileSync(ACCOUNTS_PATH, 'utf8'));
+  const text = fs.readFileSync(ACCOUNTS_PATH, 'utf8');
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Never surface the parser message: it quotes file content (tokens).
+    throw new Error(`accounts.json is not valid JSON: ${ACCOUNTS_PATH}`);
+  }
 }
 
+// Atomic: write a temp file, then rename over accounts.json, keeping its mode.
 function saveAccounts(data) {
-  fs.writeFileSync(ACCOUNTS_PATH, JSON.stringify(data, null, 2) + '\n');
+  const exists = fs.existsSync(ACCOUNTS_PATH);
+  const target = exists ? fs.realpathSync(ACCOUNTS_PATH) : ACCOUNTS_PATH;
+  const mode = exists ? fs.statSync(target).mode & 0o777 : 0o600;
+  const tmpDir = path.join(path.dirname(target), '.oauth-pending');
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const tmp = path.join(tmpDir, `accounts.${process.pid}.${Date.now()}.tmp`);
+  try {
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n', { mode });
+    fs.chmodSync(tmp, mode);
+    for (let attempt = 1; ; attempt++) {
+      try {
+        fs.renameSync(tmp, target);
+        break;
+      } catch (e) {
+        // Windows refuses the rename while another process has the file open.
+        if (attempt >= 10 || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * attempt);
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
 }
 
 const env = loadEnv();
@@ -112,6 +140,7 @@ async function fetchShopInfo(accessToken) {
   const userId = accessToken.split('.')[0];
   const apiKeyHeader = SHARED_SECRET ? `${CLIENT_ID}:${SHARED_SECRET}` : CLIENT_ID;
   const res = await fetch(`https://openapi.etsy.com/v3/application/users/${userId}/shops`, {
+    signal: AbortSignal.timeout(30000),
     headers: {
       'x-api-key': apiKeyHeader,
       Authorization: `Bearer ${accessToken}`,
@@ -136,6 +165,7 @@ async function completeAuth(code, returnedState, { verifier, expectedState, redi
   }
 
   const tokenRes = await fetch('https://api.etsy.com/v3/public/oauth/token', {
+    signal: AbortSignal.timeout(30000),
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({

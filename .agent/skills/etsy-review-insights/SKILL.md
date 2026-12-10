@@ -16,6 +16,7 @@ All tools used here are read-only, so no confirmation is required before calling
 ## When to pull what
 
 - **Whole-shop analysis** (the default): call `get_shop_reviews` to pull the full review set. Page through until you have the complete history the API will return — do not stop at the first page and generalize from a handful of reviews. A pattern claim needs volume behind it.
+- **Ratings over time**: `data/metrics/<account>/reviews.jsonl` (from `pull-sales.mjs`) holds date, listing and rating only; the text always comes from the API.
 - **Single named listing**: if the user points at one product ("what are people saying about my mermaid SVG bundle"), call `get_reviews_by_listing` for that listing_id instead of, or in addition to, the shop-level pull.
 - **Product context for mapping**: to describe *what* each listing is (so "download problem" maps to "the digital file listings" and "sizing" maps to "the physical apparel listings"), pull `get_listings_by_shop` for the catalog, and `get_listing_details` on specific listings a theme clusters on. When you need details on several listings at once, use `get_listings_by_ids` (batch) rather than looping `get_listing_details` one at a time — the API budget is 5 requests/second and 5,000/day, and looping burns it fast.
 

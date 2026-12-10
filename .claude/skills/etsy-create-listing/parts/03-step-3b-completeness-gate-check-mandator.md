@@ -14,15 +14,21 @@ confirmed present before moving on.
 
 ### Step 4 — Create the draft (confirmed write #1)
 
+Generate the footer (`node scripts/delivery-footer.mjs`, physical only), save the draft as JSON and run `node scripts/listing-lint.mjs` on it. Prepare attributes: save `get_taxonomy_properties`, propose values only from photo or spec in a values file, run `node scripts/attributes-plan.mjs --properties <saved> --values <file>`.
+
 Show the **complete `create_draft_listing` payload** — every field exactly as
 it will be sent (see Report structure) — re-run the Copy QA Gate one final
 time against the title/tags/description going into it, then stop and wait for
 an explicit "yes / haan / confirm". After the call succeeds, fetch the new
 listing back with `get_listing` and echo the created `listing_id`, its URL,
 and the actual field values that landed — not just "success". **Then write
-the listings-record file** (`data/listings/<account>/<listing_id>.json`) per
-`../_shared/listings-record-guide.md` — this is mandatory, not an ask, for
+the listings-record file** per
+`../_shared/listings-record-guide.md` (path given there) — this is mandatory, not an ask, for
 every listing this skill creates.
+
+### Step 4a — Attributes (approved in the create table)
+
+Call `update_listing_property` for each row the plan printed (`listing_id`, `property_id`, `value_ids`, `values`, `scale_id`). Then save `get_listing_properties` and run `node scripts/attributes-plan.mjs --verify <saved> --record <record.json> --values <file>`: it records them and lists anything that did not land. A failed attribute is reported (not tested live yet: diagnose with `etsy-docs`), and never stops the listing.
 
 ### Step 4b — Personalization (only if the product takes buyer customization)
 

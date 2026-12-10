@@ -14,7 +14,7 @@
    distance, shape (always landscape 4:3 unless the owner says otherwise). Source: `shop-dna.json` `brand.visual_notes` + `aesthetic_styles`,
    then the recipe default. Example: "Soft daylight product photo, warm off-white linen background, landscape 4:3, product centred with wide
    margin, no text, no watermark, no brand marks."
-4. **Slot plan** (table to the owner): slot number, job, `raw` (use as it is) or `generated` (from which raw refs), planned prompt, alt text.
+4. **Slot plan** (table to the owner): slot number, job, `raw` (use as it is) or `generated` (from which raw refs), planned prompt, alt text (what will be visible; correct it after review if the image differs). Mark the unedited actual-item photo with `use ... --real`.
    Raw vs generated per slot is the owner's choice (section 0 below); section 3 says what is safe to generate.
 5. **Generate** slot by slot (`gen-image.mjs --slot N`, refs = the raw images the slot depends on). Never generate a product without a raw ref.
 6. **Claude reviews** each result (open it; compare with the raw ref; checklist in section 5) and records `image-plan.mjs review`.
@@ -24,4 +24,4 @@
    `NN-role-v2` next to v1 (nothing is overwritten). **Regenerate all** = loop the slots one by one, same rules, new version each.
 9. **Gate**: `image-plan.mjs final` refuses while any slot is unapproved, runs the Etsy checks, and prints the ordered upload list. That list is
    what the create-draft table shows (rank, renamed file, alt text, raw/generated) and what gets uploaded. On upload, the chosen files are
-   copied into the listing folder under their keyword names (`etsy-seo-standards.md` image naming/alt rules) and the manifest travels with them.
+   copied into the listing folder under their keyword names (`etsy-seo-standards.md` "Image alt text") and the manifest travels with them.

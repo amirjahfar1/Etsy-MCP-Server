@@ -1,7 +1,7 @@
 <!-- part of SKILL.md; parent keeps the index -->
 ### Listings-record file (local bookkeeping — the one thing this skill DOES fix, not just flag)
-Per `../_shared/listings-record-guide.md`, **every listing this system has ever drafted, published, or updated must have a current `data/listings/<account>/<listing_id>.json` record** — this is mandatory, not opt-in, and every field present in the live listing must be captured in it, nothing skipped. Check:
-- File exists at `data/listings/<account>/<listing_id>.json`.
+Per `../_shared/listings-record-guide.md`, **every listing this system has ever drafted, published, or updated must have a current record (path in `../_shared/listings-record-guide.md`)** — this is mandatory, not opt-in, and every field present in the live listing must be captured in it, nothing skipped. Check:
+- File exists at that path.
 - Every field in the file's `listing_data` matches the live listing (`get_listing`) — title, tags, description, price, quantity, who_made, when_made, taxonomy_id, materials, styles, shipping_profile_id, readiness_state_id, return_policy_id, processing_min/max.
 - `variants` matches live `get_listing_inventory` (or is `null` if the listing has none).
 - `images` matches live `get_listing_images` (id/rank/alt_text per image).

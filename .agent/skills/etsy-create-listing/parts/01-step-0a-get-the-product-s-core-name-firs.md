@@ -1,7 +1,7 @@
 <!-- part of SKILL.md; parent keeps the index -->
 ### Step 0a — Get the product's core name first
 
-**Standing rule: before anything else, always ask for (or confirm) the
+**After the folder path (SKILL.md Step 0), always ask for (or confirm) the
 product's plain core name** — a short, concrete phrase for what it actually
 is (e.g. "embroidered pillow case", "engraved dog tag", "SVG bundle of
 sunflowers"). Don't proceed to physical/digital branching, template lookup,
@@ -12,19 +12,7 @@ stated it plainly in their request, just restate it back in passing to
 confirm rather than asking cold; only pause and ask outright when it's
 genuinely unclear what the product is.
 
-**Brand/trademark screen — mandatory, same moment as the name check (standing
-rule, 2026-08-06, explicit user instruction, see root `CLAUDE.md`).** The
-instant the product's core name is known, check it (plus whatever source
-URL/description came with it) for a franchise/show/game title, licensed
-character name, sports team/league name, celebrity name, or third-party
-brand/logo name — not a generic style word like "gothic" or "streetwear", a
-literal branded/licensed name. If one is present, **stop here, before any
-research or template lookup starts** — don't spend Step 0b-2's work on a
-product that can't be listed. Tell the user plainly which term triggered it
-and why: two listings using "Avatar: The Last Airbender" in the
-title (4542392204, 4542411318) got frozen by Etsy for exactly this, and
-can't be un-frozen via the API. Full checklist and reasoning:
-`../_shared/etsy-seo-standards.md`'s Copy QA Gate, item 10.
+**Brand/trademark screen** (gate A7), as soon as the name is known: on a franchise, character, brand, team or celebrity name, name the term and the risk and ask once, "list it anyway?". Yes: continue and do not ask again. No: stop.
 
 ### Step 0b — Check for a reusable product template
 

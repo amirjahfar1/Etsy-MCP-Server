@@ -131,6 +131,8 @@ async function ingestListing(snap, entry) {
     stats: { views: L.views, num_favorers: L.num_favorers, created_timestamp: L.created_timestamp, original_creation_timestamp: L.original_creation_timestamp, last_modified_timestamp: L.last_modified_timestamp, ending_timestamp: L.ending_timestamp },
     buyer_price: buyer,
   };
+  const props_ = part(entry.properties)?.results;
+  if (props_) record.attributes = props_.map(({ property_id, property_name, scale_id, value_ids, values }) => ({ property_id, property_name, scale_id: scale_id ?? null, value_ids: value_ids || [], values: values || [] }));
   const todo = [];
   if (!record.product_id) todo.push("product_id not in the registry yet (resolve it, then add the listing to data/product-registry.json)");
   if (!record.sources.length) todo.push("sources missing: ask the owner (hard rule: every product needs a source)");

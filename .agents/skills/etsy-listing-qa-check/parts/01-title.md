@@ -1,26 +1,13 @@
 <!-- part of SKILL.md; parent keeps the index -->
-### Title
-- Length ≤140 characters.
-- Primary keyword appears within the first ~40 characters (front-loaded).
-- Characters `% : & +` each appear at most once.
-- No word three times and no back-to-back rephrasing of the same phrase (the product noun may appear twice; see Repetition in the SEO standards).
-- Title shorter than **90** or longer than **125** characters -> advisory flag (rule: `../_shared/etsy-seo-standards.md` -> Title); never fix with padding.
+### Title, tags, description, materials, styles
+Run `node scripts/listing-lint.mjs <record.json> [--ai-images]` for each listing (it works on the saved record; sync a stale record first) and report its findings: title rule, 13 tags and their format, em dashes, supplier/origin words, AI phrases, placeholders, brand terms, footer, materials and styles. Title length, word count and repeats are warnings, never fails. Rules: `../_shared/etsy-seo-standards.md`.
 
-### Tags
-- Exactly 13 tags present — flag any unused slots.
-- Each tag ≤20 characters.
-- Only letters, numbers, whitespace, `-`, `'` (not as first character), ™, ©, ® — flag any other character.
-- No tag exactly duplicates another tag on the listing or the title verbatim.
-- No near-duplicate tags (same word/phrase rephrased instead of covering a new buyer intent).
-- **No uppercase letters** — flag every tag containing one.
-- **Buyer-intent distinctness, not just textual distinctness.** Map the 13 tags
-  against the intent buckets `etsy-new-listing-copywriter` uses when allocating
-  slots (what-it-is / material-format / occasion / recipient / use-case-placement
-  / style-aesthetic / underexploited-gap angle). Flag if any single bucket holds
-  more than 4 of the 13 tags, or if fewer than 4 buckets are covered at all —
-  13 tags that are all textually unique can still cover only two or three real
-  buyer intents, which is a search-reach problem this check exists to catch even
-  though the near-duplicate check above wouldn't flag it.
+By judgment, in addition:
+- No near-duplicate tags; flag fewer than 4 buyer-intent buckets or more than 4 tags in one.
+- The first description sentence says plainly what the item is.
+- Alt text of each image describes what is visible in that photo (not filename words or a tag list) and differs between images.
+- Attributes: flag empty ones (`get_listing_properties`, `attributes-plan.mjs`).
+- Footer days match the attached profiles and the returns line matches the policy (`delivery-footer.mjs`). Live footers are only reported, never changed.
 
 ### Market fit (advisory; needs the latest research for the listing's category, otherwise skip it and say so)
 Uses the newest `data/research/<category-slug>/<date>/stats.json` (see `../_shared/rank-first-title-guide.md`) and `data/title-patterns.json`.
@@ -32,21 +19,6 @@ Uses the newest `data/research/<category-slug>/<date>/stats.json` (see `../_shar
 - **Price band:** a price below the like-for-like p25 or above p75 (advisory only, never a fail; the owner's "price below average" instruction is unchanged).
 - **Material claim:** `925` / `sterling` / `solid gold` in title, tags or materials must match PRODUCT ANALYSIS / the spec sheet; flag for review if the product says plated or alloy.
 - **Tag-to-photo truth:** a format word (stud, hoop, choker, cuff, huggie) must match the product type shown.
-
-### Description
-- Opening ~160 characters read as a standalone hook (ad-headline style), not a scene-setter.
-- Overall length roughly 150-400 words — flag if wildly outside this band (soft check, not a hard fail).
-
-### Materials / Styles
-- `materials`: letters/numbers/whitespace only, no punctuation or hyphens.
-- `styles`: at most 2 entries, each ≤45 characters, letters/numbers/whitespace only.
-
-### Copy quality (from the Copy QA Gate)
-- No em dashes.
-- No AI-tell phrasing ("Whether you're X or Y", "Look no further", rhetorical-question openers, rule-of-three adjective stacks).
-- No leftover placeholders or template artifacts ("[insert X]", stray brackets, double spaces).
-
-These last three overlap with the Copy QA Gate that `etsy-new-listing-copywriter`/`etsy-optimize-listing`/`etsy-seasonal-keywords` already run at drafting time — this skill re-checks them against **live** listings, including ones written before the gate existed or edited manually outside this system, which is exactly the gap this skill covers that the drafting-time gate can't.
 
 ### Listing Completeness Gate (from `../_shared/etsy-seo-standards.md`)
 This is the same hard checklist `etsy-create-listing` is required to clear **before** a
@@ -66,10 +38,8 @@ only), and `get_listing_personalization` — all read-only, no OAuth write scope
   warning (target is 8-10 per `../_shared/etsy-seo-standards.md`'s Completeness Gate) —
   don't fail the listing over this the way a zero-image listing fails, but don't stay
   silent about it either.
-- **Every image has non-empty `alt_text`.** Per the standing default (image alt text =
-  the listing's own tags, comma-joined), flag any image with empty/null `alt_text` —
-  fixable in place via `upload_listing_image` with that image's `listing_image_id`
-  (no `image_path` needed, confirmed live — no re-upload required).
+- **Every image has non-empty `alt_text`** (<=250 characters). Fixable in place with `upload_listing_image` and that `listing_image_id` (confirmed write).
+- **Warnings only:** no unedited real photo noted; AI images without a disclosure line; no video.
 - **Physical/both only**: `shipping_profile_id` set; `readiness_state_id` set on the
   listing and on every `offerings` entry in `get_listing_inventory`. **Clothing/apparel
   listings additionally need a size-chart image** in the gallery (see the shared
@@ -82,8 +52,8 @@ only), and `get_listing_personalization` — all read-only, no OAuth write scope
   products); flag if it's missing.
 - **Personalizable products only** (title/description implies "custom"/"personalized"/
   "add your name" etc.): `get_listing_personalization` returns at least 1 question.
-  When it does, also re-validate every question against the hard-won payload rules in
-  `CLAUDE.md` (`question_text` 1-45 chars; `instructions` ≤120 chars and absent
+  When it does, also re-validate every question against the payload rules in
+  `../_shared/api-gotchas-listings.md` (`question_text` 1-45 chars; `instructions` ≤120 chars and absent
   entirely on `dropdown` questions; `labeled_upload` has an `options` array with
   `max_allowed_files` matching the label count and ≥2; `unlabeled_upload`'s
   `max_allowed_files` is also ≥2, never 1; at most one upload-type question per
@@ -91,7 +61,7 @@ only), and `get_listing_personalization` — all read-only, no OAuth write scope
   opaquely on a future `update_listing_personalization` call, before that call is
   ever attempted.
 - **Price-positioning check, only if a research price band was recorded.** If the
-  listing's `data/listings/<account>/<listing_id>.json` record has a non-null
+  listing's record (`listings-record-guide.md`) has a non-null
   `research` object (see `../_shared/listings-record-guide.md`), compare the live
   `price` against its `landed_price_band`. Warn (don't fail) if the live price sits
   well outside that band with nothing in the record explaining why — this is meant to

@@ -5,7 +5,7 @@ description: "Writes launch-ready title, 13 tags, and description for a BRAND-NE
 
 ## When to use (full trigger description, loaded with the skill)
 
-Writes launch-ready title, 13 tags, and description for a BRAND-NEW Etsy product that doesn't have a listing yet — copy-paste-ready text, produced through a mandatory research-first flow (read what's actually ranking for the target keyword, and the shop's own best-sellers if this extends an existing line) before any copy is generated. Trigger this whenever the user says things like "I'm about to list a new product, write the title/tags/description", "help me create a new Etsy listing", "give me a meta title and description for my new [product]", "write tags for this new item", "I'm launching a new product, what should the listing copy be", or describes a new product and wants the SEO copy for it. Use this — not etsy-optimize-listing — when the product does NOT already have a listing on Etsy; use etsy-optimize-listing instead when a listing already exists and needs rewriting; and when the creation flow also needs variants (sizes/colors), image uploads, or a digital deliverable file attached, use etsy-create-listing — the fuller end-to-end creation skill that reuses this skill's research and copy phases — while this skill alone remains right for just the copy text or a simple no-variant draft. Never skip straight to generating copy on a bare one-line request — this skill's whole value is doing the keyword/competitor research first. Every draft is checked against the same field/style rules etsy-listing-qa-check enforces before it's shown, and any created draft should get an independent etsy-listing-qa-check pass afterward; for deeper keyword coverage than this skill's own quick research pass, etsy-keyword-research is the heavier dedicated pre-step to run first.
+Writes launch-ready title, 13 tags, and description for a BRAND-NEW Etsy product that doesn't have a listing yet — copy-paste-ready text, produced through a mandatory research-first flow (read what's actually ranking for the target keyword, and the shop's own best-sellers if this extends an existing line) before any copy is generated. Trigger this whenever the user says things like "I'm about to list a new product, write the title/tags/description", "help me create a new Etsy listing", "give me a meta title and description for my new [product]", "write tags for this new item", "I'm launching a new product, what should the listing copy be", or describes a new product and wants the SEO copy for it. Use this — not etsy-optimize-listing — when the product does NOT already have a listing on Etsy; use etsy-optimize-listing instead when a listing already exists and needs rewriting; and when the creation flow also needs variants (sizes/colors), image uploads, or a digital deliverable file attached, use etsy-create-listing — the fuller end-to-end creation skill that reuses this skill's research and copy phases — while this skill alone remains right for just the copy text or a simple no-variant draft. Never skip straight to generating copy on a bare one-line request — this skill's whole value is doing the keyword/competitor research first. Every draft is checked against the same field/style rules etsy-listing-qa-check enforces before it's shown, and any created draft should get an independent etsy-listing-qa-check pass afterward; for deeper keyword coverage than this skill's own quick research pass, etsy-keyword-research is the research procedure it runs first.
 
 # Etsy New Listing Copywriter — Research First, Then Write
 
@@ -50,28 +50,27 @@ limit is still unclear, confirm it via the read-only `etsy-docs` MCP
 ## Mandatory gates (single checklist — do not restate rules here)
 
 Run every gate in `../_shared/listing-gates.md` that applies to this flow, in order A → B → C → D → E: shop-DNA read,
-`sources` hard-block, trademark screen, photo verification, jewelry style-match, **rank-first title**
-(`../_shared/rank-first-title-guide.md`), Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
+`sources` hard-block, trademark screen, photo verification, jewelry style-match, **keyword research and title**
+(title rule in `../_shared/etsy-seo-standards.md`), `listing-lint.mjs`, Copy QA Gate, **DELIVERY TIME FRAME** block, table-confirmed write,
 listings-record / tags-bank / registry bookkeeping, final verification. The steps below add flow-specific detail only;
 they never override a gate. If this file ever disagrees with that checklist or CLAUDE.md, the checklist wins — report the
 contradiction to the user instead of choosing silently.
 
 ## Phase 1 — RESEARCH
 
-→ `parts/02-step-0-get-the-product-brief-ask-don-t-a.md` (5 KB) covers: Step 0 — Get the product brief (ask, don't assume); Step 0b — Collect the operational fields early, not at confi; Step 1 — Form the keyword hypothesis, then confirm how to be
+Research is `etsy-keyword-research` only.
 
-→ `parts/03-step-2-external-benchmark-read-what-s-ac.md` (6 KB) covers: Step 2 — External benchmark: read what's actually ranking
+→ `parts/02-step-0-get-the-product-brief-ask-don-t-a.md`: Step 0 (brief), 0b (operational fields), 1 (run research).
 
-→ `parts/04-step-2b-decide-the-tag-set-together-befo.md` (2 KB) covers: Step 2b — Decide the tag set together before writing anythin; Step 3 — Internal benchmark: the shop's own voice and winner; Step 4 — Synthesize before writing anything
+→ `parts/03-step-2-external-benchmark-read-what-s-ac.md`: Step 2 (price, personalization, season).
+
+→ `parts/04-step-2b-decide-the-tag-set-together-befo.md`: Step 3 (shop's own voice), Step 4 (synthesis).
 
 ## Phase 2 — GENERATION
 
-Everything here is drafted against Phase 1's findings, with the field rules
-enforced *at the point of writing*, not remembered from the top of the file.
+→ `parts/05-title.md`: title, 13 tags, description.
 
-→ `parts/05-title.md` (5 KB) covers: Title; Tags — all 13, no exceptions, no near-duplicates; Description
-
-→ `parts/06-materials-styles-bonus-fields-cheap-to-i.md` (2 KB) covers: Materials & Styles (bonus fields, cheap to include); Pre-flight validation (run before presenting, every time)
+→ `parts/06-materials-styles-bonus-fields-cheap-to-i.md`: materials, styles, pre-flight lint.
 
 ## Report structure
 
@@ -82,11 +81,11 @@ Always output in exactly this format:
 
 ## Research summary
 **Target keyword(s):** <phrases, and why — from Step 2>
-**What's ranking now:** <title/tag patterns observed in the top 10-15>
+**What's ranking now:** <title/tag patterns from the keyword research>
 **Average price:** <$X across the sample>
 **Average shipping:** <$X across the sample, or "mostly free shipping" / "not visible on N of the sample">
 **Landed price band:** <range, with sale-price caveat>
-**Suggested price for this listing:** <concrete number or tight range, with the one-line reasoning>
+**Average actual sale price:** <after promotions; the owner decides the price>
 **The gap this listing aims at:** <underexploited angle>
 **Shop voice basis:** <internal winners used, or "skipped — fewer than 3
 qualifying winners / new product direction; external benchmark only">

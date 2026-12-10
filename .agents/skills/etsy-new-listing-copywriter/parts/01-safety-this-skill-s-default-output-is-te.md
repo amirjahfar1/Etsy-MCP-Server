@@ -32,8 +32,8 @@ This project manages a real, live-money shop. Per the project-wide rule, any
   (`get_listing`) and echo the created listing_id and its actual field values,
   so the user sees what landed — not just that the call returned success.
   **Then write the listings-record file**
-  (`data/listings/<account>/<listing_id>.json`) per
-  `../_shared/listings-record-guide.md` — mandatory for every listing this
+  per
+  `../_shared/listings-record-guide.md` (path given there) — mandatory for every listing this
   skill creates, not just the ones built via `etsy-create-listing`.
   Then offer to run **etsy-listing-qa-check** against the new draft as an
   independent confirmation that the live listing matches the rules it was
@@ -42,7 +42,7 @@ This project manages a real, live-money shop. Per the project-wide rule, any
   more) collected image(s) already uploaded as part of the same confirmed
   flow — not promised for later. Offer to add further photos/video via
   `upload_listing_image`/`upload_listing_video` if the owner has more files
-  ready locally (each upload still needs its own confirmation), otherwise
+  ready locally (images listed in the approved create table need no second yes), otherwise
   they can add them in Etsy's UI. Say plainly that the draft isn't
   buyer-visible until it's published — don't let the user assume a finished,
   live listing exists yet.

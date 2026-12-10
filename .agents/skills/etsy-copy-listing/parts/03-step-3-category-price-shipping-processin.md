@@ -62,6 +62,7 @@ if Step 3 confirmed it):
    taxonomy-wide, not shop-specific); custom-property slots (513/514/516)
    just need the same `property_name` and freeform `values` text
    recreated — new `value_id`s get auto-assigned.
+2b. Attributes: save `get_listing_properties` of the source and show them in the create table (keep only those true for this product); after create call `update_listing_property` for each, then `node scripts/attributes-plan.mjs --verify <saved read-back> --record <record.json>`.
 3. `update_listing_personalization` — **skip entirely if Step 3's
    personalization confirmation came back no.** If it came back yes, show
    the user the exact list of personalization questions proposed (starting
@@ -73,7 +74,7 @@ if Step 3 confirmed it):
    those are fresh on the new listing).
 4. Images — download **every** source image URL (all of them, 100% as-is,
    no subset) to a local temp file, then `upload_listing_image` one at a
-   time in the same order, **with no per-image confirmation** — the image
+   time in the same order, **with no per-image confirmation** (each `alt_text` describes what is visible in that photo) — the image
    list is part of the create table the user approved (CLAUDE.md "images
    and video are uploaded by Claude as part of listing creation"). The separate
    image-copyright disclosure above (about the photos being the source

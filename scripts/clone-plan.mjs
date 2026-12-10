@@ -10,13 +10,18 @@
 // but the target shop has no production partner, account deactivated, target profiles not read yet).
 //
 //   node scripts/clone-plan.mjs <source-account> <listing_id> <target-account> [--data <dir>] [--out <plan.json>] [--json]
+//     --copy <file.json>  optional new {"title","description","tags"} (polished or research-based copy); everything else stays the source's
+//     --attributes <file>  saved get_listing_properties of the source (used when the snapshot/record has no attributes)
+//     --partner <id>     which production partner of the target, only needed when it has several and none matches by name
+//     --publish           the owner asked to publish: activate after clone-verify passes (covered by the same table approval)
 import fs from "node:fs";
 import path from "node:path";
 import { ROOT, readJson, exists, flag, arg } from "./_lib.mjs";
+import { lintListing, footerClaims } from "./listing-lint.mjs";
 
-const pos = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && all[i - 1] !== "--data" && all[i - 1] !== "--out");
+const pos = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !["--data", "--out", "--copy", "--attributes", "--partner"].includes(all[i - 1]));
 const [srcAcc, listingId, tgtAcc] = pos;
-if (!srcAcc || !listingId || !tgtAcc) { console.error("Usage: node scripts/clone-plan.mjs <source-account> <listing_id> <target-account> [--data dir] [--out plan.json] [--json]"); process.exit(2); }
+if (!srcAcc || !listingId || !tgtAcc) { console.error("Usage: node scripts/clone-plan.mjs <source-account> <listing_id> <target-account> [--data dir] [--out plan.json] [--copy copy.json] [--attributes file] [--partner id] [--publish] [--json]"); process.exit(2); }
 const DATA = path.resolve(arg("--data") || path.join(ROOT, "data"));
 const srcDir = path.join(DATA, "listings", srcAcc, String(listingId));
 if (!exists(path.join(srcDir, "record.json")) || !exists(path.join(srcDir, "raw", "snapshot.json"))) {
@@ -35,18 +40,25 @@ if (srcAcc === tgtAcc) warnings.push("Source and target are the same account: th
 if (!exists(profPath)) { blockers.push(`Target profiles not read yet: call get_shop_profiles for "${tgtAcc}", then node scripts/ingest-snapshot.mjs <saved output>.`); }
 const T = exists(profPath) ? readJson(profPath) : { shipping_profiles: [], return_policies: [], processing_profiles: [], sections: [], production_partners: [] };
 const isDigital = L.listing_type !== "physical";
+const copy = arg("--copy") ? readJson(path.resolve(arg("--copy"))) : {};
+for (const k of Object.keys(copy)) if (!["title", "description", "tags"].includes(k)) blockers.push(`--copy file: unknown key "${k}" (only title, description, tags).`);
+const C = { title: copy.title ?? L.title, description: copy.description ?? L.description, tags: copy.tags ?? L.tags ?? [] };
+if (C.title.length > 140) blockers.push(`New title is ${C.title.length} characters; Etsy's limit is 140.`);
+if (C.tags.length > 13 || C.tags.some((t) => t.length > 20)) blockers.push("New tags: Etsy allows at most 13 tags of at most 20 characters each.");
+const publish = flag("--publish");
 
 // ---------- warnings only (never blocks)
-try {
-  const terms = fs.readFileSync(path.join(ROOT, "scripts", "risk-terms.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter((l) => l && !l.startsWith("#"));
-  const hay = " " + [L.title, ...(L.tags || []), L.description].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, " ") + " ";
-  const hits = terms.filter((t) => hay.includes(" " + t.replace(/[^a-z0-9]+/g, " ") + " "));
-  if (hits.length) warnings.push(`Brand/franchise word(s) found in the copy: ${hits.slice(0, 6).join(", ")}. It is already live on ${srcAcc}, and exact-clone mode does not block; the owner's one-time "list it anyway?" applies.`);
-} catch { /* risk terms optional */ }
+if (!accounts[srcAcc]) warnings.push(`Source shop "${srcAcc}" is not connected: check the listing ID is from your own shop.`);
+const lint = lintListing({ ...C, materials: L.materials || [], styles: L.style || [], type: L.listing_type }, { claims: footerClaims(tgtAcc, DATA) });
+if (lint.length) warnings.push(`Copy check: ${lint.map((r) => `${r.field}: ${r.msg}`).join("; ")}.`);
+const imageCount = (rec.images || []).length;
+if (imageCount < 5) warnings.push(`Only ${imageCount} photo(s) on the source.`);
 const prod = (() => { try { return readJson(path.join(DATA, "product-registry.json")).products.find((p) => p.product_id === rec.product_id); } catch { return null; } })();
 const onTarget = prod?.listings?.filter((l) => l.account === tgtAcc) || [];
+const liveOn = [...new Set([...(L.state === "active" ? [srcAcc] : []), ...(prod?.listings || []).filter((l) => l.state === "active").map((l) => l.account)])];
+if (liveOn.length) warnings.push(`This listing is already live on ${liveOn.length} of your shop(s): ${liveOn.join(", ")}.`);
 if (onTarget.length) warnings.push(`The registry says this product (${rec.product_id}) is already on ${tgtAcc}: listing ${onTarget.map((l) => l.listing_id).join(", ")}. Identical copy/photos on two live listings of one shop can compete with each other.`);
-else warnings.push("Identical title/photos on several accounts is a cross-account correlation risk (see account-risk-guide); exact clone is what was asked, so it proceeds.");
+else warnings.push("Identical title/photos on several accounts is a cross-account correlation risk (see account-risk-guide); it is what was asked, so it proceeds.");
 
 // ---------- mapping helpers
 const destKey = (d) => `${d.destination_country_iso || d.destination_region || "ALL"}|${money(d.primary_cost)}|${money(d.secondary_cost)}|${d.min_delivery_days ?? ""}|${d.max_delivery_days ?? ""}`;
@@ -65,7 +77,10 @@ if (L.shipping_profile_id) {
       shipId = ref("shipping_profile_id"); mappings.push(`shipping profile "${sp.title}" -> NO identical profile on ${tgtAcc}: will be CREATED with the same destinations, costs and delivery days`);
       const dests = sp.shipping_profile_destinations || [], base = dests.find((d) => d.destination_country_iso) || dests.find((d) => d.destination_region && d.destination_region !== "none") || dests[0];
       const dArg = (d) => ({ ...(d.destination_country_iso ? { destination_country_iso: d.destination_country_iso } : d.destination_region && d.destination_region !== "none" ? { destination_region: d.destination_region } : {}), primary_cost: money(d.primary_cost), secondary_cost: money(d.secondary_cost), min_delivery_days: d.min_delivery_days, max_delivery_days: d.max_delivery_days });
-      steps.push({ tool: "create_shop_shipping_profile", account: tgtAcc, capture: "shipping_profile_id", note: "verify field names with etsy-docs get_endpoint createShopShippingProfile before running", args: { title: sp.title, origin_country_iso: sp.origin_country_iso, origin_postal_code: sp.origin_postal_code || "10001", ...dArg(base), ...(L.processing_min != null ? { min_processing_time: L.processing_min, max_processing_time: L.processing_max } : {}) } });
+      const postal = sp.origin_postal_code || T.shipping_profiles.find((p) => p.origin_country_iso === sp.origin_country_iso && p.origin_postal_code)?.origin_postal_code;
+      if (!postal) blockers.push(`The new shipping profile needs an origin postal code for ${sp.origin_country_iso}: neither the source profile nor ${tgtAcc}'s profiles have one. Ask the owner for it.`);
+      else if (!sp.origin_postal_code) mappings.push(`origin postal code -> ${postal} (from ${tgtAcc}'s existing profile)`);
+      steps.push({ tool: "create_shop_shipping_profile", account: tgtAcc, capture: "shipping_profile_id", note: "verify field names with etsy-docs get_endpoint createShopShippingProfile before running", args: { title: sp.title, origin_country_iso: sp.origin_country_iso, origin_postal_code: postal ?? ref("origin_postal_code"), ...dArg(base), ...(L.processing_min != null ? { min_processing_time: L.processing_min, max_processing_time: L.processing_max } : {}) } });
       for (const d of dests) if (d !== base) steps.push({ tool: "create_shipping_profile_destination", account: tgtAcc, args: { shipping_profile_id: ref("shipping_profile_id"), ...dArg(d) }, note: d.destination_country_iso || d.destination_region !== "none" ? undefined : "catch-all (everywhere else): no country/region, create this one last" });
     }
   }
@@ -109,13 +124,18 @@ let partnerIds;
 if (L.who_made !== "i_did") {
   const partners = T.production_partners || [];
   if (!partners.length) blockers.push(`Etsy rejects who_made="${L.who_made}" on a shop without a declared production partner (opaque HTTP 400), and there is no API to add one. Add one on ${tgtAcc} in Shop Manager (Settings > Production Partners), then re-read profiles. The listing is NOT changed to "i_did" because the clone must stay as it is.`);
-  else { partnerIds = [partners[0].production_partner_id]; mappings.push(`production partner -> ${partners[0].partner_name} (${partners[0].production_partner_id}) on ${tgtAcc}`); }
+  else {
+    const names = new Set((L.production_partners || []).map((p) => String(p.partner_name || "").trim().toLowerCase()).filter(Boolean));
+    const pick = arg("--partner") ? partners.find((p) => String(p.production_partner_id) === arg("--partner")) : partners.length === 1 ? partners[0] : partners.find((p) => names.has(String(p.partner_name || "").trim().toLowerCase()));
+    if (!pick) blockers.push(`${tgtAcc} has ${partners.length} production partners and none matches the source: re-run with --partner <id> (${partners.map((p) => `${p.production_partner_id} = ${p.partner_name}`).join(", ")}).`);
+    else { partnerIds = [pick.production_partner_id]; mappings.push(`production partner -> ${pick.partner_name} (${pick.production_partner_id}) on ${tgtAcc}`); }
+  }
 }
 
 // ---------- create_draft_listing (exactly the source fields)
 const create = {
-  title: L.title, description: L.description, price: money(L.price), quantity: Math.min(L.quantity || 999, 999), who_made: L.who_made, when_made: L.when_made,
-  taxonomy_id: L.taxonomy_id, type: L.listing_type, tags: L.tags || [], materials: L.materials || [], styles: L.style || [],
+  title: C.title, description: C.description, price: money(L.price), quantity: Math.min(L.quantity || 999, 999), who_made: L.who_made, when_made: L.when_made,
+  taxonomy_id: L.taxonomy_id, type: L.listing_type, tags: C.tags, materials: L.materials || [], styles: L.style || [],
   ...(shipId !== undefined ? { shipping_profile_id: shipId } : {}), ...(retId !== undefined ? { return_policy_id: retId } : {}), ...(readyId !== undefined ? { readiness_state_id: readyId } : {}),
   ...(sectionId !== undefined ? { shop_section_id: sectionId } : {}), ...(partnerIds ? { production_partner_ids: partnerIds } : {}),
   ...(L.processing_min != null ? { processing_min: L.processing_min, processing_max: L.processing_max } : {}),
@@ -125,6 +145,7 @@ const create = {
 };
 const createStep = { tool: "create_draft_listing", account: tgtAcc, capture: "listing_id", args: create };
 steps.push(createStep);
+const changes = ["title", "description", "tags"].map((k) => [k, k === "tags" ? L.tags || [] : L[k], C[k]]).filter(([, a, b]) => JSON.stringify(a) !== JSON.stringify(b));
 if (L.quantity > 999) warnings.push(`Source quantity ${L.quantity} is above the 999 create-time cap; created with 999 (per-variant quantities are set in the inventory step).`);
 
 // ---------- inventory / variations
@@ -145,6 +166,14 @@ if (inv && (L.has_variations || (inv.products || []).length > 1)) {
     note: "price is a decimal (not cents); product_id/offering_id are NOT sent; every offering carries is_enabled and readiness_state_id; custom (listing-specific) property ids are re-mapped to the generic slots 513/514/515 (CLAUDE.md)" });
   mappings.push(`variations: ${products.length} product(s), ${slotFor.size} custom propert${slotFor.size === 1 ? "y" : "ies"} re-mapped to slot ids ${[...slotFor.values()].join(", ") || "-"}`);
 }
+// ---------- category attributes: part of "everything the same", never a blocker
+const variationIds = new Set((inv?.products || []).flatMap((p) => (p.property_values || []).map((v) => v.property_id)));
+const attrFile = arg("--attributes") ? readJson(path.resolve(arg("--attributes"))) : null;
+const attrSaved = attrFile && (Array.isArray(attrFile) && attrFile[0]?.text ? JSON.parse(attrFile.map((x) => x.text).join("")) : attrFile);
+const attrSource = attrSaved ? attrSaved.results || attrSaved : raw.properties?.data?.results ?? rec.attributes ?? null;
+const attributes = (attrSource || []).filter((a) => !variationIds.has(a.property_id) && ((a.value_ids || []).length || (a.values || []).length));
+if (!attrSource) warnings.push("Source attributes were not captured: save get_listing_properties of the source and pass --attributes to copy them.");
+for (const a of attributes) steps.push({ tool: "update_listing_property", account: tgtAcc, args: { listing_id: ref("listing_id"), property_id: a.property_id, value_ids: a.value_ids || [], values: a.values || [], ...(a.scale_id ? { scale_id: a.scale_id } : {}) }, note: "attribute; if it fails, report it and carry on" });
 // ---------- personalization (the server splits multi-question calls itself)
 const qs = L.personalization?.personalization_questions || [];
 if (qs.length) {
@@ -177,15 +206,17 @@ const bookkeeping = [
   "jewelry: set the 'Ready Products' sheet row to Draft (and Published after activation)",
   "run node scripts/sync-diff.mjs / etsy-sync-check later to confirm zero drift",
 ];
-steps.push({ tool: "(optional, only if the owner says so) update_listing", account: tgtAcc, args: { listing_id: ref("listing_id"), state: "active" }, note: "the clone is created as a draft; publishing is a separate yes" });
+steps.push(publish
+  ? { tool: "update_listing", account: tgtAcc, args: { listing_id: ref("listing_id"), state: "active" }, note: "owner asked to publish: run only after clone-verify shows no unexpected difference" }
+  : { tool: "(optional, only if the owner says so) update_listing", account: tgtAcc, args: { listing_id: ref("listing_id"), state: "active" }, note: "the clone is created as a draft; publishing is a separate yes" });
 
 // ---------- delivery-time block check (informational)
-const m = /around (\d+)-(\d+) business days within US/.exec(L.description || "");
+const m = /around (\d+)-(\d+) business days within US/.exec(C.description || "");
 const tp = T.processing_profiles.find((p) => p.readiness_state_id === (typeof readyId === "number" ? readyId : -1));
 const tsp = T.shipping_profiles.find((p) => p.shipping_profile_id === (typeof shipId === "number" ? shipId : -1));
 if (m && tp && tsp) { const us = (tsp.shipping_profile_destinations || []).find((d) => d.destination_country_iso === "US") || (tsp.shipping_profile_destinations || [])[0]; if (us) { const lo = tp.min_processing_days + us.min_delivery_days, hi = tp.max_processing_days + us.max_delivery_days; if (`${lo}-${hi}` !== `${m[1]}-${m[2]}`) warnings.push(`The copied DELIVERY TIME FRAME says ${m[1]}-${m[2]} days (US) but the target profiles give ${lo}-${hi}. Kept as it is; say so if you want it recomputed.`); } }
 
-const plan = { kind: "etsy-exact-clone-plan", generated: new Date().toISOString(), source: { account: srcAcc, listing_id: String(listingId), product_id: rec.product_id, state: L.state }, target: { account: tgtAcc }, status: blockers.length ? "BLOCKED_BY_ETSY_OR_MISSING_DATA" : "READY", blockers, warnings, mappings, steps: steps.map((s, i) => ({ n: i + 1, ...s })), bookkeeping };
+const plan = { kind: "etsy-exact-clone-plan", generated: new Date().toISOString(), source: { account: srcAcc, listing_id: String(listingId), product_id: rec.product_id, state: L.state }, target: { account: tgtAcc }, copy_overrides: copy, publish, status: blockers.length ? "BLOCKED_BY_ETSY_OR_MISSING_DATA" : "READY", blockers, warnings, mappings, steps: steps.map((s, i) => ({ n: i + 1, ...s })), bookkeeping };
 if (arg("--out")) fs.writeFileSync(arg("--out"), JSON.stringify(plan, null, 2));
 if (flag("--json")) { console.log(JSON.stringify(plan, null, 2)); process.exit(blockers.length ? 1 : 0); }
 
@@ -199,8 +230,10 @@ for (const [k, v] of Object.entries(create)) console.log(`| ${k} | ${cell(Array.
 const inventoryStep = steps.find((s) => s.tool === "update_listing_inventory");
 if (inventoryStep) console.log(`| variations | ${inventoryStep.args.products.length} products: ${inventoryStep.args.products.slice(0, 6).map((p) => p.property_values.map((v) => v.values.join("/")).join(" + ") + " $" + p.offerings[0]?.price + " x" + p.offerings[0]?.quantity).join("; ")}${inventoryStep.args.products.length > 6 ? "; ..." : ""} |`);
 if (qs.length) console.log(`| personalization | ${qs.map((q) => `${q.question_type}: ${q.question_text}${q.required ? " (required)" : ""}`).join("; ")} |`);
+if (attributes.length) console.log(`| attributes | ${cell(attributes.map((a) => `${a.property_name}: ${(a.values || []).join(", ")}`).join("; "))} |`);
 console.log(`| images | ${(rec.images || []).length} in the same order, same alt text (rank 1: ${cell(rec.images?.[0]?.alt_text)}) |`);
 console.log(`| video | ${rec.video ? "yes" : "none"} |`);
-console.log(`| state | draft (publish only on a separate yes) |`);
+console.log(`| state | ${publish ? "active (published after verify; Etsy charges the $0.20 listing fee)" : "draft (publish only on a separate yes)"} |`);
+if (changes.length) { console.log(`\n## Changed copy (everything not listed here is the source's, unchanged)\n\n| Field | Old Value | New Value |\n|---|---|---|`); for (const [k, a, b] of changes) console.log(`| ${k} | ${cell(Array.isArray(a) ? a.join(", ") : a)} | ${cell(Array.isArray(b) ? b.join(", ") : b)} |`); }
 console.log(`\n## Steps (${steps.length}) and bookkeeping`); steps.forEach((s, i) => console.log(`${i + 1}. ${s.tool}${s.capture ? ` -> ${s.capture}` : ""}${s.note ? "  // " + s.note : ""}`)); bookkeeping.forEach((b) => console.log("- " + b));
 process.exit(blockers.length ? 1 : 0);

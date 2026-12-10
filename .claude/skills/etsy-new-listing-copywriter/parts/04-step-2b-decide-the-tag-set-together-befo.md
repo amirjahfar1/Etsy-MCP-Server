@@ -1,19 +1,4 @@
 <!-- part of SKILL.md; parent keeps the index -->
-### Step 2b — Decide the tag set together before writing anything
-
-Do not let Phase 2 auto-pick the 13 tags from the frequency table alone.
-Present the **common** (≥half the sample) and **unique** (1-2 listings)
-lists from Step 2 as two clearly separated groups, and ask the user which
-they want prioritized for the 13 slots — leaning harder into common
-table-stakes terms, chasing more unique/underexploited angles, mixing in
-specific tags of their own choosing, or "you decide, go with the default
-allocation." If the user gave preferred keywords/tags directly back in
-Step 1, fold those in here too so there's one agreed list, not two competing
-ones. Wait for this answer before Phase 2 drafts the title, tags, or
-description — the title's keyword segments and the description's angle
-should trace back to whatever priorities got agreed here, not just to the
-raw frequency table.
-
 ### Step 3 — Internal benchmark: the shop's own voice and winners
 *(only if Step 0 said this extends an existing line)*
 
@@ -39,13 +24,8 @@ it*, not like an SEO tool wrote it. Voice consistency across a shop is a
 conversion asset; twenty listings that all sound like the same generic
 optimizer dilute the brand.
 
-### Step 4 — Synthesize before writing anything
+### Step 4 — Synthesize
 
-One short paragraph, stated to the user in the report: "Here's what's ranking
-for X, here's the vocabulary the niche uses, here's the gap this listing will
-aim at, here's the voice it will be written in, here's the tag set we agreed
-on in Step 2b." Every generation decision in Phase 2 must trace back to a
-line in this synthesis. If a decision can't be traced to research, it's
-theory — flag it as such.
+One short paragraph in the report: what ranks, the approved keywords, the gap this listing aims at, the shop voice used. A choice that cannot be traced to research or the product is labelled as theory.
 
 ---

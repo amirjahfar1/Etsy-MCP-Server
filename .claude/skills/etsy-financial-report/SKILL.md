@@ -36,6 +36,8 @@ breakdown.
    use it. Otherwise default to the trailing 30 days from today. State the exact
    date window you used at the top of the report so the numbers are auditable.
 
+Local copy first: `node scripts/pull-sales.mjs --account <a>` keeps `data/metrics/<a>/sales.jsonl` (order lines) and `fees.jsonl` (ledger lines: amount, type, reference; the last year). Use them when they cover the period.
+
 2. **Pull the ledger.** Call `get_payment_ledger_entries` for the window. This is
    the backbone. Group entries by type to separate:
    - **Gross sales** (sale/order credits)
@@ -69,10 +71,11 @@ breakdown.
 
 6. **Compute margin only if costs exist.** Etsy has **no cost-of-goods-sold data
    whatsoever** — materials, time, packaging, none of it. True net margin is only
-   as good as the cost figures the user supplies. If per-listing or blended costs
-   were provided earlier in the conversation, use them and show net margin.
-   Otherwise **ask once** whether they want to supply costs; if not, report gross
-   only and explicitly label margin as unknown. Do not invent a cost number.
+   as good as the cost figures the user supplies. Use costs saved in
+   `data/product-registry.json` (`unit_cost`, `supplier_shipping`) or given in this
+   conversation. Saving one is optional: `node scripts/weekly-review.mjs --set-cost
+   <product_id> <cost> [shipping]`. Without costs, do not ask or repeat the request:
+   report without margin and label it unknown in one line. Do not invent a cost number.
 
 7. **Isolate ad spend carefully.** There is **no Etsy Ads API**. You cannot get a
    clean ad-spend figure. You can only *infer* it from marketing-looking fee-type

@@ -271,6 +271,24 @@ if (flag("--sync-skills")) { syncSkills(); process.exit(0); }
   rep(".agent/skills", antiDiff); rep(".agents/skills", codexDiff);
 }
 
+// ---------- 7b. Claude Code: ask before delete / shipment (emails the buyer) / shop-settings tools ----------
+if (wantClaude) {
+  const file = path.join(ROOT, ".claude", "settings.json");
+  let cfg = null;
+  try { cfg = exists(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {}; } catch { say("WARN", ".claude/settings.json is not valid JSON; confirm guard not installed"); }
+  if (cfg) {
+    const pre = ((cfg.hooks ??= {}).PreToolUse ??= []);
+    if (JSON.stringify(pre).includes("confirm-guard.mjs")) say("PASS", "Confirm guard hook installed (.claude/settings.json)");
+    else if (CHECK) say("WARN", "Confirm guard hook is not installed", "Run: node scripts/setup.mjs");
+    else {
+      pre.push({ matcher: "mcp__etsy__.*", hooks: [{ type: "command", command: 'node "${CLAUDE_PROJECT_DIR:-.}/scripts/hooks/confirm-guard.mjs"' }] });
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(cfg, null, 2) + "\n");
+      say("PASS", "Confirm guard hook added to .claude/settings.json");
+    }
+  }
+}
+
 // ---------- 8. smoke test: start the Etsy MCP server and ask for its tool list ----------
 async function smoke() {
   return new Promise((resolve) => {

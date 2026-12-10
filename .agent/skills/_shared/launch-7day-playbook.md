@@ -65,8 +65,9 @@ Publishing costs a listing fee per listing (see `etsy-fees-guide.md`) — say th
 |---|---|---|---|
 | 7.1 | Storefront audit of the finished shop | claude | `etsy-storefront-audit` |
 | 7.2 | Whole-shop scorecard = the **baseline** (saved into DNA `live_snapshot`) | claude | `etsy-audit-account` |
-| 7.3 | Export Etsy Stats CSV (views/visits/favorites) into the project | user | Shop Manager → Stats → download — the only way traffic data reaches this system |
-| 7.4 | Week-2 routine set: 5 new listings/week, tag rotation after 14 days, review replies | claude + user | writes the next 7 days into `launch-plan.json` as "week 2" |
+| 7.3 | First `snapshot.mjs` and `pull-sales.mjs` run (the baseline); a Stats screenshot is welcome but optional | claude / user (optional) | `measurement-guide.md`; mark the owner part `skipped` if not given |
+| 7.4 | Offer the promotions checklist (`measurement-guide.md`); log what the owner does | claude + user | `weekly-review.mjs --log` |
+| 7.5 | Week-2 routine set: weekly review, 5 new listings/week, tag rotation after 14 days, review replies | claude + user | writes the next 7 days into `launch-plan.json` as "week 2" |
 
 ## `launch-plan.json` schema
 

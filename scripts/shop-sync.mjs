@@ -6,6 +6,7 @@
 //   node scripts/shop-sync.mjs setup <private repo url>       once per PC (add --pull-only for an employee who must not upload)
 //   node scripts/shop-sync.mjs setup --dir <folder>           same, using a folder (Drive/USB) instead of a repo
 //   node scripts/shop-sync.mjs sync                           two-way sync of every connected shop
+//   Also carried: metrics (snapshots, sales, fees, review ratings, no buyer data), keyword bank and tags database.
 //   flags for sync: --auto (silent unless configured and 24h passed) --dry-run --pull-only --prefer local|remote --shop <id>
 // Guide: .claude/skills/_shared/shop-sync-guide.md
 import fs from "node:fs";
@@ -13,6 +14,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { ROOT as REAL_ROOT, arg, flag, listDir, isDir, exists, writeJson } from "./_lib.mjs";
+import { API_BASE, mergeRows } from "./_api.mjs";
 
 const ROOT = process.env.SHOP_SYNC_ROOT || REAL_ROOT; // override is for testing only
 const at = (...p) => path.join(ROOT, ...p);
@@ -46,7 +48,7 @@ async function identify() {
     if (!/^\d+$/.test(userId) || !/^\d+$/.test(localId) || !key) { row.note = "no token, shop_id or API key: reconnect the shop (SETUP.md), skipped"; return row; }
     try {
       // Etsy's own shop record names its owner; it must be the user who authorized this token (read only, no token refresh)
-      const res = await fetch(`https://api.etsy.com/v3/application/shops/${localId}`, { headers: { "x-api-key": secret ? `${key}:${secret}` : key }, signal: AbortSignal.timeout(20000) });
+      const res = await fetch(`${API_BASE === "https://openapi.etsy.com/v3" ? "https://api.etsy.com/v3" : API_BASE}/application/shops/${localId}`, { headers: { "x-api-key": secret ? `${key}:${secret}` : key }, signal: AbortSignal.timeout(20000) });
       if (!res.ok) { row.note = `Etsy said ${res.status}, skipped`; return row; }
       const shop = await res.json();
       if (String(shop.user_id) !== userId) { row.note = `shop_id ${localId} in accounts.json belongs to another Etsy user than this token: reconnect the shop, skipped`; return row; }
@@ -76,6 +78,7 @@ const toStore = (rel, buf, names) => {
 };
 const toLocal = (rel, buf, name) => (isText(rel) ? Buffer.from(buf.toString("utf8").split(`"${TOKEN}"`).join(JSON.stringify(name))) : buf);
 
+const METRIC_LOGS = ["sales.jsonl", "fees.jsonl", "reviews.jsonl", "stats.jsonl"];
 // canonical relative path <-> local path
 function localPath(rel, name) {
   const [top, ...rest] = rel.split("/");
@@ -84,6 +87,8 @@ function localPath(rel, name) {
   if (top === "listings" && /^\d+(\.json|\/record\.json)$/.test(rest.join("/"))) return at("data", "listings", name, ...rest);
   if (rel === "metrics/snapshots.jsonl") return at("data", "metrics", `${name}.jsonl`);
   if (rel === "metrics/changes.jsonl") return at("data", "metrics", `${name}-changes.jsonl`);
+  if (top === "metrics" && /^snapshots\/\d{4}-\d{2}-\d{2}\.json$/.test(rest.join("/"))) return at("data", "metrics", name, rest[1]);
+  if (top === "metrics" && rest.length === 1 && METRIC_LOGS.includes(rest[0])) return at("data", "metrics", name, rest[0]);
   return null; // anything else in the store is ignored
 }
 function localFiles(names) {
@@ -98,6 +103,10 @@ function localFiles(names) {
     }
     add("metrics/snapshots.jsonl", at("data", "metrics", `${name}.jsonl`));
     add("metrics/changes.jsonl", at("data", "metrics", `${name}-changes.jsonl`));
+    for (const n of listDir(at("data", "metrics", name))) {
+      if (/^\d{4}-\d{2}-\d{2}\.json$/.test(n)) add(`metrics/snapshots/${n}`, at("data", "metrics", name, n));
+      else if (METRIC_LOGS.includes(n)) add(`metrics/${n}`, at("data", "metrics", name, n));
+    }
   }
   return files;
 }
@@ -195,7 +204,15 @@ function syncShop(store, shop, st, opts, report) {
     else if (l.equals(t)) base[rel] = hash(l);
     else if (hash(l) === base[rel]) pull(rel, t);
     else if (hash(t) === base[rel]) push(rel, l);
-    else if (rel.endsWith(".jsonl")) { // logs: keep every line from both sides
+    else if (/^metrics\/(sales|fees|reviews)\.jsonl$/.test(rel)) { // one row per order line / ledger entry / review
+      const rows = (b) => b.toString().split("\n").filter(Boolean).map((x) => JSON.parse(x));
+      const all = Buffer.from(mergeRows(rows(t), rows(l)).map((x) => JSON.stringify(x)).join("\n") + "\n");
+      pull(rel, all); push(rel, all);
+    } else if (rel.startsWith("metrics/snapshots/")) { // same day on two PCs: all listings, this PC wins
+      const a = JSON.parse(t), b = JSON.parse(l);
+      const all = Buffer.from(JSON.stringify({ ...a, ...b, listings: [...new Map([...a.listings, ...b.listings].map((x) => [x.listing_id, x])).values()] }, null, 1) + "\n");
+      pull(rel, all); push(rel, all);
+    } else if (rel.endsWith(".jsonl")) { // logs: keep every line from both sides
       const all = Buffer.from([...new Set([...t.toString().split("\n"), ...l.toString().split("\n")].filter(Boolean))].join("\n") + "\n");
       pull(rel, all); push(rel, all);
     } else if (opts.prefer === "remote") pull(rel, t);
@@ -216,6 +233,48 @@ function syncShop(store, shop, st, opts, report) {
   r.dna = dnaInStore || mine.has("shop/shop-dna.json");
   if (!opts.dry && !opts.pullOnly && r.up.length) save(path.join(dir, "shop.json"), JSON.stringify({ shop_id: shop.shopId, shop_name: shop.shopName, has_dna: dnaInStore, updated: new Date().toISOString() }, null, 2) + "\n");
   report.push(r);
+}
+
+// ---------------------------------------------------------------- keyword bank and tags database (all shops, private target only)
+const later = (a, b) => (String(a ?? "") >= String(b ?? "") ? a : b);
+const isObject = (x) => x && typeof x === "object" && !Array.isArray(x);
+function deepMerge(mine, theirs) {
+  if (mine === undefined) return theirs;
+  if (theirs === undefined) return mine;
+  if (Array.isArray(mine) && Array.isArray(theirs)) return union(mine, theirs);
+  if (!isObject(mine) || !isObject(theirs)) return mine;
+  if (mine.checked || theirs.checked) { // one keyword measurement: the newer one as a whole
+    const out = { ...(later(mine.checked, theirs.checked) === mine.checked ? mine : theirs) };
+    if (Array.isArray(mine.used_by) || Array.isArray(theirs.used_by)) out.used_by = union(mine.used_by, theirs.used_by);
+    return out;
+  }
+  const mineNewer = String(mine.last_seen ?? "") >= String(theirs.last_seen ?? "");
+  const out = {};
+  for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+    const both = isObject(mine[k]) || Array.isArray(mine[k]);
+    out[k] = both || mineNewer ? deepMerge(mine[k], theirs[k]) : deepMerge(theirs[k], mine[k]);
+  }
+  if (out.times_seen !== undefined) out.times_seen = Math.max(mine.times_seen || 0, theirs.times_seen || 0);
+  if (mine.first_saved && theirs.first_saved) out.first_saved = mine.first_saved < theirs.first_saved ? mine.first_saved : theirs.first_saved;
+  for (const k of ["last_seen", "last_updated"]) if (mine[k] && theirs[k]) out[k] = later(mine[k], theirs[k]);
+  return out;
+}
+const canon = (x) => JSON.stringify(x, (_, v) => (isObject(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+function syncShared(store, opts) {
+  const r = { up: [], down: [] };
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  for (const file of ["keyword-bank.json", "tags-database.json"]) {
+    const here = at("data", file), there = path.join(store, "shared", file);
+    const mine = read(here), theirs = read(there);
+    if (!mine && !theirs) continue;
+    const all = !mine ? theirs : !theirs ? mine : deepMerge(mine, theirs);
+    if (!mine || canon(all) !== canon(mine)) {
+      r.down.push(file);
+      if (!opts.dry) { if (mine) save(at("data", "shop-sync-backup", stamp, "shared", file), fs.readFileSync(here)); save(here, JSON.stringify(all, null, 2) + "\n"); }
+    }
+    if (!opts.pullOnly && (!theirs || canon(all) !== canon(theirs))) { r.up.push(file); if (!opts.dry) save(there, JSON.stringify(all, null, 2) + "\n"); }
+  }
+  return r;
 }
 
 // ---------------------------------------------------------------- commands
@@ -246,7 +305,9 @@ if (cmd === "identify") {
   if (!shops.length) die("No connected shop could be confirmed with Etsy; nothing synced.");
   const store = await openStore(cfg), report = [], st = state.shops || {};
   for (const s of shops) syncShop(store, s, st, opts, report);
-  const uploads = report.some((r) => r.up.length);
+  // a one-shop sync (used to prepare a copy for someone else) never carries the all-shop research files
+  const shared = arg("--shop") ? { up: [], down: [] } : syncShared(store, opts);
+  const uploads = report.some((r) => r.up.length) || shared.up.length > 0;
   if (!opts.dry && !cfg.dir && uploads) {
     must(git(CACHE, "add", "-A"), "git add");
     if (git(CACHE, "status", "--porcelain").stdout.trim()) {
@@ -265,6 +326,7 @@ if (cmd === "identify") {
     if (r.conflicts.length) console.log(`  CONFLICT (changed on both sides, left as is): ${r.conflicts.join(", ")}\n  Choose: sync --shop ${r.shop.shopId} --prefer local|remote`);
     if (!r.dna) console.log("  NO SHOP DNA anywhere yet: build it with etsy-shop-onboarding on a PC that knows this shop, then sync.");
   }
+  if (shared.up.length || shared.down.length) console.log(`\nShared research: ${opts.dry ? "would download" : "downloaded"} ${shared.down.join(", ") || "nothing"}; ${opts.dry ? "would upload" : "uploaded"} ${shared.up.join(", ") || "nothing"}`);
   if (opts.dry) console.log("\nDry run: nothing was changed.");
   process.exit(conflicts ? 2 : 0);
 } else die("Commands: identify | setup | sync");

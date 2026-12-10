@@ -63,12 +63,19 @@ The 13 tags are filled **by slot**, and **every tag needs evidence**: it appears
 Ready-made 13-tag templates per product type: `tag-templates.md`. Near-duplicate rule clarified: `skeleton necklace` and `skeleton pendant` are different buyer queries, not duplicates; the real waste is rephrasing the *same* query.
 
 ## Description — confirmed field rules
-- **No hard character limit surfaced by the API schema** (practically Etsy allows roughly 10,000 characters), but the **first ~160 characters are what actually show as the meta-description-style snippet** in Etsy search results and Google — write those like an ad headline, not a scene-setting intro.
-- Ideal working length for conversion: **150-400 words** (roughly under ~2,000 characters) — buyers skim, they don't read a novel; a tight scannable 200-word description usually outperforms a rambling 600-word one. Structure over length: open strong, then cover what it is / size or format / materials or delivery / how to use, in short scannable chunks (not a wall of prose).
+- **Order (one template for every listing):** (1) first sentence says plainly what the item is; (2) details: what you get, what makes it useful; (3) specs and size, material, finish; (4) use, care, gift or occasion, personalization; (5) the delivery footer. Short sections, no keyword lists. Word counts exclude the footer.
+- **No hard character limit surfaced by the API schema** (practically Etsy allows roughly 10,000 characters), but the **first ~160 characters are what actually show as the meta-description-style snippet** in Etsy search results and Google — say what the item is there, not a scene-setting intro.
+- Ideal working length for conversion: **150-400 words** (roughly under ~2,000 characters) — buyers skim, they don't read a novel; a tight scannable 200-word description usually outperforms a rambling 600-word one. Structure over length.
 
 ## Standard footer — DELIVERY TIME FRAME block (mandatory on every physical listing)
 
 → `etsy-seo-standards-parts/04-standard-footer-delivery-time-frame-bloc.md` (3 KB): read this part when you reach this section.
+
+## Photos, category, tags, attributes
+- **Photos:** warn (never block) when no unedited photo of the actual item is among them; when AI images are used, add an AI disclosure line to the description. No video: say so once as a warning. Details: `etsy-listing-image-requirements-guide.md`.
+- **Category:** the most specific category that is true. **Tags:** all 13.
+- **Attributes** (color, material, occasion, recipient, style...): filled from the photo or spec only, never invented (gate C-attr, `scripts/attributes-plan.mjs`).
+- **Tag templates** older than 30 days are re-checked before reuse.
 
 ## "Meta title" clarification
 Etsy has **no separate meta-title field** distinct from the listing title — the `title` field itself is what renders as the page title / browser tab / Google search result headline. When a user asks for a "meta title," that request is answered by the title field above, not a second field.
@@ -125,6 +132,7 @@ These numbers are used by `etsy-new-listing-copywriter`, `etsy-optimize-listing`
 it here — a skill file should reference this section, not hardcode its own copy of
 the number:
 
+- **Research procedure:** `etsy-keyword-research` only; these constants describe its sample.
 - **External benchmark sample size:** top **40** `search_listings` results (`limit: 40`, one call, `sort_on: score`, with `currency: "USD"` and `include_description: false`), noise-screened with `keyword-stats.mjs --exclude` (ring dishes/holders/boxes are ~30% of some jewelry samples); **>=25 usable** listings or broaden the term. Never tally by eye: run the script.
 - **Tag tiers (replaces the old "common = at least half the sample" bar, which only ever selected the head term):** **core** >=50% of the usable sample, **standard** 10-49%, **niche** 5-9%, **noise** <5%. `common` in the tags database = core + standard.
 - **Internal benchmark window:** trailing **90 days**, listings with **≥5 sales**

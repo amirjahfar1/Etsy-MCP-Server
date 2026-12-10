@@ -49,42 +49,6 @@ and forces a second round-trip. Instead, alongside the brief in Step 0:
 Skip this step entirely if the user only wants copy-paste text with no
 `create_draft_listing` call in play.
 
-### Step 1 — Form the keyword hypothesis, then confirm how to benchmark it
+### Step 1 — Research
 
-From the brief, write down 2-4 candidate search phrases a buyer would
-actually type — not marketing language, buyer language ("boho wall decor",
-not "artisanal bohemian-inspired living accent"). These are hypotheses;
-Step 2 tests them.
-
-First check the tags database (`../_shared/tags-database-guide.md`) for a
-category matching the product brief. Then, before researching, ask the user
-directly — the same question `etsy-optimize-listing` asks, for consistency,
-with a fourth option added here for preferred-tags-in-hand cases: "Do you
-already have preferred keywords/tags you want used, do you want to give me
-2-3 top-ranking listings so I can analyze their tags into common vs unique
-and we decide together, should I search for them myself using these
-candidate keywords: `<list>`, or should I use the saved tags already in the
-database for `<category>`?"
-
-- **User gives preferred keywords/tags directly:** treat them as the seed
-  tag set — still run Step 2's title/description research (title anatomy,
-  price band, description openers, gaps) so the copy isn't written blind;
-  only the tag-sourcing half of Step 2 is skipped. State plainly in the
-  report that these tags were user-supplied, not research-derived, then
-  fold them into Step 2b's decision gate alongside anything else surfaced.
-- **User provides listings to analyze:** pull `get_listing_details` on
-  exactly those as the external benchmark set — skip the keyword search in
-  Step 2, but still run Step 2's full tag-frequency analysis (common vs
-  unique) against this user-given set. Present the resulting table and go
-  to Step 2b before anything gets drafted.
-- **Skill searches:** confirm or let the user refine the 2-4 candidate
-  keywords, then proceed to Step 2 with the confirmed set. If the niche is
-  broad or the user wants wider keyword coverage than this skill's own quick
-  pass gives, offer **etsy-keyword-research** as a heavier, dedicated
-  pre-step — it mines a wider competitor set into a full frequency-ranked
-  keyword cluster — before coming back here to draft.
-- **Use saved tags:** treat the database's saved tags for that category as
-  this run's tag findings — still run Step 2's title/description research
-  (the database only substitutes for the tag frequency table), and
-  re-validate every saved tag against the current field/style rules before
-  drafting.
+Run `../etsy-keyword-research/SKILL.md`: it is the only research procedure (seeds, bank check, pull, competitor analysis, keyword proposal, the owner's yes). Seed it with any keywords or reference listings the user gave. Do not skip it on your own; only when the owner says to skip, draft from the brief and label the copy "not researched".

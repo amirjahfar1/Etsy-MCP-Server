@@ -117,6 +117,9 @@ Gitignored, like `accounts.json`/`tags-database.json`/`data/products/`.
     "processing_min": 0,
     "processing_max": 0
   },
+  "attributes": [
+    {"property_id": 0, "property_name": "Primary color", "scale_id": null, "value_ids": [0], "values": ["Silver"]}
+  ],
   "variants": [
     {"sku": "...", "values": {"<axis name>": "<value>"}, "price": 0, "quantity": 0}
   ],
@@ -132,6 +135,8 @@ Gitignored, like `accounts.json`/`tags-database.json`/`data/products/`.
   }
 }
 ```
+
+`attributes` is written by `node scripts/attributes-plan.mjs --verify <saved get_listing_properties> --record <record.json>` (or by `ingest-snapshot.mjs` when the snapshot holds them). `alt_text` describes what is visible in the photo.
 
 `research` is optional — only present when the listing was created via a
 path that ran `etsy-new-listing-copywriter`'s Phase 1 (directly, or reused
